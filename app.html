@@ -572,6 +572,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf .pl-add{font:inherit;font-size:11.5px;font-weight:600;color:var(--muted);background:none;border:0;cursor:pointer;padding:6px 0 0}
 #pf .pl-add:hover{color:var(--ink)}
 @media (max-width:620px){#pf .pl-k{grid-template-columns:1fr 1fr 1fr;gap:8px}#pf .pl-k b{font-size:15px}}
+#pf .goal27:not(.ed) input,#pf .plan27:not(.ed) input{pointer-events:none;background:transparent!important;outline:0!important}
+#pf .goal27.ed .g27-g input,#pf .plan27.ed input{background:var(--surface);outline:1px solid var(--line)}
+#pf .plan27.ed .pl-s input,#pf .plan27.ed .pl-gn{background:var(--surface)}
 #pf .tx-rate{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:12px}
 #pf .tx-rate input{width:56px;font:inherit;font-family:var(--mono);color:var(--ink);background:var(--soft);border:0;border-radius:6px;padding:4px 6px;text-align:right}
 #pf .tx-cat{display:grid;grid-template-columns:minmax(0,1fr) auto 22px;gap:8px;align-items:center;margin:14px 0 2px;padding-top:10px;border-top:1px dashed var(--line)}
@@ -2051,7 +2054,7 @@ document.addEventListener("change",e=>{
 });
 document.addEventListener("click",e=>{
   const j=e.target.closest("[data-sjump]");if(j){const el=document.getElementById("s-"+j.dataset.sjump);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
-  if(e.target.closest("#s-edit")){if(document.activeElement?.dataset?.se)document.activeElement.blur();state.sEdit=!state.sEdit;if(!state.sEdit){state.sys.forEach(s=>{if(s.items&&s.k!=="equip"&&s.k!=="links")s.items=s.items.filter(Boolean);if(s.k==="links")s.items=s.items.filter(l=>l.n||l.u);if(s.k==="equip")s.items=s.items.filter(x=>x.n);if(s.groups)s.groups.forEach(g=>g.items=g.items.filter(i=>i.t))});saveSys()}renderSys();return}
+  if(e.target.closest("#s-edit")){if(document.activeElement?.dataset?.se)document.activeElement.blur();state.sEdit=!state.sEdit;if(!state.sEdit){state.sys.forEach(s=>{if(s.items&&s.k!=="equip"&&s.k!=="links")s.items=s.items.filter(Boolean);if(s.k==="links")s.items=s.items.filter(l=>l.n||l.u);if(s.k==="equip")s.items=s.items.filter(x=>x.n);if(s.groups)s.groups.forEach(g=>g.items=g.items.filter(i=>i.t))});saveSys()}renderSys();try{const a=document.activeElement;if(a&&(a.closest("#plan27")||a.closest("#goal27")))a.blur()}catch(_){}try{renderPlan()}catch(_){}return}
   if(!state.canEdit)return;
   const p=(a)=>a.split(":").map(Number);let b;
   if(b=e.target.closest("[data-sown]")){const[si,i]=p(b.dataset.sown);const x=state.sys[si].items[i];x.own=!x.own;saveSys();renderSys();return}
@@ -2662,10 +2665,10 @@ function renderGoal(){const H=$("#goal27");if(!H)return;const y=2027,Y=(state.ye
   const jan=state.months[key(0,y)]||{},PL=planGet(),ret=PL?PL.groups.reduce((a,g)=>a+g.slots.filter(x=>(x.name||"").trim()).length,0):new Set((jan.clients||[]).filter(x=>x.grp!=="one"&&x.name).map(x=>x.name.trim().toLowerCase())).size;
   const pg=Math.min(100,got/G*100),pb=Math.min(100,booked/G*100);
   if(H.contains(document.activeElement))return;
-  H.innerHTML=`<div class="g27-h"><h3>${y} GOAL</h3><label class="g27-g">$<input inputmode="numeric" data-g27 value="${Math.round(G).toLocaleString("en-CA")}" ${state.canEdit?"":"readonly"} aria-label="Goal"></label></div>
+  H.classList.toggle("ed",!!(state.canEdit&&state.sEdit));H.innerHTML=`<div class="g27-h"><h3>${y} GOAL</h3><label class="g27-g">$<input inputmode="numeric" data-g27 value="${Math.round(G).toLocaleString("en-CA")}" ${state.canEdit&&state.sEdit?"":"readonly"} aria-label="Goal"></label></div>
   <div class="g27-bar"><i class="b" style="width:${pb}%"></i><i class="g" style="width:${pg}%"></i></div>
   <div class="g27-k"><div><span>Made</span><b class="good">${money(got)}</b><small>${Math.round(got/G*100)}%</small></div><div><span>Booked so far</span><b>${money(booked)}</b><small>${Math.round(booked/G*100)}% of goal</small></div><div><span>Still to find</span><b class="bad">${money(Math.max(0,G-booked))}</b><small>~${money(need)} more / month</small></div><div><span>Retainers</span><b>${ret} / 12</b><small>${ret>=12?"Full":`${12-ret} spot${12-ret>1?"s":""} open`}</small></div></div>`}
-document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.g27==null||!state.canEdit)return;const v=parseAmt(el.value);if(v>0){state.yearly=JSON.parse(JSON.stringify(state.yearly||{}));state.yearly["2027"]=state.yearly["2027"]||{items:[]};state.yearly["2027"].goal=v;el.blur();yrSave(2027)}renderGoal()});
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.g27==null||!state.canEdit||!state.sEdit)return;const v=parseAmt(el.value);if(v>0){state.yearly=JSON.parse(JSON.stringify(state.yearly||{}));state.yearly["2027"]=state.yearly["2027"]||{items:[]};state.yearly["2027"].goal=v;el.blur();yrSave(2027)}renderGoal()});
 
 /* ---------- client plan ---------- */
 const PLAN_DEF=[["Contractors",7,3000,/alliance|marmo|fix|contract|exterior|reno|roof|build|alumin/i],["Restaurants",3,2000,/tiarre|totera|restaurant|cafe|food|olive|tam|brunch|kitchen/i],["Fitness",2,2000,/hone|sam|pilates|core|fitness|gym|rite/i],["Others",2,2000,/./]];
@@ -2675,7 +2678,7 @@ function planGet(){const Y=(state.yearly||{})["2027"]||{};return Y.plan||null}
 function planMut(fn){state.yearly=JSON.parse(JSON.stringify(state.yearly||{}));const Y=state.yearly["2027"]=state.yearly["2027"]||{items:[]};const P=Y.plan||planSeed();fn(P);Y.plan=P;yrSave(2027)}
 function renderPlan(){const H=$("#plan27");if(!H)return;if(H.contains(document.activeElement)&&document.activeElement.matches("input"))return;
   let P=planGet();if(P&&!P.noEv&&state.canEdit&&state.loaded){planMut(Q=>{Q.groups=Q.groups.filter(g=>!/^events/i.test(g.n));Q.noEv=1});P=planGet()}if(!P){if(state.canEdit&&state.loaded&&state.months[key(0,2027)]){planMut(()=>{});P=planGet()}else P=planSeed()}
-  const ed=state.canEdit,ro=ed?"":"readonly",GM=+P.goalM||40000;let tN=0,tT=0,fN=0,fT=0;
+  const ed=!!(state.canEdit&&state.sEdit),ro=ed?"":"readonly",GM=+P.goalM||40000;H.classList.toggle("ed",ed);let tN=0,tT=0,fN=0,fT=0;
   const G=P.groups.map((g,gi)=>{const now=g.slots.filter(s=>s.name.trim()).reduce((a,s)=>a+(+s.price||0),0),tgt=g.slots.reduce((a,s)=>a+(+s.price||0),0),f=g.slots.filter(s=>s.name.trim()).length;tN+=now;tT+=tgt;fN+=f;fT+=g.slots.length;
     return`<div class="pl-g"><div class="pl-gh"><input class="pl-gn" value="${esc(g.n)}" data-plg="${gi}" ${ro} aria-label="Group name"><span>${f} / ${g.slots.length}</span><b>${money(now)}<small> / ${money(tgt)}</small></b></div>
     ${g.slots.map((s,si)=>`<div class="pl-s${s.name.trim()?"":" open"}"><i></i><input value="${esc(s.name)}" placeholder="Open spot" data-pln="${gi}.${si}" ${ro} aria-label="Client name"><label>$<input inputmode="numeric" value="${Math.round(+s.price||0).toLocaleString("en-CA")}" data-plp="${gi}.${si}" ${ro} aria-label="Price per month"></label>${ed?`<button class="x" data-plx="${gi}.${si}" aria-label="Remove spot">×</button>`:""}</div>`).join("")}
@@ -2683,12 +2686,12 @@ function renderPlan(){const H=$("#plan27");if(!H)return;if(H.contains(document.a
   H.innerHTML=`<div class="g27-h"><h3>CLIENT PLAN</h3><span class="pl-sum">${fN} of ${fT} spots filled</span></div>
   <div class="pl-k"><div><span>Now / month</span><b class="good">${money(tN)}</b><small>${money(tN*12)} / year</small></div><div><span>Goal / month</span><b class="pl-gm">$<input inputmode="numeric" data-plgoal value="${Math.round(GM).toLocaleString("en-CA")}" ${ro} aria-label="Goal per month"></b><small>${money(GM*12)} / year</small></div><div><span>Gap / month</span><b class="bad">${money(Math.max(0,GM-tN))}</b><small>${money(Math.max(0,GM-tN)*12)} / year</small></div></div>
   <div class="pl-grid">${G}</div>`;try{renderGoal()}catch(e){}}
-document.addEventListener("change",e=>{const el=e.target,d=el.dataset||{};if(!state.canEdit)return;
+document.addEventListener("change",e=>{const el=e.target,d=el.dataset||{};if(!state.canEdit||!state.sEdit)return;
   if(d.plgoal!=null){const v=parseAmt(el.value);planMut(P=>{if(v>0)P.goalM=v});el.blur();renderPlan()}
   else if(d.plg!=null){const v=el.value.trim();planMut(P=>{if(v)P.groups[+d.plg].n=v});el.blur();renderPlan()}
   else if(d.pln!=null){const[g,i]=d.pln.split(".").map(Number),v=el.value.trim();planMut(P=>{P.groups[g].slots[i].name=v});el.blur();renderPlan()}
   else if(d.plp!=null){const[g,i]=d.plp.split(".").map(Number),v=parseAmt(el.value);planMut(P=>{P.groups[g].slots[i].price=v});el.blur();renderPlan()}});
-document.addEventListener("click",e=>{if(!state.canEdit)return;let b;
+document.addEventListener("click",e=>{if(!state.canEdit||!state.sEdit)return;let b;
   if(b=e.target.closest("[data-pla]")){const g=+b.dataset.pla;planMut(P=>{const L=P.groups[g].slots;L.push({name:"",price:L.length?+L[L.length-1].price||0:2000})});renderPlan();return}
   if(b=e.target.closest("[data-plx]")){const[g,i]=b.dataset.plx.split(".").map(Number);planMut(P=>{P.groups[g].slots.splice(i,1)});renderPlan()}});
 
