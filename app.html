@@ -754,6 +754,29 @@ html.p-lock,html.p-lock body{overflow:hidden}
 #pf .sub-p{font-size:14px;font-weight:600;white-space:nowrap}#pf .sub-p small{font-weight:400;color:var(--muted);font-size:11px;margin-left:3px}
 #pf .sub-x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:0 0 0 4px}#pf .sub-x:hover{color:var(--unpaid)}
 #pf .sub[draggable=true]{cursor:grab}#pf .sub.sub-drag{opacity:.4}#pf .sub.sub-over{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#pf .cl-tools{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}#pf .cl-tools .csearch{width:260px}
+@media (max-width:620px){#pf .cl-tools{flex-wrap:wrap}#pf .cl-tools .csearch{width:100%}}
+#pf .now-sec{padding:6px 18px 8px;margin-bottom:22px}
+#pf .nsh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 10px}
+#pf .nsh h4{margin:0;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#pf .nsh h4 span{color:var(--ink);margin-left:6px}
+#pf .nsh>span{font-size:13px;color:var(--muted)}#pf .nsh .owe{color:var(--unpaid);font-weight:600}
+#pf .nsh-p{padding-top:0}
+#pf .nr-hd,#pf .now-r{display:grid;grid-template-columns:40px minmax(0,1.5fr) minmax(0,1fr) 120px 110px 120px;gap:14px;align-items:center}
+#pf .nr-hd{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 8px 8px;border-bottom:1px solid var(--line)}
+#pf .nr-hd span:nth-child(4),#pf .nr-hd span:nth-child(6){text-align:right}#pf .nr-hd span:nth-child(5),#pf .nr-st{text-align:center}
+#pf .now-r{width:100%;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;cursor:pointer;border-radius:10px}
+#pf .now-r:last-child{border-bottom:0}
+#pf .now-r:hover{background:var(--soft)}
+#pf .now-r .av,#pf .now-r>span:first-child{width:36px;height:36px}
+#pf .nr-n{display:flex;flex-direction:column;min-width:0}#pf .nr-n b{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pf .nr-n small{font-size:12px;color:var(--muted)}
+#pf .nr-s{font-size:13px;color:var(--muted)}
+#pf .nr-p,#pf .nr-o{text-align:right;font-variant-numeric:tabular-nums}
+#pf .nr-p b,#pf .nr-o b,#pf .nr-o>span{font-family:var(--mono);font-size:15px;font-weight:600}
+#pf .nr-o>span{color:var(--muted);font-weight:500;font-size:13.5px}
+#pf .nr-p small,#pf .nr-o small{display:block;font-size:11px;color:var(--muted)}
+#pf .nr-o .owe{color:var(--unpaid)}
+@media (max-width:820px){#pf .nr-hd{display:none}#pf .now-r{grid-template-columns:36px minmax(0,1fr) auto auto;gap:10px}#pf .nr-s,#pf .nr-st{display:none}}
 #pf .now-h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}#pf .now-h h3{margin:0;font-size:16px;font-weight:600}#pf #cc-now{font-size:13px;color:var(--muted)}#pf #cc-now b{color:var(--ink);font-weight:600}
 #pf .now-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
 @media (max-width:1000px){#pf .now-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:720px){#pf .now-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:460px){#pf .now-grid{grid-template-columns:1fr}}
@@ -926,11 +949,11 @@ html.p-lock,html.p-lock body{overflow:hidden}
   <div id="cmodal" class="cm-wrap" hidden></div>
   <div id="v-clients" hidden>
     <section style="margin-top:40px">
-      <div class="sec-h"><h2>Clients</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="csearch" id="csearch" type="search" placeholder="Search clients" aria-label="Search clients"><button class="btn" id="nc-open" type="button">+ New client</button></div></div>
+      <div class="sec-h"><h2>Clients</h2><div class="cl-tools"><input class="csearch" id="csearch" type="search" placeholder="Search clients" aria-label="Search clients"><button class="btn" id="nc-open" type="button">+ New client</button></div></div>
       <div id="nc-form" hidden></div>
       <div class="kpis" id="client-kpis"></div>
       <div class="now-h"><h3>Working with now</h3><span id="cc-now"></span></div>
-      <div class="now-grid" id="cl-now"></div>
+      <div id="cl-now"></div>
       <div class="clist-wrap">
         <div class="card"><div class="list-h"><h3>RETAINERS</h3><span class="tag" id="cc-ret"></span></div><div id="cl-ret"></div></div>
         <div class="card"><div class="list-h"><h3>ONE-TIME SHOOTS &amp; PROJECTS</h3><span class="tag" id="cc-one"></span></div><div id="cl-one"></div></div>
@@ -1470,14 +1493,18 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.openClient&&!
 function renderNow(all){const H=$("#cl-now");if(!H)return;const nk=nowKey(),tm=grpMap();
   const ORD=metaOf("__noworder").order||[],oi=k=>{const i=ORD.indexOf(k);return i<0?1e3:i};const L=all.filter(c=>c.type==="active"||c.type==="project").sort((a,b)=>oi(a.key)-oi(b.key)||(a.type==="project")-(b.type==="project")||monthly(b)-monthly(a)||b.paid-a.paid);
   const mrr=L.filter(c=>c.type==="active").reduce((s,c)=>s+monthly(c),0);
-  $("#cc-now").innerHTML=`<b>${L.length}</b> clients · <b>${money(mrr)}</b>/mo from retainers`;
-  H.innerHTML=L.map(c=>{const av=avOf(c.name),rows=((state.months[nk]||{}).clients||[]).filter(r=>r.status!=="tax"&&r.name&&clientKey(r.name)===c.key),r=rows[0];
+  $("#cc-now").innerHTML=`<b>${L.length}</b> clients`;
+  const info=c=>{const rows=((state.months[nk]||{}).clients||[]).filter(r=>r.status!=="tax"&&r.name&&clientKey(r.name)===c.key),r=rows[0];
     const kind=c.type==="project"?"Project":r?(grpOf(r,tm)==="con"?"Content":"Marketing"):"Retainer";
-    let st=r?r.status:null;if(st==="unpaid"&&metaOf(c.key).due==="eom")st=c.out>0.5?"unpaid":"paid";if(c.out>0.5&&(st==="paid"||!st)&&c.type!=="project")st="unpaid";const stl={paid:"Paid",cash:"Cash",unpaid:"Unpaid",deposit:"Deposit",notdue:"Not due yet"}[st]||"";
-    const since=c.first?`Since ${mLabel(c.first)}`:esc(metaOf(c.key).service||"In progress"),dur=c.count?` · ${c.count} mo`:"";
-    return `<button class="now-c" data-copen="${esc(c.key)}" data-nowgo="1" ${state.canEdit?`draggable="true" data-nowk="${esc(c.key)}"`:""}><span class="now-t">${avHtml(c,av,true)}<span class="now-n"><b>${esc(c.name)}</b><small>${kind}</small></span>${st?`<span class="now-st s-${st}">${stl}</span>`:""}</span>
-      <span class="now-m">${c.type==="project"?`<b>${money(c.paid+c.out)}</b><small>so far</small>`:`<b>${money(monthly(c))}</b><small>/ month</small>`}</span>
-      <span class="now-f"><span>${since}${dur}</span>${c.out?`<span class="owe">${money(c.out)} owed</span>`:`<span>${money(c.paid)} paid</span>`}</span></button>`}).join("")||`<p class="ro-note">No active clients right now.</p>`}
+    let st=r?r.status:null;if(st==="unpaid"&&metaOf(c.key).due==="eom")st=c.out>0.5?"unpaid":"paid";if(c.out>0.5&&(st==="paid"||!st)&&c.type!=="project")st="unpaid";
+    return{kind,st,stl:{paid:"Paid",cash:"Cash",unpaid:"Unpaid",deposit:"Deposit",notdue:"Not due yet"}[st]||"",since:c.first?mLabel(c.first):esc(metaOf(c.key).service||"In progress"),dur:c.count?`${c.count} mo`:""}};
+  const dr=k=>state.canEdit?`draggable="true" data-nowk="${esc(k)}"`:"";
+  const RT=L.filter(c=>c.type==="active"),PJ=L.filter(c=>c.type==="project"),rOwe=RT.reduce((s,c)=>s+c.out,0),pOwe=PJ.reduce((s,c)=>s+c.out,0);
+  const rows=RT.map(c=>{const I=info(c);return`<button class="now-r" data-copen="${esc(c.key)}" ${dr(c.key)}>${avHtml(c,avOf(c.name),true)}<span class="nr-n"><b>${esc(c.name)}</b><small>${I.kind}</small></span><span class="nr-s">Since ${I.since}${I.dur?` · ${I.dur}`:""}</span><span class="nr-p"><b>${money(monthly(c))}</b><small>/ mo</small></span><span class="nr-st">${I.st?`<span class="now-st s-${I.st}">${I.stl}</span>`:""}</span><span class="nr-o">${c.out>0.5?`<b class="owe">${money(c.out)}</b><small>owed</small>`:`<span>${money(c.paid)}</span><small>paid</small>`}</span></button>`}).join("");
+  const prow=PJ.map(c=>{const I=info(c);return`<button class="now-r" data-copen="${esc(c.key)}" ${dr(c.key)}>${avHtml(c,avOf(c.name),true)}<span class="nr-n"><b>${esc(c.name)}</b><small>Project</small></span><span class="nr-s">Since ${I.since}${I.dur?` · ${I.dur}`:""}</span><span class="nr-p"><b>${money(c.paid+c.out)}</b><small>total</small></span><span class="nr-st">${I.st?`<span class="now-st s-${I.st}">${I.stl}</span>`:""}</span><span class="nr-o">${c.out>0.5?`<b class="owe">${money(c.out)}</b><small>owed</small>`:`<span>${money(c.paid)}</span><small>paid</small>`}</span></button>`}).join("");
+  H.innerHTML=(RT.length?`<div class="card now-sec"><div class="nsh"><h4>Retainers <span>${RT.length}</span></h4><span>${money(mrr)} / month${rOwe>0.5?` · <b class="owe">${money(rOwe)} owed</b>`:""}</span></div><div class="nr-hd"><span></span><span>Client</span><span>Since</span><span>Monthly</span><span>This month</span><span>Balance</span></div>${rows}</div>`:"")
+   +(PJ.length?`<div class="card now-sec"><div class="nsh"><h4>Projects <span>${PJ.length}</span></h4><span>${money(PJ.reduce((s,c)=>s+c.paid+c.out,0))} total${pOwe>0.5?` · <b class="owe">${money(pOwe)} owed</b>`:""}</span></div><div class="nr-hd"><span></span><span>Client</span><span>Since</span><span>Total</span><span>Status</span><span>Balance</span></div>${prow}</div>`:"")
+   ||`<p class="ro-note">No active clients right now.</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-nowgo]");if(!b||true)return;setTimeout(()=>{const el=document.querySelector(`#cl-ret [data-copen="${CSS.escape(b.dataset.copen)}"],#cl-one [data-copen="${CSS.escape(b.dataset.copen)}"]`);el&&el.scrollIntoView({behavior:"smooth",block:"center"})},60)});
 function renderClients(){
   if(!$("#cl-ret"))return;
