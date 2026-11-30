@@ -2627,13 +2627,13 @@ function renderGoal(){const H=$("#goal27");if(!H)return;const y=2027,Y=(state.ye
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.g27==null||!state.canEdit)return;const v=parseAmt(el.value);if(v>0){state.yearly=JSON.parse(JSON.stringify(state.yearly||{}));state.yearly["2027"]=state.yearly["2027"]||{items:[]};state.yearly["2027"].goal=v;el.blur();yrSave(2027)}renderGoal()});
 
 /* ---------- client plan ---------- */
-const PLAN_DEF=[["Contractors",7,3000,/alliance|marmo|fix|contract|exterior|reno|roof|build|alumin/i],["Restaurants",3,2000,/tiarre|totera|restaurant|cafe|food|olive|tam|brunch|kitchen/i],["Fitness",2,2000,/hone|sam|pilates|core|fitness|gym|rite/i],["Others",2,2000,/./],["Events",1,6650,null]];
+const PLAN_DEF=[["Contractors",7,3000,/alliance|marmo|fix|contract|exterior|reno|roof|build|alumin/i],["Restaurants",3,2000,/tiarre|totera|restaurant|cafe|food|olive|tam|brunch|kitchen/i],["Fitness",2,2000,/hone|sam|pilates|core|fitness|gym|rite/i],["Others",2,2000,/./]];
 function planSeed(){const jan=state.months[key(0,2027)]||{},C=(jan.clients||[]).filter(x=>x.grp!=="one"&&x.status!=="tax"&&x.name),used=new Set();
   return{groups:PLAN_DEF.map(([n,c,p,re],gi)=>{const mine=re?C.filter(x=>!used.has(x)&&re.test(x.name)):[];mine.forEach(x=>used.add(x));const sl=mine.map(x=>({name:x.name.trim(),price:+x.amount||0}));while(sl.length<c)sl.push({name:"",price:p});return{id:"g"+gi,n,slots:sl}})}}
 function planGet(){const Y=(state.yearly||{})["2027"]||{};return Y.plan||null}
 function planMut(fn){state.yearly=JSON.parse(JSON.stringify(state.yearly||{}));const Y=state.yearly["2027"]=state.yearly["2027"]||{items:[]};const P=Y.plan||planSeed();fn(P);Y.plan=P;yrSave(2027)}
 function renderPlan(){const H=$("#plan27");if(!H)return;if(H.contains(document.activeElement)&&document.activeElement.matches("input"))return;
-  let P=planGet();if(!P){if(state.canEdit&&state.loaded&&state.months[key(0,2027)]){planMut(()=>{});P=planGet()}else P=planSeed()}
+  let P=planGet();if(P&&!P.noEv&&state.canEdit&&state.loaded){planMut(Q=>{Q.groups=Q.groups.filter(g=>!/^events/i.test(g.n));Q.noEv=1});P=planGet()}if(!P){if(state.canEdit&&state.loaded&&state.months[key(0,2027)]){planMut(()=>{});P=planGet()}else P=planSeed()}
   const ed=state.canEdit,ro=ed?"":"readonly",GM=+P.goalM||40000;let tN=0,tT=0,fN=0,fT=0;
   const G=P.groups.map((g,gi)=>{const now=g.slots.filter(s=>s.name.trim()).reduce((a,s)=>a+(+s.price||0),0),tgt=g.slots.reduce((a,s)=>a+(+s.price||0),0),f=g.slots.filter(s=>s.name.trim()).length;tN+=now;tT+=tgt;fN+=f;fT+=g.slots.length;
     return`<div class="pl-g"><div class="pl-gh"><input class="pl-gn" value="${esc(g.n)}" data-plg="${gi}" ${ro} aria-label="Group name"><span>${f} / ${g.slots.length}</span><b>${money(now)}<small> / ${money(tgt)}</small></b></div>
