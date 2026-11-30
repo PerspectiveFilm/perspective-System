@@ -2276,12 +2276,13 @@ function renderBizCards(){const H=$("#biz-cards");if(!H)return;let S=[];try{S=(s
     ${sh.map(x=>bizRow(x,S)).join("")||`<p class="ro-note" style="margin:6px 0">Nothing in ${FULL[state.sel]}</p>`}
     ${L.length>5?`<button class="btn ghost pv-more" data-bmore="${i}" type="button">${bizMore[i]?"Show less":`Show all ${L.length}`}</button>`:""}</div>`}).join("")}</div>`+subsHtml(S)}
 const SUB_DOM={"Amazon Prime":"amazon.ca","Squarespace":"squarespace.com","Acuity":"acuityscheduling.com","Domain":"squarespace.com","Apple":"apple.com","YouTube":"youtube.com","Google One":"one.google.com","ChatGPT":"openai.com","Claude":"claude.ai","Adobe":"adobe.com","Metricool":"metricool.com","Uppbeat":"uppbeat.io","Zapier":"zapier.com","Notion":"notion.so","WeTransfer":"wetransfer.com","Free To Use":"freetouse.com","Canva":"canva.com","Netflix":"netflix.com"};
+const SUB_FIX={Squarespace:{price:384,last:"2026-11-04",yearly:true}};
 function subsList(S){const now0=new Date(),dd=x=>new Date(x.d+"T12:00:00"),G={},YR=/^(Squarespace|Canva|Domain)$/;
   S.filter(x=>bizIs(x)&&bizGrp(x)===1&&(+x.amount||0)>0&&!/youtube videos/i.test(x.raw||"")).forEach(x=>{const n=bizName(x);(G[n]=G[n]||[]).push(x)});
   const out=[];Object.entries(G).forEach(([n,A])=>{A.sort((a,b)=>String(b.d).localeCompare(String(a.d)));const lastD=dd(A[0]),age=(now0-lastD)/864e5,la=+A[0].amount||0,prev=A[1]?(+A[1].amount||0):0;
     const yearly=YR.test(n)||(prev&&la>=3*prev);if(yearly?age>380:age>45)return;
     const price=yearly?la:A.filter(x=>(lastD-dd(x))/864e5<28).reduce((s,x)=>s+(+x.amount||0),0);
-    out.push({n,price,monthly:!yearly,last:A[0].d,card:A[0].kind})});
+    const F=SUB_FIX[n];out.push(F&&String(A[0].d)<=F.last?{n,price:F.price,monthly:!F.yearly?!yearly:false,last:F.last,card:A[0].kind}:{n,price,monthly:!yearly,last:A[0].d,card:A[0].kind})});
   return out.sort((a,b)=>(b.monthly?b.price:b.price/12)-(a.monthly?a.price:a.price/12))}
 function subsSave(){try{localStorage.setItem("pf-priv",JSON.stringify(state.priv))}catch(e){}}
 function subNext(x){try{const[a,b,c]=String(x.last).slice(0,10).split("-").map(Number);if(!a)return "–";const t=new Date();t.setHours(0,0,0,0);let d=new Date(a,b-1,c),n=0;const step=x.monthly?1:12;
