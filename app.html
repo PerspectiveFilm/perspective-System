@@ -551,6 +551,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf .pl-k span{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 #pf .pl-k b{font-family:var(--mono);font-size:18px;font-weight:600}
 #pf .pl-k b.good{color:var(--paid)}#pf .pl-k b.bad{color:var(--unpaid)}
+#pf .pl-gm{display:flex;align-items:center}#pf .pl-gm input{font:inherit;color:inherit;background:transparent;border:0;width:7ch;padding:0 4px;border-radius:6px}#pf .pl-gm input:hover,#pf .pl-gm input:focus{background:var(--soft);outline:0}
 #pf .pl-k small{font-size:11.5px;color:var(--muted)}
 #pf .pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 #pf .pl-g{background:var(--soft);border-radius:12px;padding:10px 12px}
@@ -2633,16 +2634,17 @@ function planGet(){const Y=(state.yearly||{})["2027"]||{};return Y.plan||null}
 function planMut(fn){state.yearly=JSON.parse(JSON.stringify(state.yearly||{}));const Y=state.yearly["2027"]=state.yearly["2027"]||{items:[]};const P=Y.plan||planSeed();fn(P);Y.plan=P;yrSave(2027)}
 function renderPlan(){const H=$("#plan27");if(!H)return;if(H.contains(document.activeElement)&&document.activeElement.matches("input"))return;
   let P=planGet();if(!P){if(state.canEdit&&state.loaded&&state.months[key(0,2027)]){planMut(()=>{});P=planGet()}else P=planSeed()}
-  const ed=state.canEdit,ro=ed?"":"readonly";let tN=0,tT=0,fN=0,fT=0;
+  const ed=state.canEdit,ro=ed?"":"readonly",GM=+P.goalM||40000;let tN=0,tT=0,fN=0,fT=0;
   const G=P.groups.map((g,gi)=>{const now=g.slots.filter(s=>s.name.trim()).reduce((a,s)=>a+(+s.price||0),0),tgt=g.slots.reduce((a,s)=>a+(+s.price||0),0),f=g.slots.filter(s=>s.name.trim()).length;tN+=now;tT+=tgt;fN+=f;fT+=g.slots.length;
     return`<div class="pl-g"><div class="pl-gh"><input class="pl-gn" value="${esc(g.n)}" data-plg="${gi}" ${ro} aria-label="Group name"><span>${f} / ${g.slots.length}</span><b>${money(now)}<small> / ${money(tgt)}</small></b></div>
     ${g.slots.map((s,si)=>`<div class="pl-s${s.name.trim()?"":" open"}"><i></i><input value="${esc(s.name)}" placeholder="Open spot" data-pln="${gi}.${si}" ${ro} aria-label="Client name"><label>$<input inputmode="numeric" value="${Math.round(+s.price||0).toLocaleString("en-CA")}" data-plp="${gi}.${si}" ${ro} aria-label="Price per month"></label>${ed?`<button class="x" data-plx="${gi}.${si}" aria-label="Remove spot">×</button>`:""}</div>`).join("")}
     ${ed?`<button class="pl-add" data-pla="${gi}">+ Add spot</button>`:""}</div>`}).join("");
   H.innerHTML=`<div class="g27-h"><h3>CLIENT PLAN</h3><span class="pl-sum">${fN} of ${fT} spots filled</span></div>
-  <div class="pl-k"><div><span>Now / month</span><b class="good">${money(tN)}</b><small>${money(tN*12)} / year</small></div><div><span>Plan / month</span><b>${money(tT)}</b><small>${money(tT*12)} / year</small></div><div><span>Gap / month</span><b class="bad">${money(Math.max(0,tT-tN))}</b><small>${money(Math.max(0,tT-tN)*12)} / year</small></div></div>
+  <div class="pl-k"><div><span>Now / month</span><b class="good">${money(tN)}</b><small>${money(tN*12)} / year</small></div><div><span>Goal / month</span><b class="pl-gm">$<input inputmode="numeric" data-plgoal value="${Math.round(GM).toLocaleString("en-CA")}" ${ro} aria-label="Goal per month"></b><small>${money(GM*12)} / year</small></div><div><span>Gap / month</span><b class="bad">${money(Math.max(0,GM-tN))}</b><small>${money(Math.max(0,GM-tN)*12)} / year</small></div></div>
   <div class="pl-grid">${G}</div>`}
 document.addEventListener("change",e=>{const el=e.target,d=el.dataset||{};if(!state.canEdit)return;
-  if(d.plg!=null){const v=el.value.trim();planMut(P=>{if(v)P.groups[+d.plg].n=v});el.blur();renderPlan()}
+  if(d.plgoal!=null){const v=parseAmt(el.value);planMut(P=>{if(v>0)P.goalM=v});el.blur();renderPlan()}
+  else if(d.plg!=null){const v=el.value.trim();planMut(P=>{if(v)P.groups[+d.plg].n=v});el.blur();renderPlan()}
   else if(d.pln!=null){const[g,i]=d.pln.split(".").map(Number),v=el.value.trim();planMut(P=>{P.groups[g].slots[i].name=v});el.blur();renderPlan()}
   else if(d.plp!=null){const[g,i]=d.plp.split(".").map(Number),v=parseAmt(el.value);planMut(P=>{P.groups[g].slots[i].price=v});el.blur();renderPlan()}});
 document.addEventListener("click",e=>{if(!state.canEdit)return;let b;
