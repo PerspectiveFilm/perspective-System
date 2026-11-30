@@ -770,6 +770,9 @@ html.p-lock,html.p-lock body{overflow:hidden}
 #pf .now-r:hover{background:var(--soft)}
 #pf .now-r .av,#pf .now-r>span:first-child{width:36px;height:36px}
 #pf .nr-n{display:flex;flex-direction:column;min-width:0}#pf .nr-n b{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pf .nr-n small{font-size:12px;color:var(--muted)}
+#pf .nr-in{display:inline-flex;align-items:center;justify-content:flex-end;font-family:var(--mono);font-size:15px;font-weight:600;color:var(--muted)}
+#pf .nr-in input{font:inherit;color:var(--ink);background:transparent;border:0;border-radius:6px;padding:2px 4px;width:7ch;text-align:right}
+#pf .nr-in input:hover,#pf .nr-in input:focus{background:var(--surface);outline:1px solid var(--line)}
 #pf .nr-s{font-size:13px;color:var(--muted)}
 #pf .nr-p,#pf .nr-o{text-align:right;font-variant-numeric:tabular-nums}
 #pf .nr-p b,#pf .nr-o b,#pf .nr-o>span{font-family:var(--mono);font-size:15px;font-weight:600}
@@ -1500,7 +1503,8 @@ function renderNow(all){const H=$("#cl-now");if(!H)return;const nk=nowKey(),tm=g
     return{kind,st,stl:{paid:"Paid",cash:"Cash",unpaid:"Unpaid",deposit:"Deposit",notdue:"Not due yet"}[st]||"",since:c.first?mLabel(c.first):esc(metaOf(c.key).service||"In progress"),dur:c.count?`${c.count} mo`:""}};
   const dr=k=>state.canEdit?`draggable="true" data-nowk="${esc(k)}"`:"";
   const RT=L.filter(c=>c.type==="active"),PJ=L.filter(c=>c.type==="project"),rOwe=RT.reduce((s,c)=>s+c.out,0),pOwe=PJ.reduce((s,c)=>s+c.out,0);
-  const rows=RT.map(c=>{const I=info(c);return`<button class="now-r" data-copen="${esc(c.key)}" ${dr(c.key)}>${avHtml(c,avOf(c.name),true)}<span class="nr-n"><b>${esc(c.name)}</b><small>${I.kind}</small></span><span class="nr-s">Since ${I.since}${I.dur?` · ${I.dur}`:""}</span><span class="nr-p"><b>${money(monthly(c))}</b><small>/ mo</small></span><span class="nr-st">${I.st?`<span class="now-st s-${I.st}">${I.stl}</span>`:""}</span><span class="nr-o">${c.out>0.5?`<b class="owe">${money(c.out)}</b><small>owed</small>`:`<span>${money(c.paid)}</span><small>paid</small>`}</span></button>`}).join("");
+  const baseOf=c=>{const R=((state.months[c.last]||{}).clients||[]).filter(r=>r.status!=="tax"&&r.name&&clientKey(r.name)===c.key);return{amt:R.reduce((s,r)=>s+(+r.amount||0),0),hst:c.last>=GST_FROM&&R.some(rowTaxable),n:R.length}};
+  const rows=RT.map(c=>{const I=info(c),B=baseOf(c);return`<div class="now-r" role="button" tabindex="0" data-copen="${esc(c.key)}" ${dr(c.key)}>${avHtml(c,avOf(c.name),true)}<span class="nr-n"><b>${esc(c.name)}</b><small>${I.kind}</small></span><span class="nr-s">Since ${I.since}${I.dur?` · ${I.dur}`:""}</span><span class="nr-p">${state.canEdit&&B.n===1?`<label class="nr-in">$<input inputmode="numeric" data-nowamt="${esc(c.key)}" value="${Math.round(B.amt).toLocaleString("en-CA")}" aria-label="Monthly price for ${esc(c.name)}"></label>`:`<b>${money(B.amt)}</b>`}<small>${B.hst?"+ HST / mo":"/ mo"}</small></span><span class="nr-st">${I.st?`<span class="now-st s-${I.st}">${I.stl}</span>`:""}</span><span class="nr-o">${c.out>0.5?`<b class="owe">${money(c.out)}</b><small>owed</small>`:`<span>${money(c.paid)}</span><small>paid</small>`}</span></div>`}).join("");
   const prow=PJ.map(c=>{const I=info(c);return`<button class="now-r" data-copen="${esc(c.key)}" ${dr(c.key)}>${avHtml(c,avOf(c.name),true)}<span class="nr-n"><b>${esc(c.name)}</b><small>Project</small></span><span class="nr-s">Since ${I.since}${I.dur?` · ${I.dur}`:""}</span><span class="nr-p"><b>${money(c.paid+c.out)}</b><small>total</small></span><span class="nr-st">${I.st?`<span class="now-st s-${I.st}">${I.stl}</span>`:""}</span><span class="nr-o">${c.out>0.5?`<b class="owe">${money(c.out)}</b><small>owed</small>`:`<span>${money(c.paid)}</span><small>paid</small>`}</span></button>`}).join("");
   H.innerHTML=(RT.length?`<div class="card now-sec"><div class="nsh"><h4>Retainers <span>${RT.length}</span></h4><span>${money(mrr)} / month${rOwe>0.5?` · <b class="owe">${money(rOwe)} owed</b>`:""}</span></div><div class="nr-hd"><span></span><span>Client</span><span>Since</span><span>Monthly</span><span>This month</span><span>Balance</span></div>${rows}</div>`:"")
    +(PJ.length?`<div class="card now-sec"><div class="nsh"><h4>Projects <span>${PJ.length}</span></h4><span>${money(PJ.reduce((s,c)=>s+c.paid+c.out,0))} total${pOwe>0.5?` · <b class="owe">${money(pOwe)} owed</b>`:""}</span></div><div class="nr-hd"><span></span><span>Client</span><span>Since</span><span>Total</span><span>Status</span><span>Balance</span></div>${prow}</div>`:"")
@@ -1544,6 +1548,7 @@ function renderClients(){
   $("#client-kpis").className="kpis k5";$("#client-kpis").innerHTML=kpi("Active retainers",act.length)+kpi("Active projects",all.filter(c=>c.type==="project").length)+kpi("Monthly from retainers",money(mrr),"good")+kpi("Clients all time",all.length)+kpi("Top client",top?`${esc(top.name)} · $${Math.round(top.paid/1000)}k`:"—","acc");
 }
 document.addEventListener("click",e=>{
+  if(e.target.closest("[data-nowamt]"))return;
   const o=e.target.closest("[data-copen]");if(o){const k=o.dataset.copen;state.openClient=state.openClient===k?null:k;render();return}
   const mg=e.target.closest("[data-cmerge]");if(mg&&state.canEdit){const k=mg.dataset.cmerge,sel=document.getElementById("cm-"+slug(k));if(sel&&sel.value){saveMeta(sel.value,{mergeInto:k})}return}
   const um=e.target.closest("[data-cunmerge]");if(um&&state.canEdit){saveMeta(um.dataset.cunmerge,{mergeInto:null})}
@@ -2677,6 +2682,13 @@ document.addEventListener("change",e=>{const el=e.target,d=el.dataset||{};if(!st
 document.addEventListener("click",e=>{if(!state.canEdit)return;let b;
   if(b=e.target.closest("[data-pla]")){const g=+b.dataset.pla;planMut(P=>{const L=P.groups[g].slots;L.push({name:"",price:L.length?+L[L.length-1].price||0:2000})});renderPlan();return}
   if(b=e.target.closest("[data-plx]")){const[g,i]=b.dataset.plx.split(".").map(Number);planMut(P=>{P.groups[g].slots.splice(i,1)});renderPlan()}});
+
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.nowamt==null||!state.canEdit)return;const k=el.dataset.nowamt,v=parseAmt(el.value);if(!(v>0)){render();return}
+  const c=buildClients().find(x=>x.key===k);if(!c)return;const from=c.last;let n=0;
+  Object.keys(state.months).filter(mk=>mk>=from).sort().forEach(mk=>{const m=state.months[mk],R=(m.clients||[]).filter(r=>r.status!=="tax"&&r.name&&clientKey(r.name)===k&&r.grp!=="one");if(R.length!==1)return;if(+R[0].amount===v)return;if(mk<=nowKey()&&R[0].status!=="unpaid")return;
+    const M=JSON.parse(JSON.stringify(m));const r=M.clients.find(r=>r.status!=="tax"&&r.name&&clientKey(r.name)===k&&r.grp!=="one");r.amount=v;const y=+mk.slice(0,4),i=+mk.slice(5,7)-1;saveMonth(i,M,y);n++});
+  el.blur();if(typeof toast==="function"&&n)toast(`Price updated in ${n} month${n>1?"s":""}`)});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const el=e.target;if(el.dataset&&el.dataset.nowamt!=null){el.blur();return}if(el.classList&&el.classList.contains("now-r"))el.click()});
 const money2=n=>((+n||0)<0?"-$":"$")+Math.abs(+n||0).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
 document.addEventListener("click",e=>{const l=e.target.closest(".yr-date");if(!l)return;const i=l.querySelector("input");if(i&&!i.disabled&&i.showPicker){e.preventDefault();try{i.showPicker()}catch(_){}}});
 document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.ydate!=null&&state.canEdit){yrMut(state.year,L=>{const x=L[+el.dataset.ydate];if(!x)return;if(el.value)x.added=el.value;else delete x.added});renderYearly();return}if(el.dataset&&el.dataset.ysch&&state.canEdit){const f=el.dataset.ysch;yrMut(state.year,L=>{const x=L[+el.dataset.yj];if(!x)return;x[f]=+el.value;if(f==="from"&&+(x.to||12)<+el.value)x.to=+el.value;if(f==="to"&&+(x.from||1)>+el.value)x.from=+el.value});renderYearly();return}if(el.dataset&&el.dataset.yk!=null&&state.canEdit){yrMut(state.year,L=>{const x=L[+el.dataset.yk];if(x)x.kind=el.value});renderYearly();return}if(!el.dataset||el.dataset.yf==null||!state.canEdit)return;const j=+el.dataset.yj,f=el.dataset.yf;
