@@ -2660,14 +2660,14 @@ document.addEventListener("click",e=>{const y=state.year;let b=e.target.closest(
 
 /* ---------- 2027 goal tracker ---------- */
 function renderGoal(){const H=$("#goal27");if(!H)return;const y=2027,Y=(state.yearly||{})[String(y)]||{},G=+Y.goal||300000;
-  const S=MONTHS.map((_,i)=>stats(i,y)),got=S.reduce((a,s,i)=>a+(key(i,y)<=nowKey()?s.got:0),0),booked=S.reduce((a,s)=>a+s.rev,0);
+  const S=MONTHS.map((_,i)=>stats(i,y)),got=S.reduce((a,s,i)=>a+(key(i,y)<=nowKey()?s.got:0),0),PL0=planGet(),booked=PL0?PL0.groups.reduce((a,g)=>a+g.slots.filter(x=>(x.name||"").trim()).reduce((b,x)=>b+(+x.price||0),0),0)*12:S.reduce((a,s)=>a+s.rev,0);
   const now=new Date(),mLeft=now.getFullYear()<y?12:Math.max(1,12-now.getMonth()),need=Math.max(0,(G-booked)/mLeft);
   const jan=state.months[key(0,y)]||{},PL=planGet(),ret=PL?PL.groups.reduce((a,g)=>a+g.slots.filter(x=>(x.name||"").trim()).length,0):new Set((jan.clients||[]).filter(x=>x.grp!=="one"&&x.name).map(x=>x.name.trim().toLowerCase())).size;
   const pg=Math.min(100,got/G*100),pb=Math.min(100,booked/G*100);
   if(H.contains(document.activeElement))return;
   H.classList.toggle("ed",!!(state.canEdit&&state.sEdit));H.innerHTML=`<div class="g27-h"><h3>${y} GOAL</h3><label class="g27-g">$<input inputmode="numeric" data-g27 value="${Math.round(G).toLocaleString("en-CA")}" ${state.canEdit&&state.sEdit?"":"readonly"} aria-label="Goal"></label></div>
   <div class="g27-bar"><i class="b" style="width:${pb}%"></i><i class="g" style="width:${pg}%"></i></div>
-  <div class="g27-k"><div><span>Made</span><b class="good">${money(got)}</b><small>${Math.round(got/G*100)}%</small></div><div><span>Booked so far</span><b>${money(booked)}</b><small>${Math.round(booked/G*100)}% of goal</small></div><div><span>Still to find</span><b class="bad">${money(Math.max(0,G-booked))}</b><small>~${money(need)} more / month</small></div><div><span>Retainers</span><b>${ret} / 12</b><small>${ret>=12?"Full":`${12-ret} spot${12-ret>1?"s":""} open`}</small></div></div>`}
+  <div class="g27-k"><div><span>Made</span><b class="good">${money(got)}</b><small>${Math.round(got/G*100)}%</small></div><div><span>Booked (clients × 12)</span><b>${money(booked)}</b><small>${Math.round(booked/G*100)}% of goal</small></div><div><span>Still to find</span><b class="bad">${money(Math.max(0,G-booked))}</b><small>~${money(need)} more / month</small></div><div><span>Retainers</span><b>${ret} / 12</b><small>${ret>=12?"Full":`${12-ret} spot${12-ret>1?"s":""} open`}</small></div></div>`}
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.g27==null||!state.canEdit||!state.sEdit)return;const v=parseAmt(el.value);if(v>0){state.yearly=JSON.parse(JSON.stringify(state.yearly||{}));state.yearly["2027"]=state.yearly["2027"]||{items:[]};state.yearly["2027"].goal=v;el.blur();yrSave(2027)}renderGoal()});
 
 /* ---------- client plan ---------- */
