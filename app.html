@@ -403,7 +403,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf .inv-filter button{font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--soft);border:1px solid transparent;border-radius:999px;padding:6px 12px;cursor:pointer}
 #pf .inv-filter button[aria-pressed="true"]{color:var(--ink);border-color:var(--line);background:var(--surface)}
 #pf .inv-row{display:grid;grid-template-columns:86px minmax(0,1fr) 110px 92px 28px;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);cursor:pointer}
-#pf .inv-row:first-child{border-top:0}
+#pf .inv-row:first-child,#pf .inv-mh+.inv-row{border-top:0}
+#pf .inv-mh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:22px 4px 8px;border-bottom:1px solid var(--line)}#pf .inv-mh:first-child{padding-top:4px}#pf .inv-mh b{font-size:15px;font-weight:600}#pf .inv-mh span{font-size:12.5px;color:var(--muted)}
 #pf .inv-row:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 #pf .inv-no{font-family:var(--mono);font-size:13px;color:var(--muted)}
 #pf .inv-cl{min-width:0}
@@ -1956,7 +1957,12 @@ function renderInv(){const host=$("#inv-list");if(!host)return;const S=invS(),L=
   $("#inv-kpis").innerHTML=[["Next invoice","#"+invNo(S.next)],["Outstanding",money(sum(v=>invStatus(v)==="sent"||invStatus(v)==="over"))],["Overdue",money(sum(v=>invStatus(v)==="over"))],["Billed "+yr,money(L.filter(v=>(v.date||"").startsWith(yr)).reduce((t,v)=>t+invCalc(v).tot,0))]].map(([a,b])=>`<div class="inv-k"><span>${a}</span><b>${b}</b></div>`).join("");
   const F=state.invF||"all";$("#inv-filter").innerHTML=[["all","All"],["draft","Drafts"],["sent","Unpaid"],["paid","Paid"]].map(([k,l])=>`<button type="button" data-invf="${k}" aria-pressed="${F===k}">${l} · ${L.filter(v=>k==="all"||invStatus(v)===k||(k==="sent"&&invStatus(v)==="over")).length}</button>`).join("");
   const vis=L.filter(v=>F==="all"||invStatus(v)===F||(F==="sent"&&invStatus(v)==="over"));
-  host.innerHTML=vis.length?vis.map(v=>{const st=invStatus(v);return`<div class="inv-row" data-invopen="${v.id}"><span class="inv-no">#${invNo(v.no)}</span><span class="inv-cl"><b>${esc(v.bill&&v.bill.name||"No client yet")}</b><small>${esc(v.title||"")} · ${esc(v.date||"")}</small></span><span class="inv-amt">${money2(invCalc(v).tot)}</span><span class="inv-st ${st}">${INV_LBL[st]}</span><span></span></div>`}).join(""):`<div class="empty">${L.length?"Nothing here.":"No invoices yet. Click “+ New invoice” to make #"+invNo(S.next)+"."}</div>`;
+  const MN=["january","february","march","april","may","june","july","august","september","october","november","december"];
+  const ym=v=>{const d=v.date||"";let y=+d.slice(0,4)||new Date().getFullYear(),m=(+d.slice(5,7)||1)-1;const tm=MN.findIndex(n=>new RegExp("\\b"+n+"\\b","i").test(v.title||""));if(tm>=0){if(tm<m-6)y++;else if(tm>m+6)y--;m=tm}return y*100+m};
+  const G={};vis.forEach(v=>{(G[ym(v)]=G[ym(v)]||[]).push(v)});
+  const row=v=>{const st=invStatus(v);return`<div class="inv-row" data-invopen="${v.id}"><span class="inv-no">#${invNo(v.no)}</span><span class="inv-cl"><b>${esc(v.bill&&v.bill.name||"No client yet")}</b><small>${esc(v.title||"")} · ${esc(v.date||"")}</small></span><span class="inv-amt">${money2(invCalc(v).tot)}</span><span class="inv-st ${st}">${INV_LBL[st]}</span><span></span></div>`};
+  host.innerHTML=vis.length?Object.keys(G).sort((a,b)=>b-a).map(k=>{const A=G[k].sort((a,b)=>(+b.no||0)-(+a.no||0)),tot=A.reduce((s,v)=>s+invCalc(v).tot,0),pd=A.filter(v=>invStatus(v)==="paid").length;
+    return`<div class="inv-mh"><b>${FULL[k%100]} ${Math.floor(k/100)}</b><span>${A.length} invoice${A.length>1?"s":""} · ${money2(tot)}${pd?` · ${pd} paid`:""}</span></div>`+A.map(row).join("")}).join(""):`<div class="empty">${L.length?"Nothing here.":"No invoices yet. Click “+ New invoice” to make #"+invNo(S.next)+"."}</div>`;
   {const b=$("#inv-month");if(b){const n=state.loaded!==false?invMonthly().length:0;b.hidden=!state.canEdit||!((state.months[nowKey()]||{}).clients||[]).length;b.disabled=!n;b.textContent=n?`Make ${FULL[curIdx]} invoices · ${n}`:`${FULL[curIdx]} invoices done ✓`}}
   renderInvEd();renderInvSet()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.invOpen&&state.view==="inv"){try{document.activeElement.blur()}catch(_){}state.invOpen=null;renderInv()}});
