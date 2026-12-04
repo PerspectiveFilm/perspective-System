@@ -883,7 +883,7 @@ html.p-lock,html.p-lock body{overflow:hidden}
     <div class="navdd" data-views="leads,questions,pipe"><button data-go="leads" aria-haspopup="true">Leads ▾</button><div class="ddmenu"><div><button data-go="leads">Templates</button><button data-go="questions">Discovery call</button><button data-go="pipe">Pipeline</button></div></div></div>
     <button data-go="system">System</button>
     <button data-go="learn">Learning</button>
-    <button data-go="priv">Private</button>
+    <button data-go="priv" hidden>Private</button>
   </div>
 </div></nav>
 
@@ -1159,7 +1159,7 @@ function stats(i,y=state.year){
 }
 
 /* ---------- views ---------- */
-function go(v){
+function go(v){if(v==="priv")v="home";
   if(v==="road")v="system";state.view=v;
   if(v!=="priv")privLock();for(const id of ["home","fin","tax","clients","inv","road","learn","system","leads","questions","pipe","priv"]) $("#v-"+id).hidden=id!==v;if(v==="priv")renderPriv();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===v));
@@ -1201,7 +1201,7 @@ function drawAllTime(svg){
   const xx=k=>L+(n<2?iw/2:k*iw/(n-1)),yy=v=>T+ih-(Math.max(0,v)/top)*ih;
   let g="";
   for(let v=0;v<=top;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><text x="${L-6}" y="${yy(v)+4}" text-anchor="end">${v?v/1000+"k":"0"}</text>`;
-  YEARS.forEach(y=>{const ks=M.map((m,k)=>m.y===y?k:-1).filter(k=>k>=0);if(!ks.length)return;const x0=ks[0]?(xx(ks[0])+xx(ks[0]-1))/2:L,x1=ks[ks.length-1]<n-1?(xx(ks[ks.length-1])+xx(ks[ks.length-1]+1))/2:W-R,sel=y===state.year;
+  YEARS.forEach(y=>{const ks=M.map((m,k)=>m.y===y?k:-1).filter(k=>k>=0);if(!ks.length||(ks.length<3&&y>YEAR))return;const x0=ks[0]?(xx(ks[0])+xx(ks[0]-1))/2:L,x1=ks[ks.length-1]<n-1?(xx(ks[ks.length-1])+xx(ks[ks.length-1]+1))/2:W-R,sel=y===state.year;
     g+=`<g class="bar" data-yr="${y}" style="cursor:pointer"><rect x="${x0}" y="${T}" width="${x1-x0}" height="${ih}" fill="${sel?"var(--soft)":"transparent"}" opacity="${sel?.6:1}"/>${ks[0]?`<line x1="${x0}" x2="${x0}" y1="${T}" y2="${T+ih}" stroke="var(--line)" stroke-dasharray="2 3"/>`:""}<text x="${(x0+x1)/2}" y="${H-22}" text-anchor="middle" style="${sel?"fill:var(--ink);font-weight:600":""}">${y}</text><text x="${(x0+x1)/2}" y="${H-5}" text-anchor="middle" style="fill:${y>YEAR?"var(--muted)":"var(--paid)"};font-size:12.5px;font-weight:600">$${Math.round(S.find(z=>z.y===y).rev/1000)}k</text></g>`});
   const pl=(f,F)=>M.map((m,k)=>F(m)?`${xx(k)},${yy(m[f])}`:null);
   const seg=arr=>arr.join(" ");
