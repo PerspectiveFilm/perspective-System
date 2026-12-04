@@ -654,6 +654,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf .ag-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#pf .ag-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 #pf .ag-chk{display:flex;align-items:center;gap:8px;font-size:14px;padding-top:18px}
 #pf .ag-act{display:flex;align-items:center;gap:12px;margin-top:4px}#pf .ag-msg{font-size:13px;color:var(--muted)}
+#pf .ag-del{color:#c0392b!important}#pf .ag-del:hover{background:#fdecea!important;border-color:#f5c6c0!important}
 #pf .ag-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 #pf .ag-rn{display:flex;flex-direction:column;min-width:0}#pf .ag-rn b{font-weight:600}#pf .ag-rn small{font-size:12px;color:var(--muted)}
 #pf .ag-btns{grid-column:1/-1;display:flex;gap:8px;align-items:center}#pf .ag-btns .btn{padding:5px 12px;font-size:12.5px;text-decoration:none}
@@ -2882,13 +2883,13 @@ function renderAgr(){const F=$("#ag-form"),L=$("#ag-list");if(!F||!L)return;agSt
   renderAgPrev();
   L.innerHTML=`<h3 class="ag-h">Sent agreements</h3>`+(agList.length?agList.map(a=>`<div class="ag-row"><div class="ag-rn"><b>${esc(a.client)}</b><small>${a.fee?money2(a.fee)+" / month"+(a.hst?" + HST":""):""} · sent ${new Date(a.created).toLocaleDateString("en-CA",{month:"short",day:"numeric"})}</small></div>
     ${a.signed?`<span class="now-st s-paid" title="Signed by ${esc(a.signName||"")}">Signed ${a.signedAt?new Date(a.signedAt).toLocaleDateString("en-CA",{month:"short",day:"numeric"}):""}</span>`:`<span class="now-st s-unpaid">Waiting</span>`}
-    <div class="ag-btns"><button class="btn ghost" data-agcopy="${esc(a.id)}">Copy link</button><a class="btn ghost" href="${AG_SIGN+encodeURIComponent(a.id)}" target="_blank" rel="noopener">Open</a>${state.canEdit?`<button class="x" data-agdel="${esc(a.id)}" aria-label="Remove agreement">×</button>`:""}</div></div>`).join(""):`<p class="ro-note">${ok?"No agreements yet. Create one on the left, then send the link to your client.":"Sign in to use agreements."}</p>`)}
+    <div class="ag-btns"><button class="btn ghost" data-agcopy="${esc(a.id)}">Copy link</button><a class="btn ghost" href="${AG_SIGN+encodeURIComponent(a.id)}" target="_blank" rel="noopener">Open</a>${state.canEdit?`<button class="btn ghost ag-del" data-agdel="${esc(a.id)}" data-agn="${esc(a.client||"")}">Delete</button>`:""}</div></div>`).join(""):`<p class="ro-note">${ok?"No agreements yet. Create one on the left, then send the link to your client.":"Sign in to use agreements."}</p>`)}
 function agRead(){agDraft={client:$("#ag-client").value.trim(),email:$("#ag-email").value.trim(),addr:$("#ag-addr").value.trim(),services:$("#ag-serv").value,fee:$("#ag-fee").value,hst:$("#ag-hst").checked,delivery:+$("#ag-del").value||7,notice:+$("#ag-not").value||30,start:$("#ag-start").value}}
 document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#ag-form")){agRead();renderAgPrev()}});
 document.addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#ag-form"))agRead()});
 document.addEventListener("click",async e=>{let b;
   if(b=e.target.closest("[data-agcopy]")){const u=AG_SIGN+encodeURIComponent(b.dataset.agcopy);try{await navigator.clipboard.writeText(u);b.textContent="Copied"}catch(_){prompt("Copy this link",u)}setTimeout(()=>{b.textContent="Copy link"},1600);return}
-  if(b=e.target.closest("[data-agdel]")){if(!state.canEdit)return;try{await window.__pfSync.agr.del(b.dataset.agdel)}catch(err){alert("Couldn't remove: "+err.message)}return}
+  if(b=e.target.closest("[data-agdel]")){if(!state.canEdit)return;if(!confirm("Delete the agreement for "+(b.dataset.agn||"this client")+"? The client's link will stop working."))return;try{await window.__pfSync.agr.del(b.dataset.agdel)}catch(err){alert("Couldn't remove: "+err.message)}return}
   if(e.target.closest("#ag-create")){if(!state.canEdit||!window.__pfSync||!window.__pfSync.agr)return;agRead();const d=agDraft,fee=parseAmt(d.fee);
     if(!d.client){agMsg="Add the client name";document.activeElement.blur();renderAgr();return}if(!(fee>0)){agMsg="Add the monthly fee";document.activeElement.blur();renderAgr();return}
     const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,"");
