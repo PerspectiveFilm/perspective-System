@@ -83,7 +83,7 @@ const md=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
 function draw(){const a=A,f=a.from||{};let T=a.tpl;
   if(!T){const v={client:a.client,fee:"CAD "+(+a.fee).toLocaleString("en-CA")+(a.hst?" plus HST":""),delivery:+a.delivery||7,notice:+a.notice||30},F=x=>String(x).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m);
     T={lead:F(AG_TPL0.lead),purpose:F(AG_TPL0.purpose),servIntro:F(AG_TPL0.servIntro),servNote:F(AG_TPL0.servNote),left:AG_TPL0.left.map(([h,p])=>[F(h),F(p)]),right:AG_TPL0.right.map(([h,p])=>[F(h),F(p)]),accept:F(AG_TPL0.accept)}}
-  const col=L=>(L||[]).map(([h,p])=>`<h3>${esc(h)}</h3><p>${md(p)}</p>`).join("");
+  const col=L=>(L||[]).map(x=>{const h=Array.isArray(x)?x[0]:x.h,p=Array.isArray(x)?x[1]:x.p;return `<h3>${esc(h)}</h3><p>${md(p)}</p>`}).join("");
   document.title=`Contract · ${a.client} · Perspective Film`;
   root.innerHTML=`<div class="brand">Perspective Film Studio</div>
   <h1>Contract</h1><p class="lead">${md(T.lead)}</p>

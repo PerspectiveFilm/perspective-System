@@ -2890,7 +2890,7 @@ document.addEventListener("click",async e=>{let b;
   if(e.target.closest("#ag-create")){if(!state.canEdit||!window.__pfSync||!window.__pfSync.agr)return;agRead();const d=agDraft,fee=parseAmt(d.fee);
     if(!d.client){agMsg="Add the client name";document.activeElement.blur();renderAgr();return}if(!(fee>0)){agMsg="Add the monthly fee";document.activeElement.blur();renderAgr();return}
     const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,"");
-    const doc={id,created:Date.now(),client:d.client,email:d.email,addr:d.addr,services:d.services.split("\n").map(x=>x.trim()).filter(Boolean),fee,hst:!!d.hst,delivery:d.delivery,notice:d.notice,start:d.start,tpl:agFilled(d),signed:false,
+    const doc={id,created:Date.now(),client:d.client,email:d.email,addr:d.addr,services:d.services.split("\n").map(x=>x.trim()).filter(Boolean),fee,hst:!!d.hst,delivery:d.delivery,notice:d.notice,start:d.start,tpl:(t=>({...t,left:t.left.map(([h,p])=>({h,p})),right:t.right.map(([h,p])=>({h,p}))}))(agFilled(d)),signed:false,
       from:{name:"Perspective Film",email:"info@perspectivefilm.ca",addr:"30 Shore Breeze Drive, Etobicoke, Canada"}};
     try{await window.__pfSync.agr.save(id,doc);agDraft=agNew();agMsg="Link created and copied";try{await navigator.clipboard.writeText(AG_SIGN+id)}catch(_){agMsg="Link created"}}catch(err){agMsg="Couldn't save: "+(err.code||err.message)}document.activeElement&&document.activeElement.blur();renderAgr()}});
 const money2=n=>((+n||0)<0?"-$":"$")+Math.abs(+n||0).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
