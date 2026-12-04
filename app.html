@@ -619,6 +619,22 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf.ws .months button[aria-pressed="true"]{background:#262626;color:#fff}
 #pf.ws input,#pf.ws select{border-radius:12px}
 @media (max-width:760px){#pf.ws nav.top{top:auto;bottom:0;left:0;right:0;width:auto;height:auto}#pf.ws nav.top .in{flex-direction:row;padding:8px 6px;justify-content:space-around}#pf.ws nav.top .brand{display:none}#pf.ws nav.top .tabs{flex-direction:row}#pf.ws nav.top .tabs>button,#pf.ws nav.top .navdd>button{width:58px}#pf.ws .wrap{margin-left:auto;padding-bottom:110px}#pf.ws .navdd .ddmenu{left:0;top:auto;bottom:64px}}
+#pf .ag-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){#pf .ag-wrap{grid-template-columns:1fr}}
+#pf .ag-h{margin:0 0 14px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#pf .ag-f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0}
+#pf .ag-f span{font-size:12px;color:var(--muted)}
+#pf .ag-f input,#pf .ag-f textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:10px;padding:9px 11px;min-width:0}
+#pf .ag-f textarea{resize:vertical;line-height:1.5}
+#pf .ag-f input:focus,#pf .ag-f textarea:focus{outline:0;border-color:var(--line)}
+#pf .ag-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#pf .ag-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+#pf .ag-chk{display:flex;align-items:center;gap:8px;font-size:14px;padding-top:18px}
+#pf .ag-act{display:flex;align-items:center;gap:12px;margin-top:4px}#pf .ag-msg{font-size:13px;color:var(--muted)}
+#pf .ag-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+#pf .ag-rn{display:flex;flex-direction:column;min-width:0}#pf .ag-rn b{font-weight:600}#pf .ag-rn small{font-size:12px;color:var(--muted)}
+#pf .ag-btns{grid-column:1/-1;display:flex;gap:8px;align-items:center}#pf .ag-btns .btn{padding:5px 12px;font-size:12.5px;text-decoration:none}
+#pf .ag-btns .x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer}
+@media (max-width:520px){#pf .ag-3{grid-template-columns:1fr 1fr}#pf .ag-2{grid-template-columns:1fr}}
 #pf .tx-rate{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:12px}
 #pf .tx-rate input{width:56px;font:inherit;font-family:var(--mono);color:var(--ink);background:var(--soft);border:0;border-radius:6px;padding:4px 6px;text-align:right}
 #pf .tx-cat{display:grid;grid-template-columns:minmax(0,1fr) auto 22px;gap:8px;align-items:center;margin:14px 0 2px;padding-top:10px;border-top:1px dashed var(--line)}
@@ -915,7 +931,7 @@ html.p-lock,html.p-lock body{overflow:hidden}
   <div class="tabs" role="tablist">
     <button data-go="home">Home</button>
     <div class="navdd" data-views="fin,tax"><button data-go="fin" aria-haspopup="true">Finances ▾</button><div class="ddmenu"><div><button data-go="fin">Overview</button><button data-go="tax">Taxes</button></div></div></div>
-    <button data-go="clients">Clients</button>
+    <div class="navdd" data-views="clients,agr"><button data-go="clients" aria-haspopup="true">Clients ▾</button><div class="ddmenu"><div><button data-go="clients">Clients</button><button data-go="agr">Agreements</button></div></div></div>
     <button data-go="inv">Invoices</button>
     <div class="navdd" data-views="leads,questions,pipe"><button data-go="leads" aria-haspopup="true">Leads ▾</button><div class="ddmenu"><div><button data-go="leads">Templates</button><button data-go="questions">Discovery call</button><button data-go="pipe">Pipeline</button></div></div></div>
     <button data-go="system">System</button>
@@ -1004,6 +1020,13 @@ html.p-lock,html.p-lock body{overflow:hidden}
 
   <!-- CLIENTS -->
   <div id="cmodal" class="cm-wrap" hidden></div>
+  <div id="v-agr" hidden>
+    <section style="margin-top:40px">
+      <div class="sec-h"><h2>Agreements</h2><span class="eyebrow" id="ag-sub"></span></div>
+      <div class="ag-wrap"><div class="card" id="ag-form"></div><div class="card" id="ag-list"></div></div>
+    </section>
+  </div>
+
   <div id="v-clients" hidden>
     <section style="margin-top:40px">
       <div class="sec-h"><h2>Clients</h2><div class="cl-tools"><input class="csearch" id="csearch" type="search" placeholder="Search clients" aria-label="Search clients"><button class="btn" id="nc-open" type="button">+ New client</button></div></div>
@@ -1198,9 +1221,9 @@ function stats(i,y=state.year){
 /* ---------- views ---------- */
 function go(v){if(v==="priv")v="home";
   if(v==="road")v="system";state.view=v;
-  if(v!=="priv")privLock();for(const id of ["home","fin","tax","clients","inv","road","learn","system","leads","questions","pipe","priv"]) $("#v-"+id).hidden=id!==v;if(v==="priv")renderPriv();
+  if(v!=="priv")privLock();for(const id of ["home","fin","tax","clients","agr","inv","road","learn","system","leads","questions","pipe","priv"]) $("#v-"+id).hidden=id!==v;if(v==="priv")renderPriv();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===v));
-  const NL={fin:"Finances",tax:"Finances",system:"System",learn:"Learning",leads:"Leads",questions:"Leads",pipe:"Leads"};document.querySelectorAll(".navdd").forEach(n=>{const vs=n.dataset.views.split(","),b=n.querySelector(":scope>button"),on=vs.includes(v);b.setAttribute("aria-current",on);if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.textContent=(on?NL[v]:NL[vs[0]])+" ▾"});
+  const NL={clients:"Clients",agr:"Clients",fin:"Finances",tax:"Finances",system:"System",learn:"Learning",leads:"Leads",questions:"Leads",pipe:"Leads"};document.querySelectorAll(".navdd").forEach(n=>{const vs=n.dataset.views.split(","),b=n.querySelector(":scope>button"),on=vs.includes(v);b.setAttribute("aria-current",on);if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.textContent=(on?NL[v]:NL[vs[0]])+" ▾"});
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".navdd"))document.activeElement.blur();
   try{localStorage.setItem("pf-view",v)}catch(e){}
   window.scrollTo(0,0);
@@ -2780,6 +2803,38 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
     const M=JSON.parse(JSON.stringify(m));const r=M.clients.find(r=>r.status!=="tax"&&r.name&&clientKey(r.name)===k&&r.grp!=="one");r.amount=v;const y=+mk.slice(0,4),i=+mk.slice(5,7)-1;saveMonth(i,M,y);n++});
   try{saveMeta(k,{fee:"$"+v})}catch(_){}el.blur();if(typeof toast==="function"&&n)toast(`Price updated in ${n} month${n>1?"s":""}`)});
 document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const el=e.target;if(el.dataset&&el.dataset.nowamt!=null){el.blur();return}if(el.classList&&el.classList.contains("now-r"))el.click()});
+
+/* ---------- agreements ---------- */
+const AG_SIGN="https://perspectivefilm.github.io/perspective-System/sign.html?id=";
+const AG_SERV=["1 On-Site Content Production Day","30+ pieces of content (Photo, Video)","Social Media Management","Remote scheduling and management of TV display content","Copywriting, Hashtags and Keyword Research","Photographer, videographer, editor, and graphic designer included","Use of professional cinema cameras, lighting, and audio equipment","Pre-production planning, content strategy, and script guidance","Direction during filming to ensure strong on-camera performance"];
+let agList=[],agWatch=false,agDraft=null,agMsg="";
+function agNew(){return{client:"",email:"",addr:"Toronto, Ontario, Canada",services:AG_SERV.join("\n"),fee:"",hst:true,delivery:7,notice:30,start:new Date().toLocaleDateString("en-CA")}}
+function agStart(){if(agWatch||!window.__pfSync||!window.__pfSync.agr)return;agWatch=true;window.__pfSync.agr.watch(L=>{agList=L.sort((a,b)=>(b.created||0)-(a.created||0));renderAgr()})}
+function renderAgr(){const F=$("#ag-form"),L=$("#ag-list");if(!F||!L)return;agStart();if(!agDraft)agDraft=agNew();const d=agDraft,ok=!!(window.__pfSync&&window.__pfSync.agr);
+  const names=[...new Set(buildClients().filter(c=>c.type!=="past").map(c=>c.name))];
+  if(!F.contains(document.activeElement)){F.innerHTML=`<h3 class="ag-h">New agreement</h3>
+  <label class="ag-f"><span>Client / business name</span><input id="ag-client" list="ag-names" value="${esc(d.client)}" placeholder="Tiarres Brunch n Cakes"><datalist id="ag-names">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
+  <div class="ag-2"><label class="ag-f"><span>Client email</span><input id="ag-email" type="email" value="${esc(d.email)}" placeholder="name@business.com"></label><label class="ag-f"><span>City / address</span><input id="ag-addr" value="${esc(d.addr)}"></label></div>
+  <label class="ag-f"><span>Services · one per line</span><textarea id="ag-serv" rows="9">${esc(d.services)}</textarea></label>
+  <div class="ag-3"><label class="ag-f"><span>Monthly fee (before HST)</span><input id="ag-fee" inputmode="decimal" value="${esc(d.fee)}" placeholder="1,500"></label><label class="ag-f"><span>Delivery (business days)</span><input id="ag-del" inputmode="numeric" value="${d.delivery}"></label><label class="ag-f"><span>Cancel notice (days)</span><input id="ag-not" inputmode="numeric" value="${d.notice}"></label></div>
+  <div class="ag-2"><label class="ag-f"><span>Start date</span><input id="ag-start" type="date" value="${esc(d.start)}"></label><label class="ag-chk"><input id="ag-hst" type="checkbox" ${d.hst?"checked":""}> Add HST (13%)</label></div>
+  <div class="ag-act"><button class="btn" id="ag-create" ${ok&&state.canEdit?"":"disabled"}>Create signing link</button><span class="ag-msg">${esc(agMsg)}</span></div>`}
+  $("#ag-sub").textContent=`${agList.filter(a=>a.signed).length} signed · ${agList.filter(a=>!a.signed).length} waiting`;
+  L.innerHTML=`<h3 class="ag-h">Sent agreements</h3>`+(agList.length?agList.map(a=>`<div class="ag-row"><div class="ag-rn"><b>${esc(a.client)}</b><small>${a.fee?money2(a.fee)+" / month"+(a.hst?" + HST":""):""} · sent ${new Date(a.created).toLocaleDateString("en-CA",{month:"short",day:"numeric"})}</small></div>
+    ${a.signed?`<span class="now-st s-paid" title="Signed by ${esc(a.signName||"")}">Signed ${a.signedAt?new Date(a.signedAt).toLocaleDateString("en-CA",{month:"short",day:"numeric"}):""}</span>`:`<span class="now-st s-unpaid">Waiting</span>`}
+    <div class="ag-btns"><button class="btn ghost" data-agcopy="${esc(a.id)}">Copy link</button><a class="btn ghost" href="${AG_SIGN+encodeURIComponent(a.id)}" target="_blank" rel="noopener">Open</a>${state.canEdit?`<button class="x" data-agdel="${esc(a.id)}" aria-label="Remove agreement">×</button>`:""}</div></div>`).join(""):`<p class="ro-note">${ok?"No agreements yet. Create one on the left, then send the link to your client.":"Sign in to use agreements."}</p>`)}
+function agRead(){agDraft={client:$("#ag-client").value.trim(),email:$("#ag-email").value.trim(),addr:$("#ag-addr").value.trim(),services:$("#ag-serv").value,fee:$("#ag-fee").value,hst:$("#ag-hst").checked,delivery:+$("#ag-del").value||7,notice:+$("#ag-not").value||30,start:$("#ag-start").value}}
+document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#ag-form"))agRead()});
+document.addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#ag-form"))agRead()});
+document.addEventListener("click",async e=>{let b;
+  if(b=e.target.closest("[data-agcopy]")){const u=AG_SIGN+encodeURIComponent(b.dataset.agcopy);try{await navigator.clipboard.writeText(u);b.textContent="Copied"}catch(_){prompt("Copy this link",u)}setTimeout(()=>{b.textContent="Copy link"},1600);return}
+  if(b=e.target.closest("[data-agdel]")){if(!state.canEdit)return;try{await window.__pfSync.agr.del(b.dataset.agdel)}catch(err){alert("Couldn't remove: "+err.message)}return}
+  if(e.target.closest("#ag-create")){if(!state.canEdit||!window.__pfSync||!window.__pfSync.agr)return;agRead();const d=agDraft,fee=parseAmt(d.fee);
+    if(!d.client){agMsg="Add the client name";document.activeElement.blur();renderAgr();return}if(!(fee>0)){agMsg="Add the monthly fee";document.activeElement.blur();renderAgr();return}
+    const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,"");
+    const doc={id,created:Date.now(),client:d.client,email:d.email,addr:d.addr,services:d.services.split("\n").map(x=>x.trim()).filter(Boolean),fee,hst:!!d.hst,delivery:d.delivery,notice:d.notice,start:d.start,signed:false,
+      from:{name:"Perspective Film",email:"info@perspectivefilm.ca",addr:"30 Shore Breeze Drive, Etobicoke, Canada"}};
+    try{await window.__pfSync.agr.save(id,doc);agDraft=agNew();agMsg="Link created and copied";try{await navigator.clipboard.writeText(AG_SIGN+id)}catch(_){agMsg="Link created"}}catch(err){agMsg="Couldn't save: "+(err.code||err.message)}document.activeElement&&document.activeElement.blur();renderAgr()}});
 const money2=n=>((+n||0)<0?"-$":"$")+Math.abs(+n||0).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
 document.addEventListener("click",e=>{const l=e.target.closest(".yr-date");if(!l)return;const i=l.querySelector("input");if(i&&!i.disabled&&i.showPicker){e.preventDefault();try{i.showPicker()}catch(_){}}});
 document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.ydate!=null&&state.canEdit){yrMut(state.year,L=>{const x=L[+el.dataset.ydate];if(!x)return;if(el.value)x.added=el.value;else delete x.added});renderYearly();return}if(el.dataset&&el.dataset.ysch&&state.canEdit){const f=el.dataset.ysch;yrMut(state.year,L=>{const x=L[+el.dataset.yj];if(!x)return;x[f]=+el.value;if(f==="from"&&+(x.to||12)<+el.value)x.to=+el.value;if(f==="to"&&+(x.from||1)>+el.value)x.from=+el.value});renderYearly();return}if(el.dataset&&el.dataset.yk!=null&&state.canEdit){yrMut(state.year,L=>{const x=L[+el.dataset.yk];if(x)x.kind=el.value});renderYearly();return}if(!el.dataset||el.dataset.yf==null||!state.canEdit)return;const j=+el.dataset.yj,f=el.dataset.yf;
@@ -2966,7 +3021,7 @@ function render(){
     $("#home-board").innerHTML=`<div class="card empty">Opening the books…</div>`;
     $("#fin-board").innerHTML=`<div class="card empty">Opening the books…</div>`;
   }
-  renderDebtors();try{topPdfLabels()}catch(e){}try{renderHomeKpis()}catch(e){console.warn(e)}try{renderBizCards()}catch(e){console.warn(e)}try{renderYearly()}catch(e){console.warn(e)}try{renderTax()}catch(e){console.warn(e)}try{const t=document.getElementById("hq-today");if(t)t.textContent=new Date().toLocaleDateString("en-CA",{weekday:"long",month:"long",day:"numeric"})}catch(e){}try{renderPlan()}catch(e){console.warn(e)}try{renderGoal()}catch(e){console.warn(e)}try{renderCheck()}catch(e){console.warn(e)}try{renderInv()}catch(e){console.warn(e)}drawChart($("#chart-fin"));drawAllTime($("#chart-all"));
+  renderDebtors();try{topPdfLabels()}catch(e){}try{renderHomeKpis()}catch(e){console.warn(e)}try{renderBizCards()}catch(e){console.warn(e)}try{renderYearly()}catch(e){console.warn(e)}try{renderTax()}catch(e){console.warn(e)}try{if(state.view==="agr")renderAgr()}catch(e){console.warn(e)}try{const t=document.getElementById("hq-today");if(t)t.textContent=new Date().toLocaleDateString("en-CA",{weekday:"long",month:"long",day:"numeric"})}catch(e){}try{renderPlan()}catch(e){console.warn(e)}try{renderGoal()}catch(e){console.warn(e)}try{renderCheck()}catch(e){console.warn(e)}try{renderInv()}catch(e){console.warn(e)}drawChart($("#chart-fin"));drawAllTime($("#chart-all"));
   // home: current month
   const hs=stats(curIdx,YEAR);
   $("#home-month-title").textContent=FULL[curIdx];
@@ -3054,7 +3109,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&driveT){cl
 })();
 
 /* ---------- boot ---------- */
-try{const v=localStorage.getItem("pf-view");if(v&&["home","fin","tax","clients","inv","road","learn","system","leads","questions","pipe"].includes(v))go(v);else go("home")}catch(e){go("home")}
+try{const v=localStorage.getItem("pf-view");if(v&&["home","fin","tax","clients","agr","inv","road","learn","system","leads","questions","pipe"].includes(v))go(v);else go("home")}catch(e){go("home")}
 render();
 (async()=>{
   const [d,u]=await Promise.all([window.claude?.use?.("db"),window.claude?.use?.("user")]);
@@ -3119,6 +3174,8 @@ function boot(data,offline){if(booted)return;booted=true;
       await backupNow("before-restore-"+new Date().toISOString().slice(0,16).replace(/[:T]/g,"-"));
       const w=writeBatch(fs);for(const k of KEYS)if(b.data[k]!=null)w.set(doc(fs,"hq",k),{v:b.data[k],ts:Date.now()});await w.commit();
       for(const k of KEYS)if(b.data[k]!=null)localStorage.setItem(k,b.data[k]);location.reload()},
+    agr:{watch:fn=>{authReady.then(()=>onSnapshot(collection(fs,"agreements"),s=>fn(s.docs.map(d=>({id:d.id,...d.data()}))),e=>console.warn("agr",e)))},
+      save:async(id,d)=>{await authReady;await setDoc(doc(fs,"agreements",id),d)},del:async id=>{await authReady;await deleteDoc(doc(fs,"agreements",id))}},
     signOut:()=>{LS("pf-auth",null);signOut(auth).then(()=>location.reload())}};
   const c=$("pf-lockcss");if(c)c.remove();$("pf-lock").remove();
   const a=document.createElement("script");a.textContent=$("pf-app").textContent;document.body.appendChild(a);authReady.then(()=>setTimeout(dailyBackup,4000))}
