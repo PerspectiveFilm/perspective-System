@@ -3084,7 +3084,7 @@ render();
 })();
 
 /* WS theme toggle: ?ws=1 or localStorage pf-theme=ws */
-(function(){try{const q=new URLSearchParams(location.search);if(q.has("ws"))localStorage.setItem("pf-theme",q.get("ws")==="0"?"":"ws");if(localStorage.getItem("pf-theme")!=="ws")return;const pf=document.getElementById("pf");if(!pf)return;pf.classList.add("ws");
+(function(){try{const q=new URLSearchParams(location.search);if(q.has("ws"))localStorage.setItem("pf-theme",q.get("ws")==="0"?"old":"ws");if(localStorage.getItem("pf-theme")==="old")return;const pf=document.getElementById("pf");if(!pf)return;pf.classList.add("ws");
   const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',fin:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/>',inv:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',leads:'<path d="M3 6h18M6 12h12M10 18h4"/>',system:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/>',learn:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>'};
   const L={home:"Home",fin:"Finances",clients:"Clients",inv:"Invoices",leads:"Leads",system:"System",learn:"Learning"};
   document.querySelectorAll("nav.top .tabs>button[data-go],nav.top .navdd>button[data-go]").forEach(b=>{const k=b.dataset.go;if(!I[k])return;b.innerHTML=`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg><span>${L[k]}</span>`});
