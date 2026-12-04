@@ -576,6 +576,12 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf .goal27.ed .g27-g input,#pf .plan27.ed input{background:var(--surface);outline:1px solid var(--line)}
 #pf .plan27.ed .pl-s input,#pf .plan27.ed .pl-gn{background:var(--surface)}
 #pf .sub-n small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:1px}
+#pf .pv-li{position:relative;cursor:grab}
+#pf .pv-mv{font:inherit;font-size:11px;color:var(--ink);background:var(--soft);border:0;border-radius:6px;padding:1px 2px;margin-left:6px;width:auto;max-width:96px;opacity:0;transition:opacity .15s;vertical-align:middle;cursor:pointer}
+#pf .pv-li:hover .pv-mv,#pf .pv-mv:focus{opacity:1}
+@media (hover:none){#pf .pv-mv{opacity:1}}
+#pf .pv-cat.pv-over{outline:1.5px dashed var(--accent);outline-offset:-2px}
+#pf .pv-li.pv-drag{opacity:.4}
 #pf .tx-rate{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:12px}
 #pf .tx-rate input{width:56px;font:inherit;font-family:var(--mono);color:var(--ink);background:var(--soft);border:0;border-radius:6px;padding:4px 6px;text-align:right}
 #pf .tx-cat{display:grid;grid-template-columns:minmax(0,1fr) auto 22px;gap:8px;align-items:center;margin:14px 0 2px;padding-top:10px;border-top:1px dashed var(--line)}
@@ -2288,7 +2294,7 @@ function renderBizCards(){const H=$("#biz-cards");if(!H)return;let S=[];try{S=(s
   const tot=L=>L.reduce((s,x)=>s+(+x.amount||0),0),M=A.filter(x=>String(x.d).startsWith(mk));
   H.innerHTML=`<div class="sec-h" style="margin-top:28px"><h2 style="font-size:20px">Credit Card Expenses · ${FULL[state.sel]}</h2><span class="ro-note">${isP?`projected from ${YEAR} · `:""}${money2(tot(M))} this month · ${money2(tot(A))} in ${y} · counted in expenses</span></div>
   <div class="pv-catg">${BIZ_G.map((g,i)=>{const L=M.filter(x=>bizGrp(x)===i).sort((a,b)=>String(b.d).localeCompare(String(a.d))),Y=A.filter(x=>bizGrp(x)===i),sh=bizMore[i]?L:L.slice(0,5);
-    return `<div class="card pv-cat"><div class="pv-cch"><h3>${g[0]}</h3><div class="pv-ccs"><span>${MONTHS[state.sel]} <b>${money2(tot(L))}</b></span><span>${y} <b>${money2(tot(Y))}</b></span></div></div>
+    return `<div class="card pv-cat" data-pvcat="${esc(c)}"><div class="pv-cch"><h3>${g[0]}</h3><div class="pv-ccs"><span>${MONTHS[state.sel]} <b>${money2(tot(L))}</b></span><span>${y} <b>${money2(tot(Y))}</b></span></div></div>
     ${sh.map(x=>bizRow(x,S)).join("")||`<p class="ro-note" style="margin:6px 0">Nothing in ${FULL[state.sel]}</p>`}
     ${L.length>5?`<button class="btn ghost pv-more" data-bmore="${i}" type="button">${bizMore[i]?"Show less":`Show all ${L.length}`}</button>`:""}</div>`}).join("")}</div>`+subsHtml(S)}
 const SUB_DOM={"Amazon Prime":"amazon.ca","Squarespace":"squarespace.com","Acuity":"acuityscheduling.com","Domain":"squarespace.com","Apple":"apple.com","YouTube":"youtube.com","Google One":"one.google.com","ChatGPT":"openai.com","Claude":"claude.ai","Adobe":"adobe.com","Metricool":"metricool.com","Uppbeat":"uppbeat.io","Zapier":"zapier.com","Notion":"notion.so","WeTransfer":"wetransfer.com","Free To Use":"freetouse.com","Canva":"canva.com","Netflix":"netflix.com"};
@@ -2358,9 +2364,16 @@ function pvCats(y){const Y=pvS().items.map((x,j)=>[x,j]).filter(([x])=>(x.kind==
   const tot=L=>L.reduce((s,[x])=>s+(+x.amount||0),0),cats=Object.keys(G).sort((a,b)=>tot(G[b])-tot(G[a]));
   return `<div class="sec-h" style="margin-top:28px"><h2 style="font-size:20px">Spending by category · ${pvMonName()} ${y}</h2><span class="ro-note">Total ${money2(tot(A))}</span></div><div class="pv-catg">${cats.map(c=>{const L=G[c].sort((a,b)=>String(b[0].d).localeCompare(String(a[0].d))),k="c:"+c,sh=pvMore[k]?L:L.slice(0,5);
     return `<div class="card pv-cat"><div class="pv-cch"><h3>${esc(c)}</h3><div class="pv-ccs"><span>${pvMon<0?"":`${MONTHS[pvMon]} <b>${money2(tot(L))}</b>`}</span><span>${y} <b>${money2(tot(GY[c]||[]))}</b></span></div></div>
-    ${sh.map(([x])=>`<div class="pv-li"><span>${esc(x.name)}<small>${yrDate(x.d)} · ${x.kind==="bcc"?"Business card":"Personal card"}</small></span><b>${money2(x.amount)}</b></div>`).join("")}
+    ${sh.map(([x,j])=>`<div class="pv-li" draggable="true" data-pvj="${j}"><span>${esc(x.name)}<small>${yrDate(x.d)} · ${x.kind==="bcc"?"Business card":"Personal card"}<select class="pv-mv" data-pvmv="${j}" aria-label="Move to section" title="Move to another section"><option value="" selected>Move to…</option>${PV_CATS.filter(z=>z!==c).map(z=>`<option>${esc(z)}</option>`).join("")}</select></small></span><b>${money2(x.amount)}</b></div>`).join("")}
     ${L.length>5?`<button class="btn ghost pv-more" data-pmore="${esc(k)}" type="button">${pvMore[k]?"Show less":`Show all ${L.length}`}</button>`:""}</div>`}).join("")}</div>`}
 
+
+(function(){const mv=(j,c)=>{const x=pvS().items[j];if(!x||!c)return;x.cat=c;x.catM=1;pvSave();renderPriv();try{render()}catch(_){}};let dj=null;
+  document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.pvmv!=null)mv(+t.dataset.pvmv,t.value)});
+  document.addEventListener("dragstart",e=>{const li=e.target.closest&&e.target.closest("[data-pvj]");if(!li)return;dj=+li.dataset.pvj;li.classList.add("pv-drag");try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(dj))}catch(_){}});
+  document.addEventListener("dragover",e=>{if(dj==null)return;const c=e.target.closest&&e.target.closest("[data-pvcat]");if(!c)return;e.preventDefault();document.querySelectorAll(".pv-over").forEach(x=>x!==c&&x.classList.remove("pv-over"));c.classList.add("pv-over")});
+  document.addEventListener("drop",e=>{if(dj==null)return;const c=e.target.closest&&e.target.closest("[data-pvcat]");if(!c)return;e.preventDefault();const j=dj;dj=null;mv(j,c.dataset.pvcat)});
+  document.addEventListener("dragend",()=>{dj=null;document.querySelectorAll(".pv-drag,.pv-over").forEach(x=>x.classList.remove("pv-drag","pv-over"))})})();
 const PV_CATS=["Coffee","Eat out","Groceries","Gas","Car & parking","Shopping","Health","Bills","Subscriptions","Entertainment","Travel","Business","Fees & interest","Other"];
 const PV_RULES=[[/wizz ?air|flair|swoop/i,"Travel"],[/pdffiller|perspectivefilm/i,"Business"],[/scotia h&a|\bins\.?$|\bins\b/i,"Bills"],[/407 ?etr|u-haul|cumberland st|green p/i,"Car & parking"],
  [/pizzeria|wok|mamas best|mama's best|ancaster mill|cakes|nuvo/i,"Eat out"],[/hasty market|convenience|convenicence|fresh picked|willowtree|lcbo|beer store/i,"Groceries"],[/facebk|facebook|meta ?ads|zapier|wetransfer|openai|chatgpt|notion|metricool|free to use|mr ?signs|mgs-business|perspective film|ae\.fc|mrprinter|ac media|ups store|nook studio|canva|google ads|cpc \/ scp/i,"Business"],
