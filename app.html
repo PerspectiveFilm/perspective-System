@@ -892,7 +892,7 @@ html.p-lock,html.p-lock body{overflow:hidden}
   <div id="v-home">
     <header class="hero">
       <h1 class="welcome">Dashboard</h1>
-      <div class="meta"><span>Studio HQ</span><span>Toronto · Tirana</span><span>FY <b id="fy">2026</b></span></div>
+      <div class="meta"><span>Creative &amp; Marketing Agency</span><span>Toronto</span><span id="hq-today"></span><b id="fy" hidden>2026</b></div>
     </header>
 
     <div class="presence" id="presence" aria-label="Presence" style="display:none"><b>Presence</b><p id="pr-text" aria-live="polite"></p><div class="pr-dots" id="pr-dots"></div></div>
@@ -2929,7 +2929,7 @@ function render(){
     $("#home-board").innerHTML=`<div class="card empty">Opening the books…</div>`;
     $("#fin-board").innerHTML=`<div class="card empty">Opening the books…</div>`;
   }
-  renderDebtors();try{topPdfLabels()}catch(e){}try{renderHomeKpis()}catch(e){console.warn(e)}try{renderBizCards()}catch(e){console.warn(e)}try{renderYearly()}catch(e){console.warn(e)}try{renderTax()}catch(e){console.warn(e)}try{renderPlan()}catch(e){console.warn(e)}try{renderGoal()}catch(e){console.warn(e)}try{renderCheck()}catch(e){console.warn(e)}try{renderInv()}catch(e){console.warn(e)}drawChart($("#chart-fin"));drawAllTime($("#chart-all"));
+  renderDebtors();try{topPdfLabels()}catch(e){}try{renderHomeKpis()}catch(e){console.warn(e)}try{renderBizCards()}catch(e){console.warn(e)}try{renderYearly()}catch(e){console.warn(e)}try{renderTax()}catch(e){console.warn(e)}try{const t=document.getElementById("hq-today");if(t)t.textContent=new Date().toLocaleDateString("en-CA",{weekday:"long",month:"long",day:"numeric"})}catch(e){}try{renderPlan()}catch(e){console.warn(e)}try{renderGoal()}catch(e){console.warn(e)}try{renderCheck()}catch(e){console.warn(e)}try{renderInv()}catch(e){console.warn(e)}drawChart($("#chart-fin"));drawAllTime($("#chart-all"));
   // home: current month
   const hs=stats(curIdx,YEAR);
   $("#home-month-title").textContent=FULL[curIdx];
