@@ -399,7 +399,15 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf .inv-k{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 #pf .inv-k span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #pf .inv-k b{display:block;font-family:var(--mono);font-weight:500;font-size:20px;margin-top:4px}
-#pf .inv-filter{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 10px}
+#pf .inv-per{margin:24px 0 0}
+#pf .inv-yrs{display:flex;gap:4px;margin:0 0 10px}#pf .inv-yrs button{font:inherit;font-size:18px;font-weight:600;color:var(--muted);background:none;border:0;padding:2px 10px 2px 0;cursor:pointer}#pf .inv-yrs button[aria-pressed="true"]{color:var(--ink)}
+#pf .inv-mos{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:12px;padding:4px}
+#pf .inv-mos button{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:none;border:0;border-radius:9px;padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+#pf .inv-mos button i{font-style:normal;font-size:10.5px;font-weight:500;color:var(--muted)}
+#pf .inv-mos button.em{color:var(--muted);opacity:.5}
+#pf .inv-mos button[aria-pressed="true"]{background:var(--ink);color:var(--bg);opacity:1}#pf .inv-mos button[aria-pressed="true"] i{color:inherit;opacity:.6}
+@media (max-width:760px){#pf .inv-mos{grid-template-columns:repeat(7,minmax(0,1fr))}}
+#pf .inv-filter{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
 #pf .inv-filter button{font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--soft);border:1px solid transparent;border-radius:999px;padding:6px 12px;cursor:pointer}
 #pf .inv-filter button[aria-pressed="true"]{color:var(--ink);border-color:var(--line);background:var(--surface)}
 #pf .inv-row{display:grid;grid-template-columns:86px minmax(0,1fr) 110px 92px 28px;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);cursor:pointer}
@@ -1125,7 +1133,7 @@ html.p-lock,html.p-lock body{overflow:hidden}
       <div class="inv-kpis" id="inv-kpis"></div>
       <div id="inv-settings" hidden></div>
       <div id="inv-editor"></div>
-      <div class="inv-filter" id="inv-filter"></div>
+      <div class="inv-per" id="inv-per"></div><div class="inv-filter" id="inv-filter"></div>
       <div class="card inv-list" id="inv-list"></div>
     </section>
   </div>
@@ -1955,14 +1963,20 @@ function invPickClient(s){const v=invCur();if(!v)return;const c=invClients().fin
 function renderInv(){const host=$("#inv-list");if(!host)return;const S=invS(),L=S.list;
   const sum=f=>L.filter(f).reduce((t,v)=>t+invCalc(v).bal,0),yr=String(new Date().getFullYear());
   $("#inv-kpis").innerHTML=[["Next invoice","#"+invNo(S.next)],["Outstanding",money(sum(v=>invStatus(v)==="sent"||invStatus(v)==="over"))],["Overdue",money(sum(v=>invStatus(v)==="over"))],["Billed "+yr,money(L.filter(v=>(v.date||"").startsWith(yr)).reduce((t,v)=>t+invCalc(v).tot,0))]].map(([a,b])=>`<div class="inv-k"><span>${a}</span><b>${b}</b></div>`).join("");
-  const F=state.invF||"all";$("#inv-filter").innerHTML=[["all","All"],["draft","Drafts"],["sent","Unpaid"],["paid","Paid"]].map(([k,l])=>`<button type="button" data-invf="${k}" aria-pressed="${F===k}">${l} · ${L.filter(v=>k==="all"||invStatus(v)===k||(k==="sent"&&invStatus(v)==="over")).length}</button>`).join("");
-  const vis=L.filter(v=>F==="all"||invStatus(v)===F||(F==="sent"&&invStatus(v)==="over"));
   const MN=["january","february","march","april","may","june","july","august","september","october","november","december"];
   const ym=v=>{const d=v.date||"";let y=+d.slice(0,4)||new Date().getFullYear(),m=(+d.slice(5,7)||1)-1;const tm=MN.findIndex(n=>new RegExp("\\b"+n+"\\b","i").test(v.title||""));if(tm>=0){if(tm<m-6)y++;else if(tm>m+6)y--;m=tm}return y*100+m};
+  const yrs=[...new Set(L.map(v=>Math.floor(ym(v)/100)))].sort((a,b)=>b-a);if(!yrs.length)yrs.push(new Date().getFullYear());
+  const newest=L.length?Math.max(...L.map(ym)):new Date().getFullYear()*100+new Date().getMonth();
+  if(state.invY==null||!yrs.includes(state.invY)){state.invY=Math.floor(newest/100);state.invM=newest%100}
+  const IY=state.invY,IM=state.invM==null?"all":state.invM,inY=L.filter(v=>Math.floor(ym(v)/100)===IY),cnt=m=>inY.filter(v=>ym(v)%100===m).length;
+  $("#inv-per").innerHTML=`<div class="inv-yrs">${yrs.map(y=>`<button type="button" data-invy="${y}" aria-pressed="${y===IY}">${y}</button>`).join("")}</div>
+  <div class="inv-mos"><button type="button" data-invm="all" aria-pressed="${IM==="all"}">All year<i>${inY.length}</i></button>${FULL.map((n,m)=>{const c=cnt(m);return`<button type="button" data-invm="${m}" aria-pressed="${IM===m}" ${c?"":"class=\"em\""}>${n.slice(0,3)}${c?`<i>${c}</i>`:""}</button>`}).join("")}</div>`;
+  const F=state.invF||"all";$("#inv-filter").innerHTML=[["all","All"],["draft","Drafts"],["sent","Unpaid"],["paid","Paid"]].map(([k,l])=>`<button type="button" data-invf="${k}" aria-pressed="${F===k}">${l} · ${L.filter(v=>Math.floor(ym(v)/100)===IY&&(IM==="all"||ym(v)%100===IM)).filter(v=>k==="all"||invStatus(v)===k||(k==="sent"&&invStatus(v)==="over")).length}</button>`).join("");
+  const vis=L.filter(v=>(F==="all"||invStatus(v)===F||(F==="sent"&&invStatus(v)==="over"))&&Math.floor(ym(v)/100)===IY&&(IM==="all"||ym(v)%100===IM));
   const G={};vis.forEach(v=>{(G[ym(v)]=G[ym(v)]||[]).push(v)});
   const row=v=>{const st=invStatus(v);return`<div class="inv-row" data-invopen="${v.id}"><span class="inv-no">#${invNo(v.no)}</span><span class="inv-cl"><b>${esc(v.bill&&v.bill.name||"No client yet")}</b><small>${esc(v.title||"")} · ${esc(v.date||"")}</small></span><span class="inv-amt">${money2(invCalc(v).tot)}</span><span class="inv-st ${st}">${INV_LBL[st]}</span><span></span></div>`};
   host.innerHTML=vis.length?Object.keys(G).sort((a,b)=>b-a).map(k=>{const A=G[k].sort((a,b)=>(+b.no||0)-(+a.no||0)),tot=A.reduce((s,v)=>s+invCalc(v).tot,0),pd=A.filter(v=>invStatus(v)==="paid").length;
-    return`<div class="inv-mh"><b>${FULL[k%100]} ${Math.floor(k/100)}</b><span>${A.length} invoice${A.length>1?"s":""} · ${money2(tot)}${pd?` · ${pd} paid`:""}</span></div>`+A.map(row).join("")}).join(""):`<div class="empty">${L.length?"Nothing here.":"No invoices yet. Click “+ New invoice” to make #"+invNo(S.next)+"."}</div>`;
+    return`<div class="inv-mh"><b>${FULL[k%100]} ${Math.floor(k/100)}</b><span>${A.length} invoice${A.length>1?"s":""} · ${money2(tot)}${pd?` · ${pd} paid`:""}</span></div>`+A.map(row).join("")}).join(""):`<div class="empty">${L.length?"No invoices for this month.":"No invoices yet. Click “+ New invoice” to make #"+invNo(S.next)+"."}</div>`;
   {const b=$("#inv-month");if(b){const n=state.loaded!==false?invMonthly().length:0;b.hidden=!state.canEdit||!((state.months[nowKey()]||{}).clients||[]).length;b.disabled=!n;b.textContent=n?`Make ${FULL[curIdx]} invoices · ${n}`:`${FULL[curIdx]} invoices done ✓`}}
   renderInvEd();renderInvSet()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.invOpen&&state.view==="inv"){try{document.activeElement.blur()}catch(_){}state.invOpen=null;renderInv()}});
@@ -2013,6 +2027,8 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest||!t.closest
   if(t.closest("#inv-month")){if(state.canEdit)invMakeMonthly();return}
   if(t.closest("#inv-set-b")||t.closest("[data-invsetx]")){state.invSet=!state.invSet;renderInvSet();return}
   if(b=t.closest("[data-invf]")){state.invF=b.dataset.invf;renderInv();return}
+  if(b=t.closest("[data-invy]")){state.invY=+b.dataset.invy;state.invM="all";renderInv();return}
+  if(b=t.closest("[data-invm]")){state.invM=b.dataset.invm==="all"?"all":+b.dataset.invm;renderInv();return}
   if(b=t.closest("[data-invopen]")){state.invOpen=b.dataset.invopen;renderInv();$("#inv-editor").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(t.closest("[data-invclose]")||t.closest("[data-invbg]")){try{document.activeElement.blur()}catch(_){}state.invOpen=null;renderInv();return}
   const v=invCur();if(!state.canEdit)return;
