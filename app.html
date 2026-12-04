@@ -619,6 +619,28 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf.ws .months button[aria-pressed="true"]{background:#262626;color:#fff}
 #pf.ws input,#pf.ws select{border-radius:12px}
 @media (max-width:760px){#pf.ws nav.top{top:auto;bottom:0;left:0;right:0;width:auto;height:auto}#pf.ws nav.top .in{flex-direction:row;padding:8px 6px;justify-content:space-around}#pf.ws nav.top .brand{display:none}#pf.ws nav.top .tabs{flex-direction:row}#pf.ws nav.top .tabs>button,#pf.ws nav.top .navdd>button{width:58px}#pf.ws .wrap{margin-left:auto;padding-bottom:110px}#pf.ws .navdd .ddmenu{left:0;top:auto;bottom:64px}}
+#pf .agd-wrap{background:#f4f4f4;border-radius:16px;padding:10px 0;margin-bottom:30px}
+#pf .agd{max-width:700px;margin:0 auto;padding:28px 24px 34px;color:#111;font:11.5px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;text-align:left}
+#pf .agd *{color:#111}
+#pf .agd-brand{font-size:10.5px;text-transform:uppercase}
+#pf .agd h1{font-weight:400;font-size:40px;text-align:center;margin:40px 0 6px;line-height:1.1;font-family:inherit}
+#pf .agd .agd-lead{text-align:center;margin:0 0 46px}#pf .agd .agd-lead p{text-align:center}
+#pf .agd-row{display:grid;grid-template-columns:35% 1fr 1fr;gap:0 24px;margin:0 0 56px}
+#pf .agd h2{font-weight:400;font-size:24px;margin:0;line-height:1.1;font-family:inherit}
+#pf .agd-party{font-size:9.5px;line-height:1.45}
+#pf .agd-blk{margin:0 0 44px}#pf .agd-blk h2{margin-bottom:20px}
+#pf .agd p{margin:0;font-size:9.5px;line-height:1.55}
+#pf .agd-svc>b{display:block;font-size:11px}
+#pf .agd-svc ul{margin:10px 0;padding-left:14px}#pf .agd-svc li{font-size:9.5px}
+#pf .agd-t h3{font-size:9.5px;font-weight:700;text-decoration:underline;margin:0}
+#pf .agd-t p{margin-bottom:14px}
+#pf .agd-box{background:#fff;border:1px solid #e2e2e2;border-radius:6px;padding:18px;margin-top:18px}
+#pf .agd-box h4{font-size:11px;margin:0 0 14px}
+#pf .agd-kv{display:grid;grid-template-columns:1fr 1fr;font-size:9.5px}#pf .agd-kv span{display:block;font-size:8.5px;color:#6f6f6f}
+#pf .agd-foot{text-align:center;margin-top:38px}#pf .agd-foot b{display:block;font-weight:400}#pf .agd-foot span{font-size:8px}
+#pf .agd.ed [data-tk]{outline:1px dashed #c9c9c9;outline-offset:2px;border-radius:3px;cursor:text;white-space:pre-wrap}
+#pf .agd.ed [data-tk]:hover{background:#fffbe6}#pf .agd.ed [data-tk]:focus{outline:1.5px solid #c9a227;background:#fff}
+@media (max-width:640px){#pf .agd-row{grid-template-columns:1fr 1fr;gap:10px 16px}#pf .agd-row h2{grid-column:1/-1}#pf .agd p,#pf .agd li,#pf .agd-party,#pf .agd-t h3{font-size:12px}}
 #pf .ag-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:900px){#pf .ag-wrap{grid-template-columns:1fr}}
 #pf .ag-h{margin:0 0 14px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -1024,6 +1046,8 @@ html.p-lock,html.p-lock body{overflow:hidden}
     <section style="margin-top:40px">
       <div class="sec-h"><h2>Agreements</h2><span class="eyebrow" id="ag-sub"></span></div>
       <div class="ag-wrap"><div class="card" id="ag-form"></div><div class="card" id="ag-list"></div></div>
+      <div class="sec-h" style="margin-top:34px"><h2 style="font-size:22px">Template</h2><div style="display:flex;gap:8px;align-items:center"><span class="eyebrow" id="ag-tplnote"></span><button class="btn ghost" id="ag-tpledit" type="button">Edit template</button></div></div>
+      <div class="agd-wrap"><div class="agd" id="ag-prev"></div></div>
     </section>
   </div>
 
@@ -2805,6 +2829,39 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
 document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const el=e.target;if(el.dataset&&el.dataset.nowamt!=null){el.blur();return}if(el.classList&&el.classList.contains("now-r"))el.click()});
 
 /* ---------- agreements ---------- */
+const AG_TPL0={lead:"Please carefully review this contract. In order to make things official, this contract must be reviewed and accepted.",
+purpose:"The Client seeks to hire Perspective Film to provide services related to the Client's project, as detailed in this Agreement. The Provider has agreed to provide such services in accordance with the terms of this Agreement.",
+servIntro:"The Service Provider agrees to provide the following services to the Client:",
+servNote:"The number of content pieces delivered each month is subject to change depending on the monthly script, ongoing marketing campaigns, and the level of support and requests provided by the client. Each video includes up to 2 free revisions, allowing for necessary adjustments in editing to meet expectations. Any additional revisions beyond this may be subject to extra charges.",
+left:[["Payment","The Client agrees to pay the Service Provider a monthly fee of **{fee}**. The first month's payment is due immediately upon signing the contract. Subsequent payments are due on the 1st of every month."],["Additional Services","Any services outside the scope of this agreement (event coverage, additional shoot days, extra ad campaigns, etc.) will be quoted and billed separately upon Client approval. If the Client requires delivery of final content within 24 hours, an additional rush fee will apply."],["Confidentiality","The Service Provider agrees to keep all client information confidential and will not disclose any details without the Client's written consent."],["Final Delivery","Final content will be delivered within **{delivery} business days** via a dedicated Google Drive link. The Drive will serve as a central hub containing all business-related materials, logos, videos, photos, and more, all neatly organized for easy access."]],
+right:[["Usage Rights","The Client has full rights to use all materials and deliverables provided under this contract in any way they wish. Upon full payment, all products and content produced belong entirely to the Client."],["Contract Duration","This Agreement is entered into on a month-to-month basis and shall remain in effect until terminated by either party."],["Termination","Should the Client wish to terminate this contract, a written notice must be provided to the Provider at least **{notice} days** in advance, and no later than the 1st day of the month prior to the intended termination date. Upon termination of this agreement, the Client is responsible for downloading and storing all delivered materials. The Service Provider is not obligated to maintain or provide access to files after termination."],["Force Majeure","Neither party is liable for delays or failures caused by events beyond their control (e.g. natural disasters, pandemics, war, or government actions). Both agree to cooperate in good faith to resume services ASAP."],["Governing Law","This contract shall be governed by the laws of the Province of Ontario, Canada."]],
+accept:"Review the information listed in this document and if you have any questions, don't hesitate to contact us. By clicking \"Accept\", each party listed above accepts and agrees to the terms of this document. The acceptance date below indicates the date the document was accepted and became legally binding on both parties."};
+
+let agEdit=false;
+function agTpl(){const m=metaOf("__agrtpl")||{};const t=JSON.parse(JSON.stringify(AG_TPL0));if(m.tpl){try{Object.assign(t,JSON.parse(m.tpl))}catch(e){}}return t}
+const agFill=(s,v)=>String(s||"").replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m);
+const agMd=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+function agVals(d){const fee=parseAmt(d.fee)||0;return{client:d.client||"Client name",fee:"CAD "+(fee?fee.toLocaleString("en-CA"):"0")+(d.hst?" plus HST":""),delivery:d.delivery||7,notice:d.notice||30,start:d.start||""}}
+function agFilled(d){const t=agTpl(),v=agVals(d),f=x=>agFill(x,v);return{lead:f(t.lead),purpose:f(t.purpose),servIntro:f(t.servIntro),servNote:f(t.servNote),left:t.left.map(([h,p])=>[f(h),f(p)]),right:t.right.map(([h,p])=>[f(h),f(p)]),accept:f(t.accept)}}
+function renderAgPrev(){const P=$("#ag-prev");if(!P)return;if(P.contains(document.activeElement))return;const d=agDraft||agNew(),T=agEdit?agTpl():agFilled(d),ed=agEdit&&state.canEdit;
+  const E=(k,txt,tag="p")=>ed?`<${tag} contenteditable="plaintext-only" spellcheck="true" data-tk="${k}">${esc(txt)}</${tag}>`:`<${tag}>${agMd(txt)}</${tag}>`;
+  const col=(side)=>T[side].map(([h,p],i)=>E(side+"."+i+".0",h,"h3")+E(side+"."+i+".1",p)).join("");
+  const sv=(d.services||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  $("#ag-tplnote").textContent=ed?"Click any text to change it · {fee} {delivery} {notice} fill in automatically · **bold**":"Live preview of what the client will see";
+  $("#ag-tpledit").textContent=agEdit?"Done":"Edit template";$("#ag-tpledit").hidden=!state.canEdit;
+  P.classList.toggle("ed",ed);
+  P.innerHTML=`<div class="agd-brand">Perspective Film Studio</div><h1>Contract</h1><div class="agd-lead">${E("lead",T.lead)}</div>
+  <div class="agd-row"><h2>Parties</h2><div class="agd-party">Perspective Film<br>info@perspectivefilm.ca<br>30 Shore Breeze Drive, Etobicoke, Canada</div><div class="agd-party">Name: ${esc(d.client||"Client name")}${d.email?`<br>Email: ${esc(d.email)}`:""}<br>${esc(d.addr||"")}</div></div>
+  <div class="agd-blk"><h2>Purpose of the Agreement</h2>${E("purpose",T.purpose)}</div>
+  <div class="agd-blk agd-svc"><b>Services</b>${E("servIntro",T.servIntro)}<ul>${sv.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${E("servNote",T.servNote)}</div>
+  <div class="agd-row agd-t"><h2>Terms</h2><div>${col("left")}</div><div>${col("right")}</div></div>
+  <div class="agd-blk"><h2>Acceptance</h2>${E("accept",T.accept)}<div class="agd-box"><h4>Acceptance details</h4><div class="agd-kv"><div><span>Status</span>Waiting for acceptance</div><div><span>Acceptance date</span>—</div></div></div></div>
+  <div class="agd-foot"><b>Perspective Film Studio</b><span>Toronto, Ontario, Canada</span></div>`}
+document.addEventListener("focusout",e=>{const el=e.target;if(!el.dataset||el.dataset.tk==null||!state.canEdit)return;const k=el.dataset.tk,v=el.innerText.replace(/\n{3,}/g,"\n\n").trim(),t=agTpl();
+  if(/^(left|right)\./.test(k)){const[side,i,j]=k.split(".");t[side][+i][+j]=v}else t[k]=v;
+  const def=JSON.stringify(t)===JSON.stringify(AG_TPL0);saveMeta("__agrtpl",{tpl:def?null:JSON.stringify(t)})});
+document.addEventListener("click",e=>{if(e.target.closest("#ag-tpledit")){agEdit=!agEdit;renderAgPrev()}});
+
 const AG_SIGN="https://perspectivefilm.github.io/perspective-System/sign.html?id=";
 const AG_SERV=["1 On-Site Content Production Day","30+ pieces of content (Photo, Video)","Social Media Management","Remote scheduling and management of TV display content","Copywriting, Hashtags and Keyword Research","Photographer, videographer, editor, and graphic designer included","Use of professional cinema cameras, lighting, and audio equipment","Pre-production planning, content strategy, and script guidance","Direction during filming to ensure strong on-camera performance"];
 let agList=[],agWatch=false,agDraft=null,agMsg="";
@@ -2820,11 +2877,12 @@ function renderAgr(){const F=$("#ag-form"),L=$("#ag-list");if(!F||!L)return;agSt
   <div class="ag-2"><label class="ag-f"><span>Start date</span><input id="ag-start" type="date" value="${esc(d.start)}"></label><label class="ag-chk"><input id="ag-hst" type="checkbox" ${d.hst?"checked":""}> Add HST (13%)</label></div>
   <div class="ag-act"><button class="btn" id="ag-create" ${ok&&state.canEdit?"":"disabled"}>Create signing link</button><span class="ag-msg">${esc(agMsg)}</span></div>`}
   $("#ag-sub").textContent=`${agList.filter(a=>a.signed).length} signed · ${agList.filter(a=>!a.signed).length} waiting`;
+  renderAgPrev();
   L.innerHTML=`<h3 class="ag-h">Sent agreements</h3>`+(agList.length?agList.map(a=>`<div class="ag-row"><div class="ag-rn"><b>${esc(a.client)}</b><small>${a.fee?money2(a.fee)+" / month"+(a.hst?" + HST":""):""} · sent ${new Date(a.created).toLocaleDateString("en-CA",{month:"short",day:"numeric"})}</small></div>
     ${a.signed?`<span class="now-st s-paid" title="Signed by ${esc(a.signName||"")}">Signed ${a.signedAt?new Date(a.signedAt).toLocaleDateString("en-CA",{month:"short",day:"numeric"}):""}</span>`:`<span class="now-st s-unpaid">Waiting</span>`}
     <div class="ag-btns"><button class="btn ghost" data-agcopy="${esc(a.id)}">Copy link</button><a class="btn ghost" href="${AG_SIGN+encodeURIComponent(a.id)}" target="_blank" rel="noopener">Open</a>${state.canEdit?`<button class="x" data-agdel="${esc(a.id)}" aria-label="Remove agreement">×</button>`:""}</div></div>`).join(""):`<p class="ro-note">${ok?"No agreements yet. Create one on the left, then send the link to your client.":"Sign in to use agreements."}</p>`)}
 function agRead(){agDraft={client:$("#ag-client").value.trim(),email:$("#ag-email").value.trim(),addr:$("#ag-addr").value.trim(),services:$("#ag-serv").value,fee:$("#ag-fee").value,hst:$("#ag-hst").checked,delivery:+$("#ag-del").value||7,notice:+$("#ag-not").value||30,start:$("#ag-start").value}}
-document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#ag-form"))agRead()});
+document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#ag-form")){agRead();renderAgPrev()}});
 document.addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#ag-form"))agRead()});
 document.addEventListener("click",async e=>{let b;
   if(b=e.target.closest("[data-agcopy]")){const u=AG_SIGN+encodeURIComponent(b.dataset.agcopy);try{await navigator.clipboard.writeText(u);b.textContent="Copied"}catch(_){prompt("Copy this link",u)}setTimeout(()=>{b.textContent="Copy link"},1600);return}
@@ -2832,7 +2890,7 @@ document.addEventListener("click",async e=>{let b;
   if(e.target.closest("#ag-create")){if(!state.canEdit||!window.__pfSync||!window.__pfSync.agr)return;agRead();const d=agDraft,fee=parseAmt(d.fee);
     if(!d.client){agMsg="Add the client name";document.activeElement.blur();renderAgr();return}if(!(fee>0)){agMsg="Add the monthly fee";document.activeElement.blur();renderAgr();return}
     const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,"");
-    const doc={id,created:Date.now(),client:d.client,email:d.email,addr:d.addr,services:d.services.split("\n").map(x=>x.trim()).filter(Boolean),fee,hst:!!d.hst,delivery:d.delivery,notice:d.notice,start:d.start,signed:false,
+    const doc={id,created:Date.now(),client:d.client,email:d.email,addr:d.addr,services:d.services.split("\n").map(x=>x.trim()).filter(Boolean),fee,hst:!!d.hst,delivery:d.delivery,notice:d.notice,start:d.start,tpl:agFilled(d),signed:false,
       from:{name:"Perspective Film",email:"info@perspectivefilm.ca",addr:"30 Shore Breeze Drive, Etobicoke, Canada"}};
     try{await window.__pfSync.agr.save(id,doc);agDraft=agNew();agMsg="Link created and copied";try{await navigator.clipboard.writeText(AG_SIGN+id)}catch(_){agMsg="Link created"}}catch(err){agMsg="Couldn't save: "+(err.code||err.message)}document.activeElement&&document.activeElement.blur();renderAgr()}});
 const money2=n=>((+n||0)<0?"-$":"$")+Math.abs(+n||0).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
