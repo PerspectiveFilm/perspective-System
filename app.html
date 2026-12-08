@@ -1272,7 +1272,7 @@ function stats(i,y=state.year){
 }
 
 /* ---------- views ---------- */
-function go(v){if(v==="priv")v="home";
+function go(v){if(v==="priv")v="home";if(v==="agr")setTimeout(()=>{try{renderAgr()}catch(e){console.warn(e)}},0);
   if(v==="road")v="system";state.view=v;
   if(v!=="priv")privLock();for(const id of ["home","fin","tax","clients","agr","inv","road","learn","system","leads","questions","pipe","priv"]) $("#v-"+id).hidden=id!==v;if(v==="priv")renderPriv();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===v));
@@ -2924,6 +2924,7 @@ const AG_SERV=["1 On-Site Content Production Day","30+ pieces of content (Photo,
 let agList=[],agWatch=false,agDraft=null,agMsg="",agEditId=null,agMode="list";
 function agSvcDef(){const m=metaOf("__agrsvc")||{};return m.list?String(m.list):AG_SERV.join("\n")}
 function agNew(){return{client:"",email:"",addr:"Toronto, Ontario, Canada",services:agSvcDef(),fee:"",hst:true,delivery:7,notice:30,start:new Date().toLocaleDateString("en-CA")}}
+setInterval(()=>{try{if(state.view==="agr"&&(!agWatch||!$("#ag-sub").textContent))renderAgr()}catch(e){}},800);
 function agStart(){if(agWatch||!window.__pfSync||!window.__pfSync.agr)return;agWatch=true;window.__pfSync.agr.watch(L=>{agList=L.sort((a,b)=>(b.created||0)-(a.created||0));renderAgr()})}
 function renderAgr(){const F=$("#ag-form"),L=$("#ag-list");if(!F||!L)return;agStart();if(!agDraft)agDraft=agNew();const d=agDraft,ok=!!(window.__pfSync&&window.__pfSync.agr);
   const ed=agMode==="edit";$("#ag-listv").hidden=ed;$("#ag-editv").hidden=!ed;
