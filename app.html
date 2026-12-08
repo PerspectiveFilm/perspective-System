@@ -654,7 +654,12 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf .agd.ed [data-tk]{outline:1px dashed #d4d4d0;outline-offset:3px;border-radius:3px;cursor:text;white-space:pre-wrap}
 #pf .agd.ed [data-tk]:hover{background:#fffbe6}#pf .agd.ed [data-tk]:focus{outline:1.5px solid #c9a227;background:#fff}
 @container (max-width:640px){#pf .agd{padding:34px 20px}#pf .agd-svc ul,#pf .agd-t{grid-template-columns:1fr}#pf .agd-row{grid-template-columns:1fr;gap:12px}#pf .agd h1{font-size:28px}#pf .agd-t p{margin-left:0}#pf .agd-foot{flex-direction:column}}
-#pf .ag-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+#pf .ag-fg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 22px}@media (max-width:900px){#pf .ag-fg{grid-template-columns:1fr}}
+#pf .ag-back{font:inherit;font-size:13px;font-weight:600;color:var(--muted);background:none;border:0;padding:0;cursor:pointer}#pf .ag-back:hover{color:var(--ink)}
+#pf .ag-flash{background:rgba(79,191,131,.12);color:#4fbf83;border-radius:12px;padding:12px 16px;font-size:13.5px;font-weight:600;margin:0 0 14px}
+#pf .ag-empty{text-align:center;padding:40px 20px}#pf .ag-empty p{margin:0 0 6px}
+#pf .ag-bot{display:flex;justify-content:flex-end;gap:8px;margin:-10px 0 30px}
+#pf #ag-listv .sec-h{align-items:center}
 @media (max-width:900px){#pf .ag-wrap{grid-template-columns:1fr}}
 #pf .ag-h{margin:0 0 14px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #pf .ag-f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0}
@@ -1058,10 +1063,19 @@ html.p-lock,html.p-lock body{overflow:hidden}
   <div id="cmodal" class="cm-wrap" hidden></div>
   <div id="v-agr" hidden>
     <section style="margin-top:40px">
-      <div class="sec-h"><h2>Agreements</h2><span class="eyebrow" id="ag-sub"></span></div>
-      <div class="ag-wrap"><div class="card" id="ag-form"></div><div class="card" id="ag-list"></div></div>
-      <div class="sec-h" style="margin-top:34px"><h2 style="font-size:22px" id="ag-tplh">Agreement preview</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="eyebrow" id="ag-tplnote"></span><button class="btn ghost" id="ag-tplreset" type="button" hidden>Use default terms</button><button class="btn" id="ag-tplclient" type="button">Edit terms for this client</button><button class="btn ghost" id="ag-tpledit" type="button">Edit default template</button></div></div>
+      <div id="ag-listv">
+        <div class="sec-h"><div><h2>Agreements</h2><span class="eyebrow" id="ag-sub"></span></div><button class="btn" id="ag-new" type="button">+ New agreement</button></div>
+        <div class="ag-flash" id="ag-flash" hidden></div>
+        <div id="ag-list"></div>
+      </div>
+      <div id="ag-editv" hidden>
+        <button class="ag-back" id="ag-back" type="button">← All agreements</button>
+        <div class="sec-h" style="margin-top:10px"><h2 id="ag-title">New agreement</h2></div>
+        <div class="card" id="ag-form"></div>
+        <div class="sec-h" style="margin-top:30px"><h2 style="font-size:22px" id="ag-tplh">Agreement preview</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="eyebrow" id="ag-tplnote"></span><button class="btn ghost" id="ag-tplreset" type="button" hidden>Use default terms</button><button class="btn" id="ag-tplclient" type="button">Edit terms for this client</button><button class="btn ghost" id="ag-tpledit" type="button">Edit default template</button></div></div>
       <div class="agd-wrap"><div class="agd" id="ag-prev"></div></div>
+        <div class="ag-bot"><button class="btn ghost" id="ag-back2" type="button">Cancel</button><button class="btn" id="ag-create2" type="button">Create signing link</button></div>
+      </div>
     </section>
   </div>
 
@@ -2865,7 +2879,8 @@ right:[["Usage Rights","The Client has full rights to use all materials and deli
 accept:"Review the information listed in this document and if you have any questions, don't hesitate to contact us. By clicking \"Accept\", each party listed above accepts and agrees to the terms of this document. The acceptance date below indicates the date the document was accepted and became legally binding on both parties."};
 
 let agEdit=false;
-function agTpl(){const m=metaOf("__agrtpl")||{};const t=JSON.parse(JSON.stringify(AG_TPL0));if(m.tpl){try{Object.assign(t,JSON.parse(m.tpl))}catch(e){}}return t}
+const AG_C48=["Shoot Cancellation","If the Client cancels or reschedules a shoot less than **48 hours** before the scheduled time, the shoot day will be counted as completed and will not be refunded or rescheduled."];
+function agTpl(){const m=metaOf("__agrtpl")||{};const t=JSON.parse(JSON.stringify(AG_TPL0));if(m.tpl){try{Object.assign(t,JSON.parse(m.tpl))}catch(e){}}if(!m.c48&&![...t.left,...t.right].some(x=>/cancel/i.test(x[0])&&/shoot/i.test(x[0])))t.left.push(AG_C48.slice());return t}
 const agFill=(s,v)=>String(s||"").replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m);
 const agMd=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
 function agVals(d){const fee=parseAmt(d.fee)||0;return{client:d.client||"Client name",fee:"CAD "+(fee?fee.toLocaleString("en-CA"):"0")+(d.hst?" plus HST":""),delivery:d.delivery||7,notice:d.notice||30,start:d.start||""}}
@@ -2891,7 +2906,7 @@ function renderAgPrev(){const P=$("#ag-prev");if(!P)return;{const ae=document.ac
   <div class="agd-foot"><b>Perspective Film Studio</b><span>Toronto, Ontario, Canada</span></div>`}
 document.addEventListener("focusout",e=>{const el=e.target;if(!el.dataset||el.dataset.tk==null||!state.canEdit)return;const k=el.dataset.tk,v=el.innerText.replace(/\n{3,}/g,"\n\n").trim(),set=t=>{if(/^(left|right)\./.test(k)){const[side,i,j]=k.split(".");if(t[side][+i])t[side][+i][+j]=v}else t[k]=v};
   if(agEdit==="cli"){if(!agDraft)agDraft=agNew();const t=agRaw(agDraft);set(t);agDraft.tpl=JSON.stringify(t);return}
-  const t=agTpl();set(t);const def=JSON.stringify(t)===JSON.stringify(AG_TPL0);saveMeta("__agrtpl",{tpl:def?null:JSON.stringify(t)})});
+  const t=agTpl();set(t);const def=JSON.stringify(t)===JSON.stringify(AG_TPL0);saveMeta("__agrtpl",{tpl:def?null:JSON.stringify(t),c48:true})});
 document.addEventListener("click",e=>{if(e.target.closest("#ag-tpledit")){agEdit=agEdit==="def"?false:"def";renderAgPrev();return}
   if(e.target.closest("#ag-tplclient")){if(!agDraft)agDraft=agNew();agEdit=agEdit==="cli"?false:"cli";renderAgPrev();return}
   if(e.target.closest("#ag-tplreset")){if(agDraft&&confirm("Remove the custom terms for this client and use your default template?")){delete agDraft.tpl;renderAgPrev()}return}
@@ -2901,42 +2916,51 @@ document.addEventListener("click",e=>{if(e.target.closest("#ag-tpledit")){agEdit
     if(d==="up"){if(j>0)[A[j-1],A[j]]=[A[j],A[j-1]];else if(s==="right"){t.left.push(A.shift())}return}
     if(j<A.length-1)[A[j+1],A[j]]=[A[j],A[j+1]];else if(s==="left"){t.right.unshift(A.pop())}});return}
   if(b=e.target.closest("[data-agtadd]")){agTMut(t=>{t[b.dataset.agtadd].push(["New term","Write the term here."])});return}});
-function agTMut(fn){if(!state.canEdit)return;if(agEdit==="cli"){if(!agDraft)agDraft=agNew();const t=agRaw(agDraft);fn(t);agDraft.tpl=JSON.stringify(t)}else{const t=agTpl();fn(t);const def=JSON.stringify(t)===JSON.stringify(AG_TPL0);saveMeta("__agrtpl",{tpl:def?null:JSON.stringify(t)})}renderAgPrev()}
+function agTMut(fn){if(!state.canEdit)return;if(agEdit==="cli"){if(!agDraft)agDraft=agNew();const t=agRaw(agDraft);fn(t);agDraft.tpl=JSON.stringify(t)}else{const t=agTpl();fn(t);const def=JSON.stringify(t)===JSON.stringify(AG_TPL0);saveMeta("__agrtpl",{tpl:def?null:JSON.stringify(t),c48:true})}renderAgPrev()}
 
 const AG_SIGN="https://perspectivefilm.github.io/perspective-System/sign.html?id=";
 const AG_SERV=["1 On-Site Content Production Day","30+ pieces of content (Photo, Video)","Social Media Management","Remote scheduling and management of TV display content","Copywriting, Hashtags and Keyword Research","Photographer, videographer, editor, and graphic designer included","Use of professional cinema cameras, lighting, and audio equipment","Pre-production planning, content strategy, and script guidance","Direction during filming to ensure strong on-camera performance"];
-let agList=[],agWatch=false,agDraft=null,agMsg="",agEditId=null;
+let agList=[],agWatch=false,agDraft=null,agMsg="",agEditId=null,agMode="list";
 function agNew(){return{client:"",email:"",addr:"Toronto, Ontario, Canada",services:AG_SERV.join("\n"),fee:"",hst:true,delivery:7,notice:30,start:new Date().toLocaleDateString("en-CA")}}
 function agStart(){if(agWatch||!window.__pfSync||!window.__pfSync.agr)return;agWatch=true;window.__pfSync.agr.watch(L=>{agList=L.sort((a,b)=>(b.created||0)-(a.created||0));renderAgr()})}
 function renderAgr(){const F=$("#ag-form"),L=$("#ag-list");if(!F||!L)return;agStart();if(!agDraft)agDraft=agNew();const d=agDraft,ok=!!(window.__pfSync&&window.__pfSync.agr);
-  const names=[...new Set(buildClients().filter(c=>c.type!=="past").map(c=>c.name))];
-  if(!F.contains(document.activeElement)){F.innerHTML=`<h3 class="ag-h">${agEditId?"Edit agreement · "+esc(d.client):"New agreement"}</h3>
+  const ed=agMode==="edit";$("#ag-listv").hidden=ed;$("#ag-editv").hidden=!ed;
+  $("#ag-sub").textContent=`${agList.filter(a=>!a.signed).length} waiting · ${agList.filter(a=>a.signed).length} signed`;
+  const fl=$("#ag-flash");fl.hidden=!agMsg||ed;fl.textContent=agMsg;
+  $("#ag-new").hidden=!state.canEdit;
+  if(ed){const names=[...new Set(buildClients().filter(c=>c.type!=="past").map(c=>c.name))];
+  $("#ag-title").textContent=agEditId?"Edit agreement · "+(d.client||""):"New agreement";
+  const lbl=agEditId?"Save changes":"Create signing link";$("#ag-create2").textContent=lbl;$("#ag-create2").disabled=!(ok&&state.canEdit);
+  if(!F.contains(document.activeElement)){F.innerHTML=`<div class="ag-fg"><div>
   <label class="ag-f"><span>Client / business name</span><input id="ag-client" list="ag-names" value="${esc(d.client)}" placeholder="Tiarres Brunch n Cakes"><datalist id="ag-names">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
   <div class="ag-2"><label class="ag-f"><span>Client email</span><input id="ag-email" type="email" value="${esc(d.email)}" placeholder="name@business.com"></label><label class="ag-f"><span>City / address</span><input id="ag-addr" value="${esc(d.addr)}"></label></div>
-  <label class="ag-f"><span>Services · one per line</span><textarea id="ag-serv" rows="9">${esc(d.services)}</textarea></label>
   <div class="ag-3"><label class="ag-f"><span>Monthly fee (before HST)</span><input id="ag-fee" inputmode="decimal" value="${esc(d.fee)}" placeholder="1,500"></label><label class="ag-f"><span>Delivery (business days)</span><input id="ag-del" inputmode="numeric" value="${d.delivery}"></label><label class="ag-f"><span>Cancel notice (days)</span><input id="ag-not" inputmode="numeric" value="${d.notice}"></label></div>
-  <div class="ag-2"><label class="ag-chk"><input id="ag-hst" type="checkbox" ${d.hst?"checked":""}> Add HST (13%)</label></div>
-  <div class="ag-act"><button class="btn" id="ag-create" ${ok&&state.canEdit?"":"disabled"}>${agEditId?"Save changes":"Create signing link"}</button>${agEditId?`<button class="btn ghost" id="ag-cancel">Cancel</button>`:""}<span class="ag-msg">${esc(agMsg)}</span></div>`}
-  $("#ag-sub").textContent=`${agList.filter(a=>a.signed).length} signed · ${agList.filter(a=>!a.signed).length} waiting`;
-  renderAgPrev();
-  L.innerHTML=`<h3 class="ag-h">Sent agreements</h3>`+(agList.length?agList.map(a=>`<div class="ag-row"><div class="ag-rn"><b>${esc(a.client)}</b><small>${a.fee?money2(a.fee)+" / month"+(a.hst?" + HST":""):""} · sent ${new Date(a.created).toLocaleDateString("en-CA",{month:"short",day:"numeric"})}</small></div>
+  <label class="ag-chk"><input id="ag-hst" type="checkbox" ${d.hst?"checked":""}> Add HST (13%)</label></div>
+  <div><label class="ag-f"><span>Services · one per line</span><textarea id="ag-serv" rows="11">${esc(d.services)}</textarea></label></div></div>
+  <div class="ag-act"><button class="btn" id="ag-create" ${ok&&state.canEdit?"":"disabled"}>${lbl}</button><span class="ag-msg">${esc(agMsg)}</span></div>`}
+  renderAgPrev();return}
+  const row=a=>`<div class="ag-row"><div class="ag-rn"><b>${esc(a.client)}</b><small>${a.fee?money2(a.fee)+" / month"+(a.hst?" + HST":""):""} · sent ${new Date(a.created).toLocaleDateString("en-CA",{month:"short",day:"numeric"})}</small></div>
     ${a.signed?`<span class="now-st s-paid" title="Signed by ${esc(a.signName||"")}">Signed ${a.signedAt?new Date(a.signedAt).toLocaleDateString("en-CA",{month:"short",day:"numeric"}):""}</span>`:`<span class="now-st s-unpaid">Waiting</span>`}
-    <div class="ag-btns"><button class="btn ghost" data-agcopy="${esc(a.id)}">Copy link</button><a class="btn ghost" href="${AG_SIGN+encodeURIComponent(a.id)}" target="_blank" rel="noopener">Open</a>${state.canEdit&&!a.signed?`<button class="btn ghost" data-agedit="${esc(a.id)}">Edit</button>`:""}${state.canEdit?`<button class="btn ghost ag-del" data-agdel="${esc(a.id)}" data-agn="${esc(a.client||"")}">Delete</button>`:""}</div></div>`).join(""):`<p class="ro-note">${ok?"No agreements yet. Create one on the left, then send the link to your client.":"Sign in to use agreements."}</p>`)}
+    <div class="ag-btns"><button class="btn ghost" data-agcopy="${esc(a.id)}">Copy link</button><a class="btn ghost" href="${AG_SIGN+encodeURIComponent(a.id)}" target="_blank" rel="noopener">Open</a>${state.canEdit&&!a.signed?`<button class="btn ghost" data-agedit="${esc(a.id)}">Edit</button>`:""}${state.canEdit?`<button class="btn ghost ag-del" data-agdel="${esc(a.id)}" data-agn="${esc(a.client||"")}">Delete</button>`:""}</div></div>`;
+  const W=agList.filter(a=>!a.signed),S=agList.filter(a=>a.signed);
+  L.innerHTML=!ok?`<div class="card"><p class="ro-note">Sign in to use agreements.</p></div>`:!agList.length?`<div class="card ag-empty"><p>No agreements yet.</p><p class="ro-note">Click <b>+ New agreement</b> to make one and get a signing link for your client.</p></div>`
+    :`<div class="card"><h3 class="ag-h">Waiting for signature · ${W.length}</h3>${W.length?W.map(row).join(""):`<p class="ro-note">Nothing waiting.</p>`}</div>`+(S.length?`<div class="card" style="margin-top:14px"><h3 class="ag-h">Signed · ${S.length}</h3>${S.map(row).join("")}</div>`:"")}
 function agRead(){const tp=agDraft&&agDraft.tpl;agDraft={client:$("#ag-client").value.trim(),email:$("#ag-email").value.trim(),addr:$("#ag-addr").value.trim(),services:$("#ag-serv").value,fee:$("#ag-fee").value,hst:$("#ag-hst").checked,delivery:+$("#ag-del").value||7,notice:+$("#ag-not").value||30,start:""};if(tp)agDraft.tpl=tp}
 document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#ag-form")){agRead();renderAgPrev()}});
 document.addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#ag-form"))agRead()});
 document.addEventListener("click",async e=>{let b;
   if(b=e.target.closest("[data-agcopy]")){const u=AG_SIGN+encodeURIComponent(b.dataset.agcopy);try{await navigator.clipboard.writeText(u);b.textContent="Copied"}catch(_){prompt("Copy this link",u)}setTimeout(()=>{b.textContent="Copy link"},1600);return}
-  if(b=e.target.closest("[data-agedit]")){const a=agList.find(x=>x.id===b.dataset.agedit);if(!a||a.signed)return;agEditId=a.id;agDraft={client:a.client||"",email:a.email||"",addr:a.addr||"",services:(a.services||[]).join("\n"),fee:String(a.fee||""),hst:!!a.hst,delivery:+a.delivery||7,notice:+a.notice||30,start:a.start||""};if(a.tplRaw)agDraft.tpl=a.tplRaw;agMsg="";document.activeElement&&document.activeElement.blur();renderAgr();const f=$("#ag-form");f&&f.scrollIntoView({behavior:"smooth",block:"start"});return}
-  if(e.target.closest("#ag-cancel")){agEditId=null;agDraft=agNew();agMsg="";agEdit=false;renderAgr();return}
+  if(b=e.target.closest("[data-agedit]")){const a=agList.find(x=>x.id===b.dataset.agedit);if(!a||a.signed)return;agEditId=a.id;agDraft={client:a.client||"",email:a.email||"",addr:a.addr||"",services:(a.services||[]).join("\n"),fee:String(a.fee||""),hst:!!a.hst,delivery:+a.delivery||7,notice:+a.notice||30,start:a.start||""};if(a.tplRaw)agDraft.tpl=a.tplRaw;agMsg="";agEdit=false;agMode="edit";document.activeElement&&document.activeElement.blur();renderAgr();window.scrollTo({top:0});return}
+  if(e.target.closest("#ag-new")){agEditId=null;agDraft=agNew();agMsg="";agEdit=false;agMode="edit";renderAgr();window.scrollTo({top:0});return}
+  if(e.target.closest("#ag-cancel,#ag-back,#ag-back2")){agEditId=null;agDraft=agNew();agMsg="";agEdit=false;agMode="list";renderAgr();window.scrollTo({top:0});return}
   if(b=e.target.closest("[data-agdel]")){if(!state.canEdit)return;if(!confirm("Delete the agreement for "+(b.dataset.agn||"this client")+"? The client's link will stop working."))return;try{await window.__pfSync.agr.del(b.dataset.agdel)}catch(err){alert("Couldn't remove: "+err.message)}return}
-  if(e.target.closest("#ag-create")){if(!state.canEdit||!window.__pfSync||!window.__pfSync.agr)return;agRead();const d=agDraft,fee=parseAmt(d.fee);
-    if(!d.client){agMsg="Add the client name";document.activeElement.blur();renderAgr();return}if(!(fee>0)){agMsg="Add the monthly fee";document.activeElement.blur();renderAgr();return}
+  if(e.target.closest("#ag-create,#ag-create2")){if(!state.canEdit||!window.__pfSync||!window.__pfSync.agr)return;agRead();const d=agDraft,fee=parseAmt(d.fee);
+    if(!d.client){agMsg="Add the client name";document.activeElement.blur();renderAgr();window.scrollTo({top:0,behavior:"smooth"});return}if(!(fee>0)){agMsg="Add the monthly fee";document.activeElement.blur();renderAgr();window.scrollTo({top:0,behavior:"smooth"});return}
     const old=agEditId&&agList.find(x=>x.id===agEditId);if(agEditId&&(!old||old.signed)){agEditId=null;agMsg=old?"Already signed — can't edit":"Agreement not found";renderAgr();return}
     const id=old?old.id:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,"");
     const doc={id,created:old?old.created:Date.now(),...(old?{edited:Date.now()}:{}),client:d.client,email:d.email,addr:d.addr,services:d.services.split("\n").map(x=>x.trim()).filter(Boolean),fee,hst:!!d.hst,delivery:d.delivery,notice:d.notice,start:d.start,tplRaw:d.tpl?(typeof d.tpl==="string"?d.tpl:JSON.stringify(d.tpl)):null,tpl:(t=>({...t,left:t.left.map(([h,p])=>({h,p})),right:t.right.map(([h,p])=>({h,p}))}))(agFilled(d)),signed:false,
       from:{name:"Perspective Film",email:"info@perspectivefilm.ca",addr:"Toronto, Canada"}};
-    try{await window.__pfSync.agr.save(id,doc);agDraft=agNew();agEdit=false;if(old){agEditId=null;agMsg="Saved · same link, client sees the update";document.activeElement&&document.activeElement.blur();renderAgr();return}agMsg="Link created and copied";try{await navigator.clipboard.writeText(AG_SIGN+id)}catch(_){agMsg="Link created"}}catch(err){agMsg="Couldn't save: "+(err.code||err.message)}document.activeElement&&document.activeElement.blur();renderAgr()}});
+    try{await window.__pfSync.agr.save(id,doc);agDraft=agNew();agEdit=false;agMode="list";window.scrollTo({top:0});if(old){agEditId=null;agMsg="Saved · "+d.client+" sees the update on the same link";document.activeElement&&document.activeElement.blur();renderAgr();return}agMsg="Link for "+d.client+" created and copied · paste it to your client";try{await navigator.clipboard.writeText(AG_SIGN+id)}catch(_){agMsg="Link for "+d.client+" created · use Copy link below"}}catch(err){agMsg="Couldn't save: "+(err.code||err.message)}document.activeElement&&document.activeElement.blur();renderAgr()}});
 const money2=n=>((+n||0)<0?"-$":"$")+Math.abs(+n||0).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
 document.addEventListener("click",e=>{const l=e.target.closest(".yr-date");if(!l)return;const i=l.querySelector("input");if(i&&!i.disabled&&i.showPicker){e.preventDefault();try{i.showPicker()}catch(_){}}});
 document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.ydate!=null&&state.canEdit){yrMut(state.year,L=>{const x=L[+el.dataset.ydate];if(!x)return;if(el.value)x.added=el.value;else delete x.added});renderYearly();return}if(el.dataset&&el.dataset.ysch&&state.canEdit){const f=el.dataset.ysch;yrMut(state.year,L=>{const x=L[+el.dataset.yj];if(!x)return;x[f]=+el.value;if(f==="from"&&+(x.to||12)<+el.value)x.to=+el.value;if(f==="to"&&+(x.from||1)>+el.value)x.from=+el.value});renderYearly();return}if(el.dataset&&el.dataset.yk!=null&&state.canEdit){yrMut(state.year,L=>{const x=L[+el.dataset.yk];if(x)x.kind=el.value});renderYearly();return}if(!el.dataset||el.dataset.yf==null||!state.canEdit)return;const j=+el.dataset.yj,f=el.dataset.yf;
