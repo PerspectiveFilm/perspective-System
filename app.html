@@ -655,6 +655,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf .agd.ed [data-tk]:hover{background:#fffbe6}#pf .agd.ed [data-tk]:focus{outline:1.5px solid #c9a227;background:#fff}
 @container (max-width:640px){#pf .agd{padding:34px 20px}#pf .agd-svc ul,#pf .agd-t{grid-template-columns:1fr}#pf .agd-row{grid-template-columns:1fr;gap:12px}#pf .agd h1{font-size:28px}#pf .agd-t p{margin-left:0}#pf .agd-foot{flex-direction:column}}
 #pf .ag-fg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 22px}@media (max-width:900px){#pf .ag-fg{grid-template-columns:1fr}}
+#pf .ag-svc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:-4px}#pf .ag-svc .btn{font-size:12px;padding:6px 12px}#pf #ag-svcmsg{font-size:12px;color:#4fbf83;font-weight:600}
 #pf .ag-back{font:inherit;font-size:13px;font-weight:600;color:var(--muted);background:none;border:0;padding:0;cursor:pointer}#pf .ag-back:hover{color:var(--ink)}
 #pf .ag-flash{background:rgba(79,191,131,.12);color:#4fbf83;border-radius:12px;padding:12px 16px;font-size:13.5px;font-weight:600;margin:0 0 14px}
 #pf .ag-empty{text-align:center;padding:40px 20px}#pf .ag-empty p{margin:0 0 6px}
@@ -2921,7 +2922,8 @@ function agTMut(fn){if(!state.canEdit)return;if(agEdit==="cli"){if(!agDraft)agDr
 const AG_SIGN="https://perspectivefilm.github.io/perspective-System/sign.html?id=";
 const AG_SERV=["1 On-Site Content Production Day","30+ pieces of content (Photo, Video)","Social Media Management","Remote scheduling and management of TV display content","Copywriting, Hashtags and Keyword Research","Photographer, videographer, editor, and graphic designer included","Use of professional cinema cameras, lighting, and audio equipment","Pre-production planning, content strategy, and script guidance","Direction during filming to ensure strong on-camera performance"];
 let agList=[],agWatch=false,agDraft=null,agMsg="",agEditId=null,agMode="list";
-function agNew(){return{client:"",email:"",addr:"Toronto, Ontario, Canada",services:AG_SERV.join("\n"),fee:"",hst:true,delivery:7,notice:30,start:new Date().toLocaleDateString("en-CA")}}
+function agSvcDef(){const m=metaOf("__agrsvc")||{};return m.list?String(m.list):AG_SERV.join("\n")}
+function agNew(){return{client:"",email:"",addr:"Toronto, Ontario, Canada",services:agSvcDef(),fee:"",hst:true,delivery:7,notice:30,start:new Date().toLocaleDateString("en-CA")}}
 function agStart(){if(agWatch||!window.__pfSync||!window.__pfSync.agr)return;agWatch=true;window.__pfSync.agr.watch(L=>{agList=L.sort((a,b)=>(b.created||0)-(a.created||0));renderAgr()})}
 function renderAgr(){const F=$("#ag-form"),L=$("#ag-list");if(!F||!L)return;agStart();if(!agDraft)agDraft=agNew();const d=agDraft,ok=!!(window.__pfSync&&window.__pfSync.agr);
   const ed=agMode==="edit";$("#ag-listv").hidden=ed;$("#ag-editv").hidden=!ed;
@@ -2936,7 +2938,7 @@ function renderAgr(){const F=$("#ag-form"),L=$("#ag-list");if(!F||!L)return;agSt
   <div class="ag-2"><label class="ag-f"><span>Client email</span><input id="ag-email" type="email" value="${esc(d.email)}" placeholder="name@business.com"></label><label class="ag-f"><span>City / address</span><input id="ag-addr" value="${esc(d.addr)}"></label></div>
   <div class="ag-3"><label class="ag-f"><span>Monthly fee (before HST)</span><input id="ag-fee" inputmode="decimal" value="${esc(d.fee)}" placeholder="1,500"></label><label class="ag-f"><span>Delivery (business days)</span><input id="ag-del" inputmode="numeric" value="${d.delivery}"></label><label class="ag-f"><span>Cancel notice (days)</span><input id="ag-not" inputmode="numeric" value="${d.notice}"></label></div>
   <label class="ag-chk"><input id="ag-hst" type="checkbox" ${d.hst?"checked":""}> Add HST (13%)</label></div>
-  <div><label class="ag-f"><span>Services · one per line</span><textarea id="ag-serv" rows="11">${esc(d.services)}</textarea></label></div></div>
+  <div><label class="ag-f"><span>Services · one per line</span><textarea id="ag-serv" rows="11">${esc(d.services)}</textarea></label><div class="ag-svc"><button type="button" class="btn ghost" id="ag-svcsave">Save as default services</button><button type="button" class="btn ghost" id="ag-svcload">Use default services</button><span id="ag-svcmsg"></span></div></div></div>
   <div class="ag-act"><button class="btn" id="ag-create" ${ok&&state.canEdit?"":"disabled"}>${lbl}</button><span class="ag-msg">${esc(agMsg)}</span></div>`}
   renderAgPrev();return}
   const row=a=>`<div class="ag-row"><div class="ag-rn"><b>${esc(a.client)}</b><small>${a.fee?money2(a.fee)+" / month"+(a.hst?" + HST":""):""} · sent ${new Date(a.created).toLocaleDateString("en-CA",{month:"short",day:"numeric"})}</small></div>
@@ -2951,6 +2953,8 @@ document.addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#a
 document.addEventListener("click",async e=>{let b;
   if(b=e.target.closest("[data-agcopy]")){const u=AG_SIGN+encodeURIComponent(b.dataset.agcopy);try{await navigator.clipboard.writeText(u);b.textContent="Copied"}catch(_){prompt("Copy this link",u)}setTimeout(()=>{b.textContent="Copy link"},1600);return}
   if(b=e.target.closest("[data-agedit]")){const a=agList.find(x=>x.id===b.dataset.agedit);if(!a||a.signed)return;agEditId=a.id;agDraft={client:a.client||"",email:a.email||"",addr:a.addr||"",services:(a.services||[]).join("\n"),fee:String(a.fee||""),hst:!!a.hst,delivery:+a.delivery||7,notice:+a.notice||30,start:a.start||""};if(a.tplRaw)agDraft.tpl=a.tplRaw;agMsg="";agEdit=false;agMode="edit";document.activeElement&&document.activeElement.blur();renderAgr();window.scrollTo({top:0});return}
+  if(e.target.closest("#ag-svcsave")){if(!state.canEdit)return;const v=$("#ag-serv").value.split("\n").map(x=>x.trim()).filter(Boolean).join("\n");if(!v)return;saveMeta("__agrsvc",{list:v===AG_SERV.join("\n")?null:v});const m=$("#ag-svcmsg");if(m){m.textContent="Saved · new agreements start with these";setTimeout(()=>{m.textContent=""},3000)}return}
+  if(e.target.closest("#ag-svcload")){const s=$("#ag-serv");if(s){s.value=agSvcDef();agRead();renderAgPrev()}return}
   if(e.target.closest("#ag-new")){agEditId=null;agDraft=agNew();agMsg="";agEdit=false;agMode="edit";renderAgr();window.scrollTo({top:0});return}
   if(e.target.closest("#ag-cancel,#ag-back,#ag-back2")){agEditId=null;agDraft=agNew();agMsg="";agEdit=false;agMode="list";renderAgr();window.scrollTo({top:0});return}
   if(b=e.target.closest("[data-agdel]")){if(!state.canEdit)return;if(!confirm("Delete the agreement for "+(b.dataset.agn||"this client")+"? The client's link will stop working."))return;try{await window.__pfSync.agr.del(b.dataset.agdel)}catch(err){alert("Couldn't remove: "+err.message)}return}
