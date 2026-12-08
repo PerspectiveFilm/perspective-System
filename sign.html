@@ -94,7 +94,7 @@ function draw(){const a=A,f=a.from||{};let T=a.tpl;
   document.title=`Contract · ${a.client} · Perspective Film`;
   root.innerHTML=`<div class="brand">Perspective Film Studio</div>
   <h1>Contract</h1><p class="lead">${md(T.lead)}</p>
-  <div class="row"><h2>Parties</h2><div class="party">${esc(f.name||"Perspective Film")}<br>${esc(f.email||"info@perspectivefilm.ca")}<br>${esc(f.addr||"Toronto, Ontario, Canada")}</div>
+  <div class="row"><h2>Parties</h2><div class="party">${esc(f.name||"Perspective Film")}<br>${esc(f.email||"info@perspectivefilm.ca")}<br>Toronto, Canada</div>
     <div class="party">Name: ${esc(a.client)}${a.email?`<br>Email: ${esc(a.email)}`:""}<br>${esc(a.addr||"")}</div></div>
   <div class="blk"><h2>Purpose of the Agreement</h2><p>${md(T.purpose)}${a.start?` Services start on ${esc(day(a.start+"T12:00:00"))}.`:""}</p></div>
   <div class="blk svc"><h2>Services</h2><p>${md(T.servIntro)}</p><ul>${(a.services||[]).map(x=>`<li>${esc(x).replace(/^(\d+\+?)/,"<b style='display:inline;font-size:inherit'>$1</b>")}</li>`).join("")}</ul><p>${md(T.servNote)}</p></div>

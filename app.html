@@ -2882,7 +2882,7 @@ function renderAgPrev(){const P=$("#ag-prev");if(!P)return;{const ae=document.ac
   $("#ag-tplreset").hidden=!state.canEdit||!cust||agEdit==="def";
   P.classList.toggle("ed",ed);
   P.innerHTML=`<div class="agd-brand">Perspective Film Studio</div><h1>Contract</h1><div class="agd-lead">${E("lead",T.lead)}</div>
-  <div class="agd-row"><h2>Parties</h2><div class="agd-party">Perspective Film<br>info@perspectivefilm.ca<br>30 Shore Breeze Drive, Etobicoke, Canada</div><div class="agd-party">Name: ${esc(d.client||"Client name")}${d.email?`<br>Email: ${esc(d.email)}`:""}<br>${esc(d.addr||"")}</div></div>
+  <div class="agd-row"><h2>Parties</h2><div class="agd-party">Perspective Film<br>info@perspectivefilm.ca<br>Toronto, Canada</div><div class="agd-party">Name: ${esc(d.client||"Client name")}${d.email?`<br>Email: ${esc(d.email)}`:""}<br>${esc(d.addr||"")}</div></div>
   <div class="agd-blk"><h2>Purpose of the Agreement</h2>${E("purpose",T.purpose)}</div>
   <div class="agd-blk agd-svc"><h2>Services</h2>${E("servIntro",T.servIntro)}<ul>${sv.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${E("servNote",T.servNote)}</div>
   <div class="agd-row agd-t"><h2>Terms</h2><div>${col("left")}</div><div>${col("right")}</div></div>
@@ -2930,7 +2930,7 @@ document.addEventListener("click",async e=>{let b;
     const old=agEditId&&agList.find(x=>x.id===agEditId);if(agEditId&&(!old||old.signed)){agEditId=null;agMsg=old?"Already signed — can't edit":"Agreement not found";renderAgr();return}
     const id=old?old.id:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,"");
     const doc={id,created:old?old.created:Date.now(),...(old?{edited:Date.now()}:{}),client:d.client,email:d.email,addr:d.addr,services:d.services.split("\n").map(x=>x.trim()).filter(Boolean),fee,hst:!!d.hst,delivery:d.delivery,notice:d.notice,start:d.start,tplRaw:d.tpl?(typeof d.tpl==="string"?d.tpl:JSON.stringify(d.tpl)):null,tpl:(t=>({...t,left:t.left.map(([h,p])=>({h,p})),right:t.right.map(([h,p])=>({h,p}))}))(agFilled(d)),signed:false,
-      from:{name:"Perspective Film",email:"info@perspectivefilm.ca",addr:"30 Shore Breeze Drive, Etobicoke, Canada"}};
+      from:{name:"Perspective Film",email:"info@perspectivefilm.ca",addr:"Toronto, Canada"}};
     try{await window.__pfSync.agr.save(id,doc);agDraft=agNew();agEdit=false;if(old){agEditId=null;agMsg="Saved · same link, client sees the update";document.activeElement&&document.activeElement.blur();renderAgr();return}agMsg="Link created and copied";try{await navigator.clipboard.writeText(AG_SIGN+id)}catch(_){agMsg="Link created"}}catch(err){agMsg="Couldn't save: "+(err.code||err.message)}document.activeElement&&document.activeElement.blur();renderAgr()}});
 const money2=n=>((+n||0)<0?"-$":"$")+Math.abs(+n||0).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
 document.addEventListener("click",e=>{const l=e.target.closest(".yr-date");if(!l)return;const i=l.querySelector("input");if(i&&!i.disabled&&i.showPicker){e.preventDefault();try{i.showPicker()}catch(_){}}});
