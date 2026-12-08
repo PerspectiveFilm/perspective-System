@@ -14,7 +14,7 @@ html,body{margin:0;background:#f6f6f4;color:var(--ink);font:13.5px/1.6 Manrope,-
 .doc{max-width:1040px;margin:40px auto 110px;background:#fff;padding:52px 64px 44px;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 12px 40px rgba(0,0,0,.04)}
 .brand{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
 h1{font-weight:500;font-size:28px;letter-spacing:-.02em;margin:28px 0 6px;line-height:1.1}
-.lead{font-size:13px;color:var(--muted);margin:0 0 32px;max-width:560px}
+.lead{font-size:13px;color:var(--muted);margin:0 0 6px;max-width:560px}.cdate{font-size:13px;color:var(--ink);font-weight:500;margin:0 0 32px}
 .row,.blk{border-top:1px solid var(--line);padding-top:20px;margin:0 0 26px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
 .row h2,.blk h2,.svc>b{grid-column:1/-1;display:block;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;line-height:1.4}
@@ -93,10 +93,10 @@ function draw(){const a=A,f=a.from||{};let T=a.tpl;
   const col=L=>(L||[]).map(x=>{const h=Array.isArray(x)?x[0]:x.h,p=Array.isArray(x)?x[1]:x.p;return `<div class="tm"><h3>${esc(h)}</h3><p>${md(p)}</p></div>`}).join("");
   document.title=`Contract · ${a.client} · Perspective Film`;
   root.innerHTML=`<div class="brand">Perspective Film Studio</div>
-  <h1>Contract</h1><p class="lead">${md(T.lead)}</p>
+  <h1>Contract</h1><p class="lead">${md(T.lead)}</p><p class="cdate">Date: ${esc(day(a.created||Date.now()))}</p>
   <div class="row"><h2>Parties</h2><div class="party">${esc(f.name||"Perspective Film")}<br>${esc(f.email||"info@perspectivefilm.ca")}<br>Toronto, Canada</div>
     <div class="party">Name: ${esc(a.client)}${a.email?`<br>Email: ${esc(a.email)}`:""}<br>${esc(a.addr||"")}</div></div>
-  <div class="blk"><h2>Purpose of the Agreement</h2><p>${md(T.purpose)}${a.start?` Services start on ${esc(day(a.start+"T12:00:00"))}.`:""}</p></div>
+  <div class="blk"><h2>Purpose of the Agreement</h2><p>${md(T.purpose)}${a.signed&&a.signedAt?` Services start on <b>${esc(day(a.signedAt))}</b>, the date this agreement was signed.`:" Services start on the date this agreement is signed."}</p></div>
   <div class="blk svc"><h2>Services</h2><p>${md(T.servIntro)}</p><ul>${(a.services||[]).map(x=>`<li>${esc(x).replace(/^(\d+\+?)/,"<b style='display:inline;font-size:inherit'>$1</b>")}</li>`).join("")}</ul><p>${md(T.servNote)}</p></div>
   <div class="row t"><h2>Terms</h2><div>${col(T.left)}</div><div>${col(T.right)}</div></div>
   <div class="blk acc"><h2>Acceptance</h2><p>${md(T.accept)}</p><div id="acc"></div></div>

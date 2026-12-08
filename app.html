@@ -633,7 +633,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf .agd *{color:inherit}
 #pf .agd-brand{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#9a9a9a!important}
 #pf .agd h1{font-weight:500;font-size:28px;letter-spacing:-.02em;margin:26px 0 6px;line-height:1.1;font-family:inherit;color:#161616!important;text-align:left}
-#pf .agd .agd-lead{margin:0 0 30px;max-width:560px}#pf .agd .agd-lead p{font-size:13px;color:#9a9a9a!important}
+#pf .agd .agd-date{font-size:13px!important;color:#161616!important;font-weight:500;margin:0 0 30px!important}#pf .agd .agd-lead{margin:0 0 6px;max-width:560px}#pf .agd .agd-lead p{font-size:13px;color:#9a9a9a!important}
 #pf .agd-row,#pf .agd-blk{border-top:1px solid #eeeeec;padding-top:20px;margin:0 0 26px}
 #pf .agd-row{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
 #pf .agd h2,#pf .agd-svc>b{grid-column:1/-1;display:block;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#9a9a9a!important;margin:0 0 10px;line-height:1.4;font-family:inherit}
@@ -2882,9 +2882,9 @@ function renderAgPrev(){const P=$("#ag-prev");if(!P)return;{const ae=document.ac
   $("#ag-tplclient").textContent=agEdit==="cli"?"Done":"Edit terms for this client";$("#ag-tplclient").hidden=!state.canEdit||agEdit==="def";
   $("#ag-tplreset").hidden=!state.canEdit||!cust||agEdit==="def";
   P.classList.toggle("ed",ed);
-  P.innerHTML=`<div class="agd-brand">Perspective Film Studio</div><h1>Contract</h1><div class="agd-lead">${E("lead",T.lead)}</div>
+  P.innerHTML=`<div class="agd-brand">Perspective Film Studio</div><h1>Contract</h1><div class="agd-lead">${E("lead",T.lead)}</div><p class="agd-date">Date: ${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</p>
   <div class="agd-row"><h2>Parties</h2><div class="agd-party">Perspective Film<br>info@perspectivefilm.ca<br>Toronto, Canada</div><div class="agd-party">Name: ${esc(d.client||"Client name")}${d.email?`<br>Email: ${esc(d.email)}`:""}<br>${esc(d.addr||"")}</div></div>
-  <div class="agd-blk"><h2>Purpose of the Agreement</h2>${E("purpose",T.purpose)}</div>
+  <div class="agd-blk"><h2>Purpose of the Agreement</h2>${E("purpose",T.purpose)}<p style="margin-top:6px">Services start on the date this agreement is signed.</p></div>
   <div class="agd-blk agd-svc"><h2>Services</h2>${E("servIntro",T.servIntro)}<ul>${sv.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${E("servNote",T.servNote)}</div>
   <div class="agd-row agd-t"><h2>Terms</h2><div>${col("left")}</div><div>${col("right")}</div></div>
   <div class="agd-blk"><h2>Acceptance</h2>${E("accept",T.accept)}<div class="agd-box"><h4>Acceptance details</h4><div class="agd-kv"><div><span>Status</span>Waiting for acceptance</div><div><span>Acceptance date</span>—</div></div></div></div>
@@ -2915,14 +2915,14 @@ function renderAgr(){const F=$("#ag-form"),L=$("#ag-list");if(!F||!L)return;agSt
   <div class="ag-2"><label class="ag-f"><span>Client email</span><input id="ag-email" type="email" value="${esc(d.email)}" placeholder="name@business.com"></label><label class="ag-f"><span>City / address</span><input id="ag-addr" value="${esc(d.addr)}"></label></div>
   <label class="ag-f"><span>Services · one per line</span><textarea id="ag-serv" rows="9">${esc(d.services)}</textarea></label>
   <div class="ag-3"><label class="ag-f"><span>Monthly fee (before HST)</span><input id="ag-fee" inputmode="decimal" value="${esc(d.fee)}" placeholder="1,500"></label><label class="ag-f"><span>Delivery (business days)</span><input id="ag-del" inputmode="numeric" value="${d.delivery}"></label><label class="ag-f"><span>Cancel notice (days)</span><input id="ag-not" inputmode="numeric" value="${d.notice}"></label></div>
-  <div class="ag-2"><label class="ag-f"><span>Start date</span><input id="ag-start" type="date" value="${esc(d.start)}"></label><label class="ag-chk"><input id="ag-hst" type="checkbox" ${d.hst?"checked":""}> Add HST (13%)</label></div>
+  <div class="ag-2"><label class="ag-chk"><input id="ag-hst" type="checkbox" ${d.hst?"checked":""}> Add HST (13%)</label></div>
   <div class="ag-act"><button class="btn" id="ag-create" ${ok&&state.canEdit?"":"disabled"}>${agEditId?"Save changes":"Create signing link"}</button>${agEditId?`<button class="btn ghost" id="ag-cancel">Cancel</button>`:""}<span class="ag-msg">${esc(agMsg)}</span></div>`}
   $("#ag-sub").textContent=`${agList.filter(a=>a.signed).length} signed · ${agList.filter(a=>!a.signed).length} waiting`;
   renderAgPrev();
   L.innerHTML=`<h3 class="ag-h">Sent agreements</h3>`+(agList.length?agList.map(a=>`<div class="ag-row"><div class="ag-rn"><b>${esc(a.client)}</b><small>${a.fee?money2(a.fee)+" / month"+(a.hst?" + HST":""):""} · sent ${new Date(a.created).toLocaleDateString("en-CA",{month:"short",day:"numeric"})}</small></div>
     ${a.signed?`<span class="now-st s-paid" title="Signed by ${esc(a.signName||"")}">Signed ${a.signedAt?new Date(a.signedAt).toLocaleDateString("en-CA",{month:"short",day:"numeric"}):""}</span>`:`<span class="now-st s-unpaid">Waiting</span>`}
     <div class="ag-btns"><button class="btn ghost" data-agcopy="${esc(a.id)}">Copy link</button><a class="btn ghost" href="${AG_SIGN+encodeURIComponent(a.id)}" target="_blank" rel="noopener">Open</a>${state.canEdit&&!a.signed?`<button class="btn ghost" data-agedit="${esc(a.id)}">Edit</button>`:""}${state.canEdit?`<button class="btn ghost ag-del" data-agdel="${esc(a.id)}" data-agn="${esc(a.client||"")}">Delete</button>`:""}</div></div>`).join(""):`<p class="ro-note">${ok?"No agreements yet. Create one on the left, then send the link to your client.":"Sign in to use agreements."}</p>`)}
-function agRead(){const tp=agDraft&&agDraft.tpl;agDraft={client:$("#ag-client").value.trim(),email:$("#ag-email").value.trim(),addr:$("#ag-addr").value.trim(),services:$("#ag-serv").value,fee:$("#ag-fee").value,hst:$("#ag-hst").checked,delivery:+$("#ag-del").value||7,notice:+$("#ag-not").value||30,start:$("#ag-start").value};if(tp)agDraft.tpl=tp}
+function agRead(){const tp=agDraft&&agDraft.tpl;agDraft={client:$("#ag-client").value.trim(),email:$("#ag-email").value.trim(),addr:$("#ag-addr").value.trim(),services:$("#ag-serv").value,fee:$("#ag-fee").value,hst:$("#ag-hst").checked,delivery:+$("#ag-del").value||7,notice:+$("#ag-not").value||30,start:""};if(tp)agDraft.tpl=tp}
 document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#ag-form")){agRead();renderAgPrev()}});
 document.addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#ag-form"))agRead()});
 document.addEventListener("click",async e=>{let b;
