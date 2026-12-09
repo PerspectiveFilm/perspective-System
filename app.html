@@ -1663,7 +1663,7 @@ function renderNow(all){const H=$("#cl-now");if(!H)return;const nk=nowKey(),tm=g
   const prow=PJ.map(c=>{const I=info(c);return`<button class="now-r" data-copen="${esc(c.key)}" ${dr(c.key)}>${avHtml(c,avOf(c.name),true)}<span class="nr-n"><b>${esc(c.name)}</b><small>Project</small></span><span class="nr-s">Since ${I.since}${I.dur?` · ${I.dur}`:""}</span><span class="nr-p"><b>${money(c.paid+c.out)}</b><small>total</small></span><span class="nr-st">${I.st?`<span class="now-st s-${I.st}">${I.stl}</span>`:""}</span><span class="nr-o">${c.out>0.5?`<b class="owe">${money(c.out)}</b><small>owed</small>`:`<span>${money(c.paid)}</span><small>paid</small>`}</span></button>`}).join("");
   H.innerHTML=(RT.length?`<div class="card now-sec"><div class="nsh"><h4>Retainers <span>${RT.length}</span></h4><span>${money(mrr)} / month${rOwe>0.5?` · <b class="owe">${money(rOwe)} owed</b>`:""}</span></div><div class="nr-hd"><span></span><span>Client</span><span>Since</span><span>Monthly</span><span>This month</span><span>Balance</span></div>${rows}</div>`:"")
    +(PJ.length?`<div class="card now-sec"><div class="nsh"><h4>Projects <span>${PJ.length}</span></h4><span>${money(PJ.reduce((s,c)=>s+c.paid+c.out,0))} total${pOwe>0.5?` · <b class="owe">${money(pOwe)} owed</b>`:""}</span></div><div class="nr-hd"><span></span><span>Client</span><span>Since</span><span>Total</span><span>Status</span><span>Balance</span></div>${prow}</div>`:"")
-   ||`<p class="ro-note">No active clients right now.</p>`}
+   ||`<p class="ro-note">${($("#csearch")||{}).value?"No active clients match your search.":"No active clients right now."}</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-nowgo]");if(!b||true)return;setTimeout(()=>{const el=document.querySelector(`#cl-ret [data-copen="${CSS.escape(b.dataset.copen)}"],#cl-one [data-copen="${CSS.escape(b.dataset.copen)}"]`);el&&el.scrollIntoView({behavior:"smooth",block:"center"})},60)});
 function renderClients(){
   if(!$("#cl-ret"))return;
@@ -1671,7 +1671,7 @@ function renderClients(){
   const ind=state.cind;const show=all.filter(c=>(!q||c.name.toLowerCase().includes(q)||c.key.includes(q))&&(!ind||(metaOf(c.key).industry||"Untagged")===ind)&&(!state.csrc||(metaOf(c.key).source||"Unknown")===state.csrc)&&(!state.ccty||c.cty===state.ccty));
   const groups={ret:[],one:[]};
   show.forEach(c=>(c.type==="active"||c.type==="inactive"?groups.ret:groups.one).push(c));
-  try{renderNow(all)}catch(e){console.warn(e)}
+  try{renderNow(q?all.filter(c=>c.name.toLowerCase().includes(q)||c.key.includes(q)):all)}catch(e){console.warn(e)}
   const rk=c=>c.type==="active"||c.type==="project"?0:1;
   for(const[g,list]of Object.entries(groups)){
     list.sort((a,b)=>rk(a)-rk(b)||(g==="one"?b.paid-a.paid||a.name.localeCompare(b.name):(rk(a)?b.last.localeCompare(a.last)||b.paid-a.paid:(monthly(b)-monthly(a))||(b.paid-a.paid))));
@@ -1710,6 +1710,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset?.cf||!state.canEdit)return;const box=el.closest("[data-ckey]");if(!box)return;if(el.dataset.cf==="name"){renameClient(box.dataset.ckey,el.value);return}saveMeta(box.dataset.ckey,{[el.dataset.cf]:el.value.trim()})});
 document.addEventListener("input",e=>{if(e.target.id==="csearch")renderClients()});
+document.addEventListener("search",e=>{if(e.target.id==="csearch")renderClients()},true);
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset?.iset||!state.canEdit)return;saveMeta(el.dataset.iset,{industry:el.value||null})});
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset?.sset||!state.canEdit)return;saveMeta(el.dataset.sset,{source:el.value||null})});
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset?.fset||!state.canEdit)return;saveMeta(el.dataset.fset,{country:el.value})});
