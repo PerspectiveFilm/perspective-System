@@ -438,6 +438,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 #pf .inv-it{display:grid;grid-template-columns:minmax(0,1fr) 110px 64px 100px 28px;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
 #pf .inv-it .nm{display:flex;flex-direction:column;gap:6px;min-width:0}
 #pf .inv-it .nm textarea{min-height:38px;font-size:13px;color:var(--muted)}
+#pf .inv-it .pr{display:flex;flex-direction:column;gap:5px}#pf .inv-it .inv-hst{display:flex!important;flex-direction:row!important;white-space:nowrap;align-items:center;justify-content:flex-end;gap:6px;padding:0 2px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none}#pf .inv-hst.on{color:#a98bf0}#pf .inv-it .inv-hst:not(.on){color:var(--muted)!important}#pf .inv-it .inv-hst input{margin:0;width:14px!important;height:14px;padding:0!important;flex:0 0 auto;accent-color:#a98bf0}#pf .inv-it .inv-hst.on{color:#a98bf0}
 #pf .inv-it .lt{font-family:var(--mono);text-align:right;padding-top:9px;font-size:14px}
 #pf .inv-ih{display:grid;grid-template-columns:minmax(0,1fr) 110px 64px 100px 28px;gap:8px;padding:10px 0 6px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #pf .inv-ih span:nth-child(4){text-align:right}
@@ -1955,7 +1956,8 @@ function invClients(){const S=invS(),out=new Map();
   Object.entries(S.clients).forEach(([s,c])=>{const o=out.get(s)||{s,k:s,name:c.name||s,amount:0,grp:"one"};out.set(s,{...o,bill:c})});
   return [...out.values()].map(c=>({...c,bill:c.bill||S.clients[c.s]||null})).sort((a,b)=>a.name.localeCompare(b.name))}
 function invTaxDefault(c){if(!c)return true;const m=metaOf(c.k)||{};if(m.noTax)return false;if(m.country&&m.country!=="CA")return false;if(CASH_CLIENT.test(c.name)||c.cash)return false;return true}
-const invCalc=v=>{const sub=(v.items||[]).reduce((t,i)=>t+(+i.price||0)*(+i.qty||0),0),tax=v.tax?Math.round(sub*GST_RATE*100)/100:0,tot=sub+tax,paid=+v.paid||0;return{sub,tax,tot,paid,bal:Math.max(0,tot-paid)}};
+const itTax=(it,v)=>it.tax==null?!!v.tax:!!it.tax;
+const invCalc=v=>{const sub=(v.items||[]).reduce((t,i)=>t+(+i.price||0)*(+i.qty||0),0),txb=(v.items||[]).reduce((t,i)=>t+(itTax(i,v)?(+i.price||0)*(+i.qty||0):0),0),tax=Math.round(txb*GST_RATE*100)/100,tot=sub+tax,paid=+v.paid||0;return{sub,tax,tot,paid,bal:Math.max(0,tot-paid)}};
 const invStatus=v=>{const c=invCalc(v);if(v.items&&c.tot>0&&c.bal<=0.005)return"paid";if(v.sent&&v.due&&v.due<today())return"over";return v.sent?"sent":"draft"};
 const INV_LBL={paid:"Paid",sent:"Sent",over:"Overdue",draft:"Draft"};
 function invNew(){const S=invS(),d=today(),mo=FULL[new Date().getMonth()];const v={id:"i"+Date.now(),no:S.next,date:d,due:d,client:"",bill:{name:"",addr:"Toronto, Ontario\nCanada",email:""},title:`${mo} Invoice`,items:[],tax:true,paid:0,sent:false,note:""};
@@ -2015,7 +2017,7 @@ function renderInvEd0(){const host=$("#inv-editor");if(!host)return;const v=invC
       <label class="inv-f"><span>Due date</span><input data-iv="due" type="date" value="${esc(v.due)}"></label>
     </div>
     <div class="inv-items"><div class="inv-ih"><span>Product or service</span><span>Price</span><span>Qty</span><span>Line total</span><span></span></div>
-      ${(v.items||[]).map((it,i)=>`<div class="inv-it"><div class="nm"><input data-ii="${i}" data-if="name" value="${esc(it.name)}" placeholder="Service"><textarea data-ii="${i}" data-if="desc" rows="1" placeholder="Description">${esc(it.desc)}</textarea></div><input data-ii="${i}" data-if="price" inputmode="decimal" placeholder="0.00" value="${+it.price?esc(it.price):""}" style="font-family:var(--mono);text-align:right"><input data-ii="${i}" data-if="qty" inputmode="decimal" value="${esc(it.qty)}" style="text-align:center"><span class="lt" data-lt="${i}">${money2((+it.price||0)*(+it.qty||0))}</span><button class="x" type="button" data-idel="${i}" aria-label="Remove line">×</button></div>`).join("")||`<div class="empty" style="padding:14px 0">No lines yet — pick a service below.</div>`}
+      ${(v.items||[]).map((it,i)=>`<div class="inv-it"><div class="nm"><input data-ii="${i}" data-if="name" value="${esc(it.name)}" placeholder="Service"><textarea data-ii="${i}" data-if="desc" rows="1" placeholder="Description">${esc(it.desc)}</textarea></div><div class="pr"><input data-ii="${i}" data-if="price" inputmode="decimal" placeholder="0.00" value="${+it.price?esc(it.price):""}" style="font-family:var(--mono);text-align:right"><label class="inv-hst ${itTax(it,v)?"on":""}"><input type="checkbox" data-ihst="${i}" ${itTax(it,v)?"checked":""}> + HST</label></div><input data-ii="${i}" data-if="qty" inputmode="decimal" value="${esc(it.qty)}" style="text-align:center"><span class="lt" data-lt="${i}">${money2((+it.price||0)*(+it.qty||0))}</span><button class="x" type="button" data-idel="${i}" aria-label="Remove line">×</button></div>`).join("")||`<div class="empty" style="padding:14px 0">No lines yet — pick a service below.</div>`}
       <div class="inv-quick">${INV_SERVICES.map((s,i)=>`<button type="button" data-iadd="${i}">+ ${esc(s.n)}${s.p?` · ${money(s.p)}`:""}</button>`).join("")}<button type="button" data-iadd="-1">+ Blank line</button></div></div>
     <div class="inv-tot" id="inv-tot"></div>
     <label class="inv-f full" style="margin-top:14px"><span>Note on invoice (optional)</span><textarea data-iv="note" rows="2" placeholder="e.g. Includes 2 shoots in October">${esc(v.note)}</textarea></label>
@@ -2023,7 +2025,7 @@ function renderInvEd0(){const host=$("#inv-editor");if(!host)return;const v=invC
   invTotals()}
 function invTotals(){const v=invCur(),h=$("#inv-tot");if(!v||!h)return;const c=invCalc(v);(v.items||[]).forEach((it,i)=>{const e=document.querySelector(`[data-lt="${i}"]`);if(e)e.textContent=money2((+it.price||0)*(+it.qty||0))});
   const keep=h.contains(document.activeElement);if(keep){h.querySelector("[data-paidv]")&&0;}
-  const html=`<div><span>Subtotal</span><b>${money2(c.sub)}</b></div><div><label class="inv-tog"><input type="checkbox" data-itax ${v.tax?"checked":""}> GST/HST (13%)</label><b>${money2(c.tax)}</b></div><div style="border-top:1px solid var(--line);padding-top:8px"><span>Invoice total</span><b>${money2(c.tot)}</b></div><div><span>Amount paid</span><input data-iv="paid" inputmode="decimal" placeholder="0" value="${+v.paid?esc(v.paid):""}"></div><div class="bal"><span>Balance due</span><b>${money2(c.bal)}</b></div>`;
+  const html=`<div><span>Subtotal</span><b>${money2(c.sub)}</b></div><div><label class="inv-tog" title="Turn HST on or off for every line"><input type="checkbox" data-itax ${(v.items||[]).length&&(v.items||[]).every(it=>itTax(it,v))?"checked":""}> GST/HST (13%)</label><b>${money2(c.tax)}</b></div><div style="border-top:1px solid var(--line);padding-top:8px"><span>Invoice total</span><b>${money2(c.tot)}</b></div><div><span>Amount paid</span><input data-iv="paid" inputmode="decimal" placeholder="0" value="${+v.paid?esc(v.paid):""}"></div><div class="bal"><span>Balance due</span><b>${money2(c.bal)}</b></div>`;
   if(keep){h.querySelectorAll("b")[0].textContent=money2(c.sub);h.querySelectorAll("b")[1].textContent=money2(c.tax);h.querySelectorAll("b")[2].textContent=money2(c.tot);h.querySelector(".bal b").textContent=money2(c.bal)}else h.innerHTML=html}
 function renderInvSet(){const host=$("#inv-settings");if(!host)return;host.hidden=!state.invSet;if(!state.invSet){host.innerHTML="";return}if(host.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const s=invS().set;
   const f=(k,l,ph,full,ta)=>`<label class="inv-f ${full?"full":""}"><span>${l}</span>${ta?`<textarea data-is="${k}" rows="3" placeholder="${ph}">${esc(s[k])}</textarea>`:`<input data-is="${k}" value="${esc(s[k])}" placeholder="${ph}">`}</label>`;
@@ -2038,7 +2040,8 @@ document.addEventListener("input",e=>{const el=e.target;if(!el.closest||!el.clos
   if(el.dataset.isnext!=null){const n=parseInt(el.value,10);if(n>0){invS().next=n;clearTimeout(state.invT);state.invT=setTimeout(()=>{invSave();renderInv()},600)}}});
 document.addEventListener("change",e=>{const el=e.target;if(!el.closest||!el.closest("#v-inv")||!state.canEdit)return;const v=invCur();
   if(el.id==="inv-client"&&v){if(el.value==="__new"){v.client="__new";invSave();renderInv();const n=document.querySelector('[data-iv="bill.name"]');if(n)n.focus()}else invPickClient(el.value);return}
-  if(el.dataset.itax!=null&&v){v.tax=el.checked;invSave();invTotals();renderInv()}});
+  if(el.dataset.itax!=null&&v){v.tax=el.checked;(v.items||[]).forEach(it=>it.tax=el.checked);invSave();invTotals();renderInv();return}
+  if(el.dataset.ihst!=null&&v){const it=(v.items||[])[+el.dataset.ihst];if(!it)return;it.tax=el.checked;const lb=el.closest(".inv-hst");if(lb)lb.classList.toggle("on",el.checked);invSave();invTotals();renderInv()}});
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest||!t.closest("#v-inv"))return;let b;
   if(t.closest("#inv-new")){if(state.canEdit)invNew();return}
   if(t.closest("#inv-month")){if(state.canEdit)invMakeMonthly();return}
@@ -2051,7 +2054,7 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest||!t.closest
   const v=invCur();if(!state.canEdit)return;
   if(t.closest("[data-invimp]")){const m=$("#inv-imp-m");try{const d=JSON.parse($("#inv-imp").value);const S=invS();if(d.set)S.set={...S.set,...d.set};if(d.clients)for(const k in d.clients)S.clients[k]={...(S.clients[k]||{}),...d.clients[k]};if(d.next)S.next=Math.max(+S.next||0,+d.next);invSave();state.invSet=true;renderInv();const m2=$("#inv-imp-m");if(m2)m2.textContent="Imported ✓"}catch(err){m.textContent="That text isn't valid. Copy it again exactly."}return}
   if(!v)return;
-  if(b=t.closest("[data-iadd]")){const i=+b.dataset.iadd,s=INV_SERVICES[i];const C=invClients().find(x=>x.s===v.client);v.items=v.items||[];v.items.push(s?{name:s.n,desc:s.d,price:s.p||(C&&s.g===(C.grp==="ret"?"mkt":C.grp)?C.amount:0),qty:1}:{name:"",desc:"",price:0,qty:1});invSave();renderInv();return}
+  if(b=t.closest("[data-iadd]")){const i=+b.dataset.iadd,s=INV_SERVICES[i];const C=invClients().find(x=>x.s===v.client);v.items=v.items||[];v.items.push(s?{name:s.n,desc:s.d,price:s.p||(C&&s.g===(C.grp==="ret"?"mkt":C.grp)?C.amount:0),qty:1,tax:v.tax!==false}:{name:"",desc:"",price:0,qty:1,tax:v.tax!==false});invSave();renderInv();return}
   if(b=t.closest("[data-idel]")){v.items.splice(+b.dataset.idel,1);invSave();renderInv();return}
   if(t.closest("[data-invsent]")){v.sent=!v.sent;invSave();renderInv();return}
   if(t.closest("[data-invpaid]")){const c=invCalc(v);v.paid=c.bal<=0.005&&c.tot>0?0:c.tot;if(v.paid)v.sent=true;invSave();invSyncMonth(v,!!v.paid);renderInv();return}
@@ -2081,12 +2084,12 @@ async function invPdf(v,btn){const t0=btn.textContent;btn.disabled=true;btn.text
     (v.items||[]).forEach(it=>{const desc=it.desc?d.splitTextToSize(String(it.desc),250):[];const rh=Math.max(30,18+desc.length*9.5+10);
       if(y+rh>H-60){d.addPage();y=60}
       font(1,7.5);d.text(String(it.name||""),L,y+14);font(0,7.5,blue);desc.forEach((t,i)=>d.text(t,L,y+25.5+i*9.5));
-      font(1,7.5);d.text(M(it.price),396,y+20,{align:"right"});d.text(String(+it.qty||0),455,y+20,{align:"center"});d.text(M((+it.price||0)*(+it.qty||0)),557,y+20,{align:"right"});
+      font(1,7.5);d.text(M(it.price),396,y+20,{align:"right"});if(c.tax>0&&!itTax(it,v)){font(0,6.5,blue);d.text("No HST",396,y+29,{align:"right"});font(1,7.5)}d.text(String(+it.qty||0),455,y+20,{align:"center"});d.text(M((+it.price||0)*(+it.qty||0)),557,y+20,{align:"right"});
       y+=rh;d.setDrawColor(...line);d.line(51,y,561,y)});
     y+=46;if(y>H-210){d.addPage();y=70}
     const TX=338,TR=558,row=(l,val,b)=>{font(b,8.3);d.text(l,TX,y);d.text(val,TR,y,{align:"right"})};
     row("Subtotal",M(c.sub),true);y+=17;d.line(TX,y,TR,y);y+=20;
-    if(v.tax){font(1,8.3);d.text("Tax breakdown",TX,y);y+=23;row(`GST/HST${S.hst?" - "+S.hst:""} (13%)`,M(c.tax));y+=23;row("Tax total",M(c.tax))}
+    if(c.tax>0){font(1,8.3);d.text("Tax breakdown",TX,y);y+=23;row(`GST/HST${S.hst?" - "+S.hst:""} (13%)`,M(c.tax));y+=23;row("Tax total",M(c.tax))}
     else{row("Tax","CA$0.00")}
     y+=20;d.line(TX,y,TR,y);y+=20;row("Invoice Total",M(c.tot));y+=23;row("Amount Paid",M(c.paid));
     y+=14;d.setDrawColor(...box);d.setLineWidth(.8);d.roundedRect(328,y,243,27,5,5,"S");font(0,8.3);d.text("Balance Due",TX,y+17);font(1,11.5);d.text(M(c.bal),TR,y+18,{align:"right"});
