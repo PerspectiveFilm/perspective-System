@@ -1,5 +1,4 @@
-<!-- PERSPECTIVE FILM CLIENT PORTAL — Sam McGregor (settings only) -->
-<script>
+/* PERSPECTIVE FILM CLIENT PORTAL — sam settings. Claude edits this file; the site updates automatically. */
 window.PF_PORTAL = {
   client: "Samantha McGregor",
   subtitle: "Monthly content, workout platform support & workout library. Everything for your project in one place.",
@@ -37,5 +36,4 @@ window.PF_PORTAL = {
   ],
   syncUrl: "https://script.google.com/macros/s/AKfycbyvzd8Rh7VfxfPR8S4aT1lr5ZRnIFB-YBFNMY_TsgtDPBLJEhU5CWbz14wLF7FxawqhuQ/exec"
 };
-</script>
-<script src="https://perspectivefilm.github.io/perspective-System/clients/portal.js"></script>
+(function(){var s=document.createElement('script');s.charset='utf-8';s.src='https://perspectivefilm.github.io/perspective-System/clients/portal.js?v='+Math.floor(Date.now()/60000);document.head.appendChild(s);})();

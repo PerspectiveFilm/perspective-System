@@ -1,5 +1,4 @@
-<!-- PERSPECTIVE FILM CLIENT PORTAL — Totera Fine Foods (settings only) -->
-<script>
+/* PERSPECTIVE FILM CLIENT PORTAL — totera settings. Claude edits this file; the site updates automatically. */
 window.PF_PORTAL = {
   client: "Totera Fine Foods",
   subtitle: "Monthly content production and your family documentary. Everything for your project in one place.",
@@ -42,5 +41,4 @@ window.PF_PORTAL = {
   ],
   syncUrl: ""
 };
-</script>
-<script src="https://perspectivefilm.github.io/perspective-System/clients/portal.js"></script>
+(function(){var s=document.createElement('script');s.charset='utf-8';s.src='https://perspectivefilm.github.io/perspective-System/clients/portal.js?v='+Math.floor(Date.now()/60000);document.head.appendChild(s);})();
