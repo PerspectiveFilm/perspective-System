@@ -59,7 +59,7 @@ h1{font-weight:500;font-size:28px;letter-spacing:-.02em;margin:28px 0 6px;line-h
 .print{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0;margin-top:18px}
 .msg{text-align:center;padding:80px 20px;color:var(--muted)}
 @media (max-width:700px){.svc ul{grid-template-columns:1fr}.row.t{grid-template-columns:1fr}.doc{margin:0 0 110px;padding:36px 22px 32px;border-radius:0;box-shadow:none}h1{font-size:24px;margin-top:22px}.row{grid-template-columns:1fr;gap:14px}.bar{left:14px;right:14px;transform:none;justify-content:space-between}.t p{margin-left:0}.foot{flex-direction:column;gap:2px}}
-.pdfwrap{width:816px!important;min-height:0!important;max-width:none!important;margin:0!important;padding:40px 56px 0!important;box-shadow:none!important;border-radius:0!important}.pdfwrap .row{grid-template-columns:1fr 1fr!important}.pdfwrap .row.t{grid-template-columns:1fr 1fr!important}.pdfwrap .svc ul{grid-template-columns:1fr 1fr!important}.pdfwrap .t p{margin-left:26px!important}.pdfwrap .foot{flex-direction:row!important}.pdfwrap .foot{margin-bottom:0}.pdfwrap .clr,.pdfwrap .hint{display:none}.pdfov{position:fixed;inset:0;background:#f6f6f4;z-index:50;display:flex;align-items:center;justify-content:center;font-size:14px;color:#9a9a9a}
+.pdfwrap{width:816px!important;min-height:0!important;max-width:none!important;margin:0!important;padding:24px 56px 24px!important;box-shadow:none!important;border-radius:0!important}.pdfwrap .row{grid-template-columns:1fr 1fr!important}.pdfwrap .row.t{grid-template-columns:1fr 1fr!important}.pdfwrap .svc ul{grid-template-columns:1fr 1fr!important}.pdfwrap .t p{margin-left:26px!important}.pdfwrap .foot{flex-direction:row!important}.pdfwrap .foot{margin-bottom:0}.pdfwrap .clr,.pdfwrap .hint{display:none}.pdfwrap h1{font-size:28px!important;margin:28px 0 6px!important}.pdfwrap .row{gap:0 40px!important}.pdfwrap .foot{gap:0!important}.pdfwrap .t p{margin:0 0 14px 26px!important}.pdfov{position:fixed;inset:0;background:#f6f6f4;z-index:50;display:flex;align-items:center;justify-content:center;font-size:14px;color:#9a9a9a}
 @media print{.bar,.print,.clr,.hint{display:none!important}html,body{background:#fff}.doc{box-shadow:none;margin:0;padding:0}}
 </style>
 </head>
@@ -128,22 +128,34 @@ function acc(){const a=A,box=document.getElementById("acc"),bar=document.getElem
     const upd={signed:true,signName:nm,signImg:sm.toDataURL("image/png"),signedAt:Date.now(),signUA:navigator.userAgent.slice(0,180)};
     try{await updateDoc(doc(fs,"agreements",id),upd);Object.assign(A,upd);acc();box.scrollIntoView({behavior:"smooth",block:"center"})}
     catch(e){go.disabled=false;go.textContent="Accept";fail("Couldn't save. Check your connection and try again.");console.warn(e)}}}
-let h2p=null;
-const loadLib=()=>h2p||(h2p=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";sc.onload=()=>ok(window.html2pdf);sc.onerror=no;document.head.appendChild(sc)}));
+const addJs=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+let libs=null;const loadLibs=()=>libs||(libs=Promise.all([window.html2canvas?1:addJs("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),window.jspdf?1:addJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]));
 async function dlPdf(){const btn=document.getElementById("dl"),t0=btn.textContent;btn.disabled=true;btn.textContent="Preparing PDF…";
   const name=`Contract - ${(A.client||"Client").replace(/[\\/:*?"<>|]+/g,"")} - Perspective Film.pdf`;
-  let wrap=null,ov=null;
-  try{const h=await loadLib();window.scrollTo(0,0);
+  let host=null,ov=null;
+  try{await loadLibs();const sy=window.scrollY;window.scrollTo(0,0);
     ov=document.createElement("div");ov.className="pdfov";ov.textContent="Preparing your PDF…";document.body.appendChild(ov);
-    wrap=document.createElement("div");wrap.className="doc pdfwrap";wrap.innerHTML=root.innerHTML;wrap.querySelectorAll(".bar,.print,#dl").forEach(x=>x.remove());
-    await new Promise(r=>setTimeout(r,60));
-    const blob=await h().set({margin:[12,0,12,0],filename:name,image:{type:"jpeg",quality:.95},html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0,windowWidth:816,width:816,backgroundColor:"#ffffff"},jsPDF:{unit:"mm",format:"letter",orientation:"portrait"},pagebreak:{mode:["avoid-all"],avoid:[".tm",".box",".svc li",".party",".blk p",".foot",".row h2",".blk h2"]}}).from(wrap).outputPdf("blob");
-    ov.remove();
-    const file=new File([blob],name,{type:"application/pdf"});
+    host=document.createElement("div");host.style.cssText="position:absolute;left:0;top:0;width:816px;z-index:1;background:#fff";
+    const wrap=document.createElement("div");wrap.className="doc pdfwrap";wrap.innerHTML=root.innerHTML;wrap.querySelectorAll(".bar,.print,#dl,.clr,.hint").forEach(x=>x.remove());
+    host.appendChild(wrap);document.body.appendChild(host);
+    await (document.fonts&&document.fonts.ready);await new Promise(r=>setTimeout(r,80));
+    const base=wrap.getBoundingClientRect().top,H=wrap.offsetHeight;
+    const atoms=[...wrap.querySelectorAll(".tm,.party,.svc li,.blk>p,.blk>h2,.row>h2,.box,.foot,h1,.lead,.cdate,.brand")].map(e=>{const r=e.getBoundingClientRect();return[r.top-base-2,r.bottom-base+2]});
+    const SC=2,cv=await window.html2canvas(wrap,{scale:SC,backgroundColor:"#ffffff",useCORS:true,scrollX:0,scrollY:0,windowWidth:816,width:816,height:H});
+    const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"pt",format:"letter",orientation:"portrait"});
+    const PW=612,PH=792,MT=30,MB=30,k=PW/816,pageCss=(PH-MT-MB)/k;
+    let y=0,first=true;
+    while(y<H-4){let lim=Math.min(H,y+pageCss),cut=lim;
+      if(lim<H){const cands=atoms.map(a=>a[1]).concat(atoms.map(a=>a[0])).filter(c=>c>y+80&&c<=lim&&!atoms.some(a=>a[0]<c-1&&a[1]>c+1));cut=cands.length?Math.max(...cands):lim}
+      const sh=Math.round((cut-y)*SC),pc=document.createElement("canvas");pc.width=cv.width;pc.height=sh;const g=pc.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,pc.width,sh);g.drawImage(cv,0,Math.round(y*SC),cv.width,sh,0,0,cv.width,sh);
+      if(!first)pdf.addPage();first=false;pdf.addImage(pc.toDataURL("image/jpeg",.92),"JPEG",0,MT,PW,(cut-y)*k);
+      y=cut}
+    host.remove();host=null;ov.remove();ov=null;window.scrollTo(0,sy);
+    const blob=pdf.output("blob"),file=new File([blob],name,{type:"application/pdf"});
     if(navigator.canShare&&navigator.canShare({files:[file]})&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[file],title:name});btn.textContent=t0;btn.disabled=false;return}catch(e){if(e.name==="AbortError"){btn.textContent=t0;btn.disabled=false;return}}}
     const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
     btn.textContent="Downloaded ✓";setTimeout(()=>{btn.textContent=t0;btn.disabled=false},2500)}
-  catch(e){console.warn(e);wrap&&wrap.remove();ov&&ov.remove();btn.disabled=false;btn.textContent=t0;try{window.print()}catch(_){}}}
+  catch(e){console.warn(e);host&&host.remove();ov&&ov.remove();btn.disabled=false;btn.textContent=t0;try{window.print()}catch(_){}}}
 load();
 </script>
 </body>
