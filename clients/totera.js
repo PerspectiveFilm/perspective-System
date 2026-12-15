@@ -14,7 +14,7 @@ window.PF_PORTAL = {
     tiktok:    "",
     youtube:   "",
     website:   "https://toterafinefoods.ca/",
-    google:    ""
+    google:    "https://www.google.com/search?q=Totera+Fine+Foods"
   },
   drives: [
     {t:"Main Folder",   d:"Everything for your project",    url:"https://drive.google.com/drive/folders/15DDb7JdamvF5SGoluGCo6Y6eLh6sKT5t?usp=sharing"},
