@@ -10,7 +10,7 @@ window.PF_PORTAL = {
   ],
   socials: {
     instagram: "https://www.instagram.com/toterafinefoods/",
-    facebook:  "",
+    facebook:  "https://www.facebook.com/ToteraFineFoods",
     tiktok:    "",
     youtube:   "",
     website:   "https://toterafinefoods.ca/",
