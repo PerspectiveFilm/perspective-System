@@ -9,7 +9,7 @@ window.PF_PORTAL = {
     {v:"1",  l:"Shoot day / month"}
   ],
   socials: {
-    instagram: "",
+    instagram: "https://www.instagram.com/toterafinefoods/",
     facebook:  "",
     tiktok:    "",
     youtube:   "",
