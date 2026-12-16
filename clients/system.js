@@ -43,6 +43,8 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.pfp-media{margin-top:12px;display:grid;gap:6px}.pfp-media.multi{grid-template-columns:1fr 1fr}.pfp-media a{position:relative;display:block;border-radius:12px;overflow:hidden;background:#f0f0f0;aspect-ratio:4/5}.pfp-media img{width:100%;height:100%;object-fit:cover;display:block}'+
  '.pfp-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.pfp-ext{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}'+
  '.pfp-links{min-height:44px !important;font-size:12px}'+
+ '.pfp-grip{cursor:grab;color:#bbb;font-size:14px;letter-spacing:-3px;margin-right:-4px;user-select:none}[data-dk]{cursor:grab}.pfp-dragging{opacity:.4}.pfp-dropb{box-shadow:0 -3px 0 #2e9e5b;border-radius:16px}.pfp-dropa{box-shadow:0 3px 0 #2e9e5b;border-radius:16px}'+
+ '.pfp-pdel{margin-left:auto;border:0;background:#fbe7e5;color:#c0392b;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:12px;flex-shrink:0;opacity:.75}.pfp-pdel:hover{opacity:1;background:#f7d4cf}.smp-idate+.pfp-pdel{margin-left:10px}.pfp-ren{flex:1}'+
  '.pfp-autosave{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:12px;background:#fff;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 4px 20px rgba(0,0,0,.1);font-size:13px;color:#555}.pfp-autosave .pfp-big{margin:0 !important;width:auto !important}'+
  '.pfp-pcb>.smp-in,.pfp-pnform .smp-in{width:100%;box-sizing:border-box;margin-top:8px;display:block}.pfp-pcb>textarea.smp-in{min-height:120px;resize:vertical;line-height:1.5}.pfp-pcb>textarea.pfp-links{min-height:44px}.pfp-pcb .pfp-pg3 .smp-in{width:100%;box-sizing:border-box}'+
  '.pfp-gc.add:hover{background:#f6f6f6}.pfp-plus{opacity:0;font-size:22px;color:#aaa;transition:.15s}.pfp-gc.add:hover .pfp-plus{opacity:1}.pfp-gc.hasimg{background-size:cover;background-position:center;color:#fff}.pfp-gc.hasimg:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}.pfp-gc.hasimg>*{position:relative}.pfp-gc.hasimg small{position:absolute;color:#fff}'+
@@ -295,7 +297,7 @@ function renderPortal(){
     ((c.stats||[]).filter(function(s){return s && s.v;}).length?'<div class="smp-stats" style="grid-template-columns:repeat('+Math.min(3,(c.stats||[]).filter(function(s){return s&&s.v;}).length)+',1fr)">'+(c.stats||[]).filter(function(s){return s && s.v;}).map(function(s){return '<div class="smp-stat"><b>'+esc(s.v)+'</b><span>'+esc(s.l)+'</span></div>';}).join('')+'</div>':'')+
     '<div class="smp-socials" id="smp-socials"></div></header>'+
     (sec('process')?'<section id="smp-process" class="smp-sec smp-compact"><h2>How Each Month Works</h2><div class="smp-flow">'+proc().map(function(s,i){return (i?'<span class="smp-farr">→</span>':'')+'<div class="smp-fstep" title="'+esc(s.d)+'"><i>'+(i+1)+'</i><div>'+esc(s.t)+'<small>'+esc(s.w)+'</small></div></div>';}).join('')+'</div></section>':'')+
-    (sec('plan')?'<section id="smp-todo" class="smp-sec smp-main-plan"><div class="smp-planhead"><h2>Our Plan</h2><div class="smp-prog"><div class="smp-bar"><i id="smp-barfill"></i></div><span id="smp-progtxt"></span>'+'<button class="smp-editbtn" id="smp-editbtn">✎ Edit</button>'+'</div></div><div id="smp-todolist"></div></section>':'')+
+    (sec('plan')?'<section id="smp-todo" class="smp-sec smp-main-plan"><div class="smp-planhead"><h2>Our Plan</h2><div class="smp-prog"><div class="smp-bar"><i id="smp-barfill"></i></div><span id="smp-progtxt"></span>'+'</div></div><div id="smp-todolist"></div></section>':'')+
     (sec('roadmap')?'<section id="smp-plan" class="smp-sec"><div class="smp-planhead"><h2>'+roadYear()+' Roadmap</h2>'+edit('smp-editm')+'</div><div class="smp-tabs" id="smp-tabs"></div><div class="smp-month" id="smp-month"></div></section>':'')+
     (sec('calendar')?'<section id="pfp-xs-calendar" class="smp-sec"><div class="smp-planhead"><h2>Posting Calendar</h2>'+(A?'<button class="smp-editbtn" data-act="calmonth">+ Month</button>':'')+'</div><div id="pfp-cal"></div></section>':'')+
     ['ads','results'].map(function(k){ return sec(k)?'<section id="pfp-xs-'+k+'" class="smp-sec"><div class="smp-planhead"><h2>'+XT[k].title+'</h2>'+edit('pfp-xe-'+k)+'</div><div id="pfp-x-'+k+'"></div></section>':''; }).join('')+
@@ -505,7 +507,7 @@ function drawPlan(){
         '<button class="smp-mv" data-up="'+key+'">▲</button><button class="smp-mv" data-dn="'+key+'">▼</button><button class="smp-x" data-del="'+key+'" title="Delete">✕</button></div>'+
         '<div class="smp-detedit"><textarea class="smp-in" data-det="'+key+'" placeholder="Details (optional) — shown when the item is clicked">'+esc(it.details||'')+'</textarea></div>';
       var open=!!S.open[key];
-      return '<div class="smp-iwrap'+(open?' open':'')+(it.done?' isdone':'')+'"><div class="smp-item '+(it.done?'done':'todo')+'" data-open="'+key+'">'+tick+'<span class="smp-itxt">'+esc(it.t)+'</span>'+(it.date?'<span class="smp-idate">'+esc(it.date)+'</span>':'')+'<span class="smp-chev">⌄</span></div>'+
+      return '<div class="smp-iwrap'+(open?' open':'')+(it.done?' isdone':'')+'"'+(A?' draggable="true" data-dk="'+key+'"':'')+'><div class="smp-item '+(it.done?'done':'todo')+'" data-open="'+key+'">'+(A?'<span class="pfp-grip" title="Drag to move">⋮⋮</span>':'')+tick+'<span class="smp-itxt"'+(A?' data-ren="'+key+'" title="Double-click to rename"':'')+'>'+esc(it.t)+'</span>'+(it.date?'<span class="smp-idate">'+esc(it.date)+'</span>':'')+(A?'<button class="pfp-pdel" data-pdel="'+key+'" title="Delete">✕</button>':'')+'<span class="smp-chev">⌄</span></div>'+
         (open?'<div class="smp-idet">'+(it.details?esc(it.details):'<span class="smp-nodet">No details yet.</span>')+'</div>':'')+'</div>';
     }).join('')+(E?'<button class="smp-add" data-add="'+gi+'">+ Add item</button>':'')+'</div>';
   }).join('');
@@ -674,6 +676,30 @@ function refresh(){
 setInterval(refresh, 20000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
 
+/* ---------- Our Plan: drag to reorder, double-confirm delete, double-click rename ---------- */
+function pk(k){ return String(k).split('-').map(Number); }
+root.addEventListener('dragstart', function(e){ var w=e.target.closest && e.target.closest('[data-dk]'); if(!w || !isAdmin()) return; S.drag=w.getAttribute('data-dk'); w.classList.add('pfp-dragging'); try{ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', S.drag); }catch(err){} });
+root.addEventListener('dragend', function(e){ S.drag=null; [].forEach.call(root.querySelectorAll('.pfp-dragging,.pfp-dropb,.pfp-dropa'),function(x){ x.classList.remove('pfp-dragging','pfp-dropb','pfp-dropa'); }); });
+root.addEventListener('dragover', function(e){ if(!S.drag) return; var w=e.target.closest && e.target.closest('[data-dk]'); if(!w) return; e.preventDefault(); var r=w.getBoundingClientRect(), after=e.clientY>r.top+r.height/2;
+  [].forEach.call(root.querySelectorAll('.pfp-dropb,.pfp-dropa'),function(x){ x.classList.remove('pfp-dropb','pfp-dropa'); }); w.classList.add(after?'pfp-dropa':'pfp-dropb'); });
+root.addEventListener('drop', function(e){ if(!S.drag) return; var w=e.target.closest && e.target.closest('[data-dk]'); if(!w) return; e.preventDefault();
+  var a=pk(S.drag), b=pk(w.getAttribute('data-dk')), r=w.getBoundingClientRect(), after=e.clientY>r.top+r.height/2; S.drag=null;
+  var P=S.data.plan, src=P[a[0]], dst=P[b[0]]; if(!src||!dst) return;
+  var order=function(g){ return g.items.map(function(it,i){ return {it:it,i:i}; }).sort(function(x,y){ return (y.it.done?1:0)-(x.it.done?1:0) || x.i-y.i; }).map(function(o){ return o.it; }); };
+  var moving=src.items[a[1]], target=dst.items[b[1]]; if(!moving||!target||moving===target){ drawPlan(); return; }
+  src.items=order(src).filter(function(x){ return x!==moving; });
+  var dl=(src===dst)?src.items:order(dst), at=dl.indexOf(target)+(after?1:0); dl.splice(at,0,moving); dst.items=dl;
+  drawPlan(); savePlan(); });
+root.addEventListener('click', function(e){ var t=e.target.closest && e.target.closest('[data-pdel]'); if(!t || !isAdmin()) return; e.stopPropagation(); e.preventDefault();
+  var a=pk(t.getAttribute('data-pdel')), g=S.data.plan[a[0]], it=g&&g.items[a[1]]; if(!it) return;
+  if(!confirm('Delete "'+it.t+'"?')) return; if(!confirm('Are you sure? This cannot be undone.')) return;
+  g.items.splice(a[1],1); drawPlan(); savePlan(); toast('Deleted'); }, true);
+root.addEventListener('dblclick', function(e){ var t=e.target.closest && e.target.closest('[data-ren]'); if(!t || !isAdmin()) return; var a=pk(t.getAttribute('data-ren')), it=S.data.plan[a[0]].items[a[1]];
+  t.outerHTML='<input class="smp-in pfp-ren" value="'+esc(it.t)+'">'; var inp=root.querySelector('.pfp-ren'); inp.focus(); inp.select(); var done=false;
+  var fin=function(save){ if(done) return; done=true; if(save && inp.value.trim()) { it.t=inp.value.trim(); savePlan(); } drawPlan(); };
+  inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); fin(true); } if(ev.key==='Escape') fin(false); });
+  inp.addEventListener('blur',function(){ fin(true); });
+  inp.addEventListener('click',function(ev){ ev.stopPropagation(); }); });
 /* ---------- settings autosave ---------- */
 function inSettings(el){ return el && el.closest && el.closest('form[data-form="settings"]'); }
 function cfgMsg(t){ var e=$('pfp-cfgmsg'); if(e) e.textContent=t; }
