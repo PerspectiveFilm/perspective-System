@@ -43,6 +43,7 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.pfp-media{margin-top:12px;display:grid;gap:6px}.pfp-media.multi{grid-template-columns:1fr 1fr}.pfp-media a{position:relative;display:block;border-radius:12px;overflow:hidden;background:#f0f0f0;aspect-ratio:4/5}.pfp-media img{width:100%;height:100%;object-fit:cover;display:block}'+
  '.pfp-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.pfp-ext{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}'+
  '.pfp-links{min-height:44px !important;font-size:12px}'+
+ '.pfp-autosave{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:12px;background:#fff;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 4px 20px rgba(0,0,0,.1);font-size:13px;color:#555}.pfp-autosave .pfp-big{margin:0 !important;width:auto !important}'+
  '.pfp-pcb>.smp-in,.pfp-pnform .smp-in{width:100%;box-sizing:border-box;margin-top:8px;display:block}.pfp-pcb>textarea.smp-in{min-height:120px;resize:vertical;line-height:1.5}.pfp-pcb>textarea.pfp-links{min-height:44px}.pfp-pcb .pfp-pg3 .smp-in{width:100%;box-sizing:border-box}'+
  '.pfp-gc.add:hover{background:#f6f6f6}.pfp-plus{opacity:0;font-size:22px;color:#aaa;transition:.15s}.pfp-gc.add:hover .pfp-plus{opacity:1}.pfp-gc.hasimg{background-size:cover;background-position:center;color:#fff}.pfp-gc.hasimg:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}.pfp-gc.hasimg>*{position:relative}.pfp-gc.hasimg small{position:absolute;color:#fff}'+
  '.pfp-pch[data-act]{cursor:pointer}.pfp-back{border:0;background:none;padding:0;font-size:13px;color:#666;cursor:pointer;font-family:inherit;margin-bottom:6px}'+
@@ -632,7 +633,7 @@ function drawSettings(){
     '<h3 class="pfp-sh">Sections to show</h3><div class="pfp-checks">'+Object.keys(SECTION_LABELS).map(function(k){ return '<label class="pfp-check"><input type="checkbox" name="sec_'+k+'"'+(secOn(sx,k)?' checked':'')+'> '+SECTION_LABELS[k]+'</label>'; }).join('')+'</div>'+
     '<div class="pfp-g2">'+f('Notes section title','notesTitle',c.notesTitle,'e.g. Sam\'s Notes')+f('Library section title','libraryTitle',c.libraryTitle,'e.g. Workout Library')+'</div>'+
     '<div class="pfp-g2">'+f('Original portal page link','legacyUrl',c.legacyUrl,'e.g. https://www.perspectivefilm.ca/cp-sam')+f('Original portal save link (to import data)','legacySyncUrl',c.legacySyncUrl,'optional')+'</div>'+
-    '<button class="smp-open pfp-big" type="submit">Save settings</button></form>'+
+    '<div class="pfp-autosave"><span id="pfp-cfgmsg">Changes save automatically.</span><button class="smp-open pfp-big" type="submit">Save now</button></div></form>'+
     '<form data-form="login" class="pfp-settings" style="margin-top:28px"><h3 class="pfp-sh">Client login</h3><div class="pfp-g2">'+
       '<div class="smp-efield"><label>Username</label><input class="smp-in" name="username" value="'+esc(cl.username||'')+'" autocapitalize="none"></div>'+
       '<div class="smp-efield"><label>New password</label><input class="smp-in" name="password" placeholder="Leave empty to keep current"></div></div>'+
@@ -673,6 +674,24 @@ function refresh(){
 setInterval(refresh, 20000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
 
+/* ---------- settings autosave ---------- */
+function inSettings(el){ return el && el.closest && el.closest('form[data-form="settings"]'); }
+function cfgMsg(t){ var e=$('pfp-cfgmsg'); if(e) e.textContent=t; }
+function cfgAutoSave(rerenderNow){
+  clearTimeout(S._cfgT); cfgMsg('Saving…');
+  S._cfgT=setTimeout(function(){
+    if(!inSettings(root.querySelector('form[data-form="settings"]'))) return;
+    collectSettings(); var snap=JSON.stringify(S.cfg);
+    api('saveConfig',{clientId:S.cid, config:S.cfg}).then(function(r){
+      if(!r.ok){ cfgMsg('Not saved — '+(r.error||'try again')); return; }
+      cfgMsg('All changes saved ✓'); S.cfgStale=true; if(rerenderNow) cfgRefresh();
+    }).catch(function(){ cfgMsg('Not saved — check connection'); });
+  }, rerenderNow?150:700);
+}
+function cfgRefresh(){ if(!S.cfgStale) return; if(inSettings(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type!=='checkbox' && document.activeElement.type!=='radio') return; S.cfgStale=false; var y=window.scrollY; renderPortal(); window.scrollTo(0,y); cfgMsg('All changes saved ✓'); }
+root.addEventListener('input', function(e){ if(isAdmin() && inSettings(e.target) && !e.target.hasAttribute('data-logo')) cfgAutoSave(false); });
+root.addEventListener('change', function(e){ var t=e.target; if(isAdmin() && inSettings(t) && !t.hasAttribute('data-logo') && (t.type==='checkbox'||t.type==='radio')) setTimeout(function(){ cfgAutoSave(true); },0); });
+root.addEventListener('focusout', function(e){ if(inSettings(e.target)) setTimeout(cfgRefresh, 900); });
 /* ---------- events ---------- */
 function readSrc(file, cb){
   var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){
@@ -766,7 +785,7 @@ root.addEventListener('click', function(e){
   if(act==='logodel'){ saveLogo('', ''); return; }
   if(act==='logoedit'){ openCrop(S.cfg.logoSrc||S.cfg.logo); return; }
   if(act==='drvadd'){ collectSettings(); S.cfg.drives=(S.cfg.drives||[]).concat([{t:'',d:'',url:''}]); drawSettings(); return; }
-  if(act==='drvdel'){ collectSettings(); S.cfg.drives.splice(+t.getAttribute('data-i'),1); drawSettings(); return; }
+  if(act==='drvdel'){ collectSettings(); S.cfg.drives.splice(+t.getAttribute('data-i'),1); drawSettings(); cfgAutoSave(true); return; }
   if(act==='delclient'){
     if(!confirm('Delete '+S.cfg.name+' and their portal? This cannot be undone.')) return;
     api('deleteClient',{clientId:S.cid}).then(function(r){ if(r.ok){ toast('Client deleted'); showDashboard(); } else toast(r.error||'Not deleted'); }); return;
