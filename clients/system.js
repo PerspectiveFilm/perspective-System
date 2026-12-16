@@ -344,17 +344,13 @@ function drawMonth(){
   var E=S.edit.months, b=$('smp-editm'); if(b){ b.textContent=E?'✓ Done':'✎ Edit'; b.classList.toggle('on',E); }
   if(E){
     $('smp-month').innerHTML = '<div class="smp-mhead"><h3>'+esc(m.name)+'</h3>'+chip(m.status)+'</div><div class="smp-ekv">'+
-      '<div class="smp-efield"><label>Status</label><select class="smp-in" data-mf="status">'+STATUS_OPTS.map(function(o){return '<option value="'+o+'"'+(m.status===o?' selected':'')+'>'+LABEL[o]+'</option>';}).join('')+'</select></div>'+
-      '<div class="smp-efield"><label>Shoot Date</label><input class="smp-in" data-mf="shoot" value="'+esc(m.shoot||'')+'"></div>'+
-      '<div class="smp-efield"><label>Location</label><input class="smp-in" data-mf="location" value="'+esc(m.location||'')+'"></div>'+
-      '<div class="smp-efield"><label>Delivery</label><input class="smp-in" data-mf="delivery" value="'+esc(m.delivery||'')+'"></div></div>'+
+      '<div class="smp-efield"><label>Status</label><select class="smp-in" data-mf="status">'+STATUS_OPTS.map(function(o){return '<option value="'+o+'"'+(m.status===o?' selected':'')+'>'+LABEL[o]+'</option>';}).join('')+'</select></div></div>'+
       '<div class="smp-efield" style="margin-bottom:6px"><label>Plan for the month</label></div>'+
       m.focus.map(function(f,fi){return '<div class="smp-erow"><input class="smp-in" data-ff="'+fi+'" value="'+esc(f)+'"><button class="smp-mv" data-fup="'+fi+'">▲</button><button class="smp-mv" data-fdn="'+fi+'">▼</button><button class="smp-x" data-fdel="'+fi+'">✕</button></div>';}).join('')+
       '<button class="smp-add" data-fadd="1">+ Add item</button>'+
       '<div class="smp-efield" style="margin-top:14px"><label>Google Drive folder link for this month</label><input class="smp-in" data-mf="drive" value="'+esc(ok(m.drive)?m.drive:'')+'" placeholder="Paste link"></div>';
   } else {
     $('smp-month').innerHTML = '<div class="smp-mhead"><h3>'+esc(m.name)+'</h3>'+chip(m.status)+'</div>'+
-      '<div class="smp-kv"><div><span>Shoot Date</span><b>'+esc(m.shoot||'TBC')+'</b></div><div><span>Location</span><b>'+esc(m.location||'TBC')+'</b></div><div><span>Delivery</span><b>'+esc(m.delivery||'TBC')+'</b></div></div>'+
       (m.focus.length?'<ul class="smp-list">'+m.focus.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>':'')+
       (ok(m.drive)?'<a class="smp-btn green" href="'+esc(m.drive)+'" target="_blank" rel="noopener">Open '+esc(m.name)+' folder</a>':'<span class="smp-muted">Folder will be added once the month is planned.</span>');
   }
