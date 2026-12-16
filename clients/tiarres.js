@@ -4,9 +4,9 @@ window.PF_PORTAL = {
   subtitle: "Monthly content and social media for Tiarre's. Everything for your project in one place.",
   year: 2027,
   stats: [
-    {v:"3",   l:"Posts / week"},
-    {v:"3",   l:"Stories / week"},
-    {v:"12PM", l:"Tue · Thu · Sat"}
+    {v:"30+", l:"Content pieces / month"},
+    {v:"1",   l:"Shoot day / month"},
+    {v:"3",   l:"Posts / week"}
   ],
   socials: {
     instagram: "https://www.instagram.com/tiarresbrunchncakes/",
@@ -22,8 +22,8 @@ window.PF_PORTAL = {
     {t:"Calendar Files",     d:"Posts ready for the calendar",      url:"https://drive.google.com/drive/folders/1Wvbm0wC9Fz8FEKiRXvhWcblk8dK93tVR"},
     {t:"Website Photos",     d:"Photo selection for tiarres.com",   url:"https://drive.google.com/drive/folders/1mhNLrErCd7hEl1_d7765atbbiPS7vCwk"}
   ],
-  contract: {url:"", title:"Service Agreement — Tiarre's Brunch & Cakes", signed:""},
-  sections: {process:true, plan:true, roadmap:true, drive:true, library:false, agreement:false, inspo:true, notes:true},
+  contract: {url:"https://drive.google.com/file/d/13a_3preGubQ7xWAtQ_BcgcQ0kG-E4Zi9/view", title:"Service Agreement — Tiarre's Brunch & Cakes", signed:"Accepted August 7, 2026"},
+  sections: {process:true, plan:true, roadmap:true, drive:true, library:false, agreement:true, inspo:true, notes:true},
   notesTitle: "Tiarre's Notes",
   inspoText: "Content Tiarre's likes — the look and feel we're aiming for.",
   plan: [
