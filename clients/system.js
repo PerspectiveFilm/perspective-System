@@ -450,12 +450,12 @@ function calAct(act, t){
   if(act==='calmonth' && A){ var last=C[C.length-1], d=new Date(), mi=d.getMonth(), y=d.getFullYear();
     if(last && last.mi!=null){ mi=last.mi+1; y=last.y; if(mi>11){ mi=0; y++; } }
     var nm={id:uid(), name:MONTHS[mi]+' '+y, mi:mi, y:y, posts:[]}; C.push(nm); S.calOpen=nm.id; calLock(); S.dirty=true; save(); drawCal(); return true; }
-  if(act==='calmdel' && A){ var cm=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!cm || !confirm('Delete '+cm.name+' and all its posts?')) return true; S.data.cal=C.filter(function(x){ return x!==cm; }); S.calOpen=null; calLock(); S.dirty=true; save(); drawCal(); return true; }
+  if(act==='calmdel' && A){ var cm=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!cm || !sure(cm.name+' and all its posts')) return true; S.data.cal=C.filter(function(x){ return x!==cm; }); S.calOpen=null; calLock(); S.dirty=true; save(); drawCal(); return true; }
   if(act==='calpadd' && A){ var m=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!m) return true; var np={id:uid(), day:'', type:'photo', platform:'Instagram', caption:'', media:[], status:'planned', notes:[], _new:1}; S.calMk={}; (m.posts=m.posts||[]).push(np); S.calEdit=np.id; S.calNote=null; calLock(); drawCal(); var ti=$('pfp-pc-'+np.id); if(ti) ti.scrollIntoView({block:'center'}); return true; }
   if(act==='caledit'){ S.calEdit=id; S.calNote=null; S.calMk={}; calLock(); drawCal(); return true; }
   if(act==='calnote'){ S.calNote=id; S.calEdit=null; calLock(); drawCal(); var tx=$('pfp-cn-txt'); if(tx) tx.focus(); return true; }
   if(act==='calcancel'){ var fc=S.calEdit&&calFind(S.calEdit); if(fc && fc.p._new) fc.m.posts=fc.m.posts.filter(function(p){ return p!==fc.p; }); S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
-  if(act==='calpdel' && A){ f=calFind(id); if(!f || !confirm('Delete this post?')) return true; f.m.posts=f.m.posts.filter(function(p){ return p.id!==id; }); S.calEdit=null; calLock(); S.dirty=true; save(); drawCal(); return true; }
+  if(act==='calpdel' && A){ f=calFind(id); if(!f || !sure('this post')) return true; f.m.posts=f.m.posts.filter(function(p){ return p.id!==id; }); S.calEdit=null; calLock(); S.dirty=true; save(); drawCal(); return true; }
   if(act==='calsave'){ f=calFind(id); if(!f) return true; var v=function(i){ var e=$(i); return e?e.value:null; };
     if(A){ f.p.day=v('pfp-ce-day')?+v('pfp-ce-day'):''; delete f.p.date; f.p.type=v('pfp-ce-type'); f.p.status=v('pfp-ce-st'); f.p.platform=v('pfp-ce-plat').trim(); f.p.caption=v('pfp-ce-cap'); f.p.media=v('pfp-ce-media').split(/\s+/).filter(driveId); f.p.mk=f.p.mk||{}; for(var mk in (S.calMk||{})) f.p.mk[mk]=S.calMk[mk]; delete f.p._new; S.calEdit=null; calLock(); S.dirty=true; save(); drawCal(); }
     else calClient('edit', id, {caption:v('pfp-ce-cap')}, 'Post updated');
@@ -676,6 +676,13 @@ function refresh(){
 setInterval(refresh, 20000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
 
+/* ---------- every delete asks twice ---------- */
+function sure(what){ return confirm('Delete '+(what||'this')+'?') && confirm('Are you sure? This cannot be undone.'); }
+document.addEventListener('click', function(e){
+  var t=e.target.closest && e.target.closest('[data-del],[data-idel],[data-ndel],[data-fdel],[data-ldel],[data-gxdel],[data-xdel],[data-act="drvdel"],[data-act="logodel"],[data-act="calrm"]');
+  if(!t || !root.contains(t)) return;
+  if(!sure()){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+}, true);
 /* ---------- Our Plan: drag to reorder, double-confirm delete, double-click rename ---------- */
 function pk(k){ return String(k).split('-').map(Number); }
 root.addEventListener('dragstart', function(e){ var w=e.target.closest && e.target.closest('[data-dk]'); if(!w || !isAdmin()) return; S.drag=w.getAttribute('data-dk'); w.classList.add('pfp-dragging'); try{ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', S.drag); }catch(err){} });
@@ -692,7 +699,7 @@ root.addEventListener('drop', function(e){ if(!S.drag) return; var w=e.target.cl
   drawPlan(); savePlan(); });
 root.addEventListener('click', function(e){ var t=e.target.closest && e.target.closest('[data-pdel]'); if(!t || !isAdmin()) return; e.stopPropagation(); e.preventDefault();
   var a=pk(t.getAttribute('data-pdel')), g=S.data.plan[a[0]], it=g&&g.items[a[1]]; if(!it) return;
-  if(!confirm('Delete "'+it.t+'"?')) return; if(!confirm('Are you sure? This cannot be undone.')) return;
+  if(!sure('"'+it.t+'"')) return;
   g.items.splice(a[1],1); drawPlan(); savePlan(); toast('Deleted'); }, true);
 root.addEventListener('dblclick', function(e){ var t=e.target.closest && e.target.closest('[data-ren]'); if(!t || !isAdmin()) return; var a=pk(t.getAttribute('data-ren')), it=S.data.plan[a[0]].items[a[1]];
   t.outerHTML='<input class="smp-in pfp-ren" value="'+esc(it.t)+'">'; var inp=root.querySelector('.pfp-ren'); inp.focus(); inp.select(); var done=false;
@@ -813,7 +820,7 @@ root.addEventListener('click', function(e){
   if(act==='drvadd'){ collectSettings(); S.cfg.drives=(S.cfg.drives||[]).concat([{t:'',d:'',url:''}]); drawSettings(); return; }
   if(act==='drvdel'){ collectSettings(); S.cfg.drives.splice(+t.getAttribute('data-i'),1); drawSettings(); cfgAutoSave(true); return; }
   if(act==='delclient'){
-    if(!confirm('Delete '+S.cfg.name+' and their portal? This cannot be undone.')) return;
+    if(!sure(S.cfg.name+' and their whole portal')) return;
     api('deleteClient',{clientId:S.cid}).then(function(r){ if(r.ok){ toast('Client deleted'); showDashboard(); } else toast(r.error||'Not deleted'); }); return;
   }
   /* month tabs */
@@ -840,7 +847,7 @@ root.addEventListener('click', function(e){
   else if(g('data-up')){ a=ix(g('data-up')); swap(d.plan[a[0]].items,a[1],a[1]-1); redraw=drawPlan; }
   else if(g('data-dn')){ a=ix(g('data-dn')); swap(d.plan[a[0]].items,a[1],a[1]+1); redraw=drawPlan; }
   else if(g('data-add')){ d.plan[+g('data-add')].items.push({t:'New item',done:false,date:''}); redraw=drawPlan; }
-  else if(g('data-gdel')){ k=+g('data-gdel'); if(!confirm('Delete the section "'+d.plan[k].group+'" and all its items?')) return; d.plan.splice(k,1); redraw=drawPlan; }
+  else if(g('data-gdel')){ k=+g('data-gdel'); if(!sure('the section "'+d.plan[k].group+'" and all its items')) return; d.plan.splice(k,1); redraw=drawPlan; }
   else if(g('data-gup')){ k=+g('data-gup'); swap(d.plan,k,k-1); redraw=drawPlan; }
   else if(g('data-gdn')){ k=+g('data-gdn'); swap(d.plan,k,k+1); redraw=drawPlan; }
   else if(g('data-addsec')){ d.plan.push({group:'New section',items:[{t:'New item',done:false,date:''}]}); redraw=drawPlan; }

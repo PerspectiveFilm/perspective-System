@@ -4,11 +4,7 @@
 if(window.__pfSysAddons) return; window.__pfSysAddons=true;
 
 /* 1) Ask before every delete (✕) */
-document.addEventListener('click',function(e){
-  var t=e.target.closest&&e.target.closest('[data-del],[data-idel],[data-ndel],[data-fdel]');
-  if(!t) return;
-  if(!confirm('Delete this? This cannot be undone.')){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
-},true);
+/* (delete confirmations now live in system.js — every delete asks twice) */
 
 /* 2) Our Plan: in Edit mode, an "add" box (name + details) under the list */
 var css=document.createElement('style');
