@@ -42,7 +42,13 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.pfp-chipbtn{border:1.5px solid #111;background:#fff;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:inherit;color:#111}'+
  '.pfp-media{margin-top:12px;display:grid;gap:6px}.pfp-media.multi{grid-template-columns:1fr 1fr}.pfp-media a{position:relative;display:block;border-radius:12px;overflow:hidden;background:#f0f0f0;aspect-ratio:4/5}.pfp-media img{width:100%;height:100%;object-fit:cover;display:block}'+
  '.pfp-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.pfp-ext{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}'+
- '.pfp-links{min-height:60px !important;font-size:12px}'+
+ '.pfp-links{min-height:44px !important;font-size:12px}'+
+ '.pfp-gc.add:hover{background:#f6f6f6}.pfp-plus{opacity:0;font-size:22px;color:#aaa;transition:.15s}.pfp-gc.add:hover .pfp-plus{opacity:1}.pfp-gc.hasimg{background-size:cover;background-position:center;color:#fff}.pfp-gc.hasimg:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}.pfp-gc.hasimg>*{position:relative}.pfp-gc.hasimg small{position:absolute;color:#fff}'+
+ '.pfp-pch[data-act]{cursor:pointer}.pfp-back{border:0;background:none;padding:0;font-size:13px;color:#666;cursor:pointer;font-family:inherit;margin-bottom:6px}'+
+ '.pfp-dayp{border:1px solid #e4e4e4;border-radius:20px;overflow:hidden;margin-bottom:16px}.pfp-dayp.editing{box-shadow:0 0 0 1.5px #111}.pfp-dayg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.pfp-dayg.nomedia{grid-template-columns:1fr}.pfp-daymedia{background:#111;display:flex;flex-direction:column;gap:2px}.pfp-daytxt{padding:18px 20px}'+
+ '.pfp-bigm{position:relative;display:block;background:#111}.pfp-bigm img{width:100%;display:block;max-height:70vh;object-fit:contain}.pfp-bigm.vid{aspect-ratio:9/16;max-height:70vh}.pfp-bigm iframe{width:100%;height:100%;border:0;display:block}'+
+ '@media(max-width:760px){.pfp-dayg{grid-template-columns:1fr}}'+
+ '.pfp-upbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}.pfp-upprog{font-size:12px;color:#555}.pfp-uprev{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pfp-upth{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;background:#eee}.pfp-upth img{width:100%;height:100%;object-fit:cover}.pfp-upth button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;cursor:pointer}.pfp-play.sm{width:26px;height:26px;font-size:10px;border-radius:8px}'+
  '.pfp-caltabs button{width:auto !important;padding:6px 14px !important}.pfp-calhead{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 14px}.pfp-calhead h3{margin:0;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:22px}'+
  '.pfp-post{background:#f4f4f4;border-radius:18px;padding:16px 18px;margin-bottom:10px}.pfp-post.editing{background:#fff;box-shadow:0 0 0 1.5px #111}.pfp-post h4{margin:6px 0 4px;font-size:16px;font-weight:600}'+
  '.pfp-pmeta{display:flex;align-items:center;gap:10px;font-size:13px;color:#6b6b6b}.pfp-pmeta b{color:#111;font-weight:600}'+
@@ -322,6 +328,45 @@ var DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'], MSH=['JAN','FEB','MAR','APR
 var PTYPES={photo:'Photo',video:'Video',carousel:'Carousel'};
 function pDay(p){ if(p.day) return +p.day; var n=parseInt(String(p.date||'').replace(/\D+/g,' ').trim(),10); return n||0; }
 function driveId(u){ var r=String(u||'').match(/\/d\/([\w-]{10,})/)||String(u||'').match(/[?&]id=([\w-]{10,})/); return r?r[1]:''; }
+function isVid(p,id){ var k=p.mk&&p.mk[id]; return k? k==='video' : (p.type||'photo')==='video'; }
+function thumb(id,w){ return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+(w||800); }
+var DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function calPrev(){ var ta=$('pfp-ce-media'), box=$('pfp-ce-prev'); if(!ta||!box) return; var ids=ta.value.split(/\s+/).map(driveId).filter(Boolean);
+  box.innerHTML=ids.map(function(id){ var v=S.calMk&&S.calMk[id]==='video'; return '<div class="pfp-upth"><img src="'+thumb(id,400)+'" alt="">'+(v?'<span class="pfp-play sm">▶</span>':'')+'<button type="button" data-act="calrm" data-id="'+id+'">✕</button></div>'; }).join(''); }
+function calUpload(files){
+  var arr=[].slice.call(files), prog=$('pfp-upprog'), say=function(t){ prog=$('pfp-upprog'); if(prog) prog.textContent=t; };
+  function next(){ var f=arr.shift(); if(!f){ say('Upload complete ✓'); return; }
+    say('Uploading '+f.name+'…');
+    api('uploadStart',{clientId:S.cid, name:f.name, type:f.type||'application/octet-stream', size:f.size, origin:location.origin}).then(function(r){
+      if(!r.ok) throw new Error(r.error||'could not start');
+      return new Promise(function(res,rej){ var x=new XMLHttpRequest(); x.open('PUT', r.url);
+        x.upload.onprogress=function(e){ if(e.lengthComputable) say('Uploading '+f.name+' — '+Math.round(e.loaded/e.total*100)+'%'); };
+        x.onload=function(){ if(x.status>=200 && x.status<300){ try{ res(JSON.parse(x.responseText)); }catch(err){ rej(err); } } else rej(new Error('error '+x.status)); };
+        x.onerror=function(){ rej(new Error('connection')); }; x.send(f); });
+    }).then(function(df){ say('Finishing '+f.name+'…'); return api('uploadDone',{clientId:S.cid, fileId:df.id}); }).then(function(d){
+      if(!d.ok) throw new Error(d.error||'could not finish');
+      var ta=$('pfp-ce-media'); if(ta){ ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+'https://drive.google.com/file/d/'+d.id+'/view'; }
+      (S.calMk=S.calMk||{})[d.id]=/^video/.test(d.mime||f.type)?'video':'image'; calPrev(); next();
+    }).catch(function(e){ say('Upload failed: '+e.message); toast('Upload failed'); });
+  }
+  next();
+}
+function mediaBig(p){ return (p.media||[]).map(driveId).filter(Boolean).map(function(id){
+  return isVid(p,id) ? '<div class="pfp-bigm vid"><iframe src="https://drive.google.com/file/d/'+id+'/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div>'
+                     : '<a class="pfp-bigm" href="https://drive.google.com/file/d/'+id+'/view" target="_blank" rel="noopener"><img src="'+thumb(id,1600)+'" alt=""><span class="pfp-ext">↗</span></a>'; }).join(''); }
+function postEditForm(p, A, dim){
+  var ty=p.type||'photo', dd=pDay(p);
+  return '<div class="pfp-pcb">'+
+    (A?'<div class="pfp-pg3"><select class="smp-in" id="pfp-ce-day"><option value="">Day</option>'+Array.apply(null,{length:dim}).map(function(_,k){ return '<option value="'+(k+1)+'"'+(dd===k+1?' selected':'')+'>'+(k+1)+'</option>'; }).join('')+'</select>'+
+      '<select class="smp-in" id="pfp-ce-type">'+Object.keys(PTYPES).map(function(k){ return '<option value="'+k+'"'+(ty===k?' selected':'')+'>'+PTYPES[k]+'</option>'; }).join('')+'</select>'+
+      '<select class="smp-in" id="pfp-ce-st">'+CAL_ST.map(function(o){ return '<option value="'+o+'"'+((p.status||'planned')===o?' selected':'')+'>'+LABEL[o]+'</option>'; }).join('')+'</select></div>'+
+      '<input class="smp-in" id="pfp-ce-plat" value="'+esc(p.platform||'')+'" placeholder="Platform (e.g. Instagram + Facebook)">'+
+      '<div class="pfp-upbox"><label class="pfp-upl">⬆ Upload photo / video<input type="file" accept="image/*,video/*" multiple data-calup="1"></label><span id="pfp-upprog" class="pfp-upprog"></span></div>'+
+      '<div id="pfp-ce-prev" class="pfp-uprev"></div>':'')+
+    '<textarea class="smp-in" id="pfp-ce-cap" placeholder="Caption">'+esc(p.caption||'')+'</textarea>'+
+    (A?'<textarea class="smp-in pfp-links" id="pfp-ce-media" placeholder="Or paste Google Drive links (one per line)">'+esc((p.media||[]).join('\n'))+'</textarea>':'')+
+    '<div class="pfp-pbtns">'+(A?'<button class="pfp-link red" data-act="calpdel" data-id="'+esc(p.id)+'">Delete post</button><span style="flex:1"></span>':'')+'<button class="pfp-link" data-act="calcancel">Cancel</button><button class="smp-open" data-act="calsave" data-id="'+esc(p.id)+'">Save</button></div></div>';
+}
 function calSorted(m){ return (m.posts||[]).map(function(p,i){ return {p:p,i:i}; }).sort(function(a,b){ return (pDay(a.p)||99)-(pDay(b.p)||99) || a.i-b.i; }).map(function(x,k){ x.p._n=k+1; return x.p; }); }
 function drawCalModal(){
   var A=isAdmin(), C=S.data.cal||[], mod=$('pfp-calmodal');
@@ -330,6 +375,24 @@ function drawCalModal(){
   if(!mod){ mod=document.createElement('div'); mod.id='pfp-calmodal'; mod.className='pfp-calmod'; ($('smp')||root).appendChild(mod); }
   document.documentElement.style.overflow='hidden';
   S.calCur=m.id; var P=calSorted(m), y=m.y, mi=m.mi, has=(y!=null&&mi!=null), dim=has?new Date(y,mi+1,0).getDate():31, first=has?new Date(y,mi,1).getDay():0;
+  if(S.calDay){ var D=+S.calDay, DP=P.filter(function(p){ return pDay(p)===D; }), wdn=has?DAYN[new Date(y,mi,D).getDay()]:'';
+    var hd='<div class="pfp-calhead"><div><button class="pfp-back" data-act="calback">← '+esc(m.name)+'</button><h3>'+wdn+' '+D+(has?' '+MONTHS[mi]:'')+'</h3><span class="pfp-cnt">'+DP.length+' post'+(DP.length===1?'':'s')+'</span></div><button class="pfp-calx" data-act="calclose" aria-label="Close">✕</button></div>';
+    hd+= DP.length ? DP.map(function(p){
+      if(S.calEdit===p.id) return '<div class="pfp-dayp editing">'+postEditForm(p,A,dim)+'</div>';
+      var notes=(p.notes||[]).map(function(n){ return '<div class="pfp-pnote"><p>'+esc(n.text)+'</p><small>'+esc(n.by||'')+(n.d?' · '+esc(n.d):'')+'</small></div>'; }).join('');
+      var nform=S.calNote===p.id?'<div class="pfp-pnform"><textarea class="smp-in" id="pfp-cn-txt" placeholder="Write a note about this post…"></textarea><div class="pfp-pbtns"><button class="pfp-link" data-act="calcancel">Cancel</button><button class="smp-open" data-act="calnotesave" data-id="'+esc(p.id)+'">Add note</button></div></div>':'';
+      var mb=mediaBig(p);
+      return '<div class="pfp-dayp"><div class="pfp-dayg'+(mb?'':' nomedia')+'">'+(mb?'<div class="pfp-daymedia">'+mb+'</div>':'')+'<div class="pfp-daytxt">'+
+        '<div class="pfp-pcm"><span>POST '+p._n+(p.platform?' · '+esc(p.platform):'')+'</span><i class="pfp-tb t-'+(p.type||'photo')+'">'+esc(PTYPES[p.type||'photo'])+'</i></div>'+
+        (p.status && p.status!=='planned'?'<div style="margin-bottom:8px">'+chip(p.status)+'</div>':'')+
+        (p.caption?'<p class="pfp-cap">'+esc(p.caption)+'</p>':'<p class="pfp-cap" style="color:#999">No caption yet.</p>')+
+        (notes?'<div class="pfp-pnotes">'+notes+'</div>':'')+nform+
+        (S.calNote===p.id?'':'<div class="pfp-pbtns"><button class="pfp-chipbtn" data-act="caledit" data-id="'+esc(p.id)+'">Edit</button><button class="pfp-chipbtn" data-act="calnote" data-id="'+esc(p.id)+'">Note</button>'+(A?'<button class="pfp-chipbtn" data-act="calpdel" data-id="'+esc(p.id)+'">Delete</button>':'')+'</div>')+
+        '</div></div></div>';
+    }).join('') : '<p class="smp-muted">Nothing planned for this day yet.</p>';
+    if(A) hd+='<div class="pfp-pbtns" style="margin-top:14px"><button class="smp-add" data-act="calpaddday">+ Add a post on this day</button></div>';
+    var st0=mod.scrollTop; mod.innerHTML='<div class="pfp-calbg" data-act="calclose"></div><div class="pfp-calwin">'+hd+'</div>'; mod.scrollTop=st0; calPrev(); return;
+  }
   var h='<div class="pfp-calhead"><div><div class="pfp-eyb">Social Media Content Calendar</div><h3>'+esc(m.name)+'</h3><span class="pfp-cnt">'+P.length+' post'+(P.length===1?'':'s')+'</span></div><button class="pfp-calx" data-act="calclose" aria-label="Close">✕</button></div>';
   /* at a glance */
   h+='<div class="pfp-glh"><h4>'+esc((m.name||'').split(' ')[0])+' at a Glance</h4><div class="pfp-leg">'+Object.keys(PTYPES).map(function(k){ return '<span><i class="t-'+k+'"></i>'+PTYPES[k]+'</span>'; }).join('')+'</div></div>';
@@ -337,7 +400,8 @@ function drawCalModal(){
   for(var b=0;b<first;b++) h+='<div class="pfp-gc empty"></div>';
   for(var d=1; d<=dim; d++){
     var ps=P.filter(function(p){ return pDay(p)===d; });
-    h+='<div class="pfp-gc'+(ps.length?' t-'+(ps[0].type||'photo'):'')+'"'+(ps.length?' data-act="calgo" data-id="'+esc(ps[0].id)+'"':'')+'><small>'+d+'</small>'+ps.map(function(p){ return '<b>Post '+p._n+'</b><em>'+esc(PTYPES[p.type||'photo'])+'</em>'; }).join('')+'</div>';
+    var th=ps.length && (ps[0].media||[]).map(driveId).filter(Boolean)[0];
+    h+='<div class="pfp-gc'+(ps.length?' t-'+(ps[0].type||'photo'):'')+(th?' hasimg':'')+(A&&!ps.length?' add':'')+'"'+((ps.length||A)?' data-act="calday" data-id="'+d+'"':'')+(th?' style="background-image:url(\''+thumb(th,300)+'\')"':'')+'><small>'+d+'</small>'+ps.map(function(p){ return '<b>Post '+p._n+'</b><em>'+esc(PTYPES[p.type||'photo'])+'</em>'; }).join('')+(A&&!ps.length?'<span class="pfp-plus">+</span>':'')+'</div>';
   }
   h+='</div>';
   if(A) h+='<textarea class="smp-in pfp-mnote" data-calmnote="1" placeholder="Month notes for the client (promos, events)…">'+esc(m.note||'')+'</textarea>';
@@ -346,18 +410,9 @@ function drawCalModal(){
   h+='<h4 class="pfp-sch">Post Schedule</h4>';
   h+= P.length ? '<div class="pfp-pcs">'+P.map(function(p){
     var dd=pDay(p), wd=(has&&dd)?DOW[new Date(y,mi,dd).getDay()]:'', ty=p.type||'photo';
-    var top='<div class="pfp-pch">'+(dd?wd+' <b>'+dd+'</b> '+(has?MSH[mi]:''):'Date TBC')+'</div>';
+    var top='<div class="pfp-pch"'+(dd?' data-act="calday" data-id="'+dd+'"':'')+'>'+(dd?wd+' <b>'+dd+'</b> '+(has?MSH[mi]:''):'Date TBC')+'</div>';
     var media=(p.media||[]).filter(driveId);
-    if(S.calEdit===p.id){
-      return '<div class="pfp-pc editing" id="pfp-pc-'+esc(p.id)+'">'+top+'<div class="pfp-pcb">'+
-        (A?'<div class="pfp-pg3"><select class="smp-in" id="pfp-ce-day"><option value="">Day</option>'+Array.apply(null,{length:dim}).map(function(_,k){ return '<option value="'+(k+1)+'"'+(dd===k+1?' selected':'')+'>'+(k+1)+'</option>'; }).join('')+'</select>'+
-          '<select class="smp-in" id="pfp-ce-type">'+Object.keys(PTYPES).map(function(k){ return '<option value="'+k+'"'+(ty===k?' selected':'')+'>'+PTYPES[k]+'</option>'; }).join('')+'</select>'+
-          '<select class="smp-in" id="pfp-ce-st">'+CAL_ST.map(function(o){ return '<option value="'+o+'"'+((p.status||'planned')===o?' selected':'')+'>'+LABEL[o]+'</option>'; }).join('')+'</select></div>'+
-          '<input class="smp-in" id="pfp-ce-plat" value="'+esc(p.platform||'')+'" placeholder="Platform (e.g. Instagram + Facebook)">':'')+
-        '<textarea class="smp-in" id="pfp-ce-cap" placeholder="Caption">'+esc(p.caption||'')+'</textarea>'+
-        (A?'<textarea class="smp-in pfp-links" id="pfp-ce-media" placeholder="Google Drive links (one per line) — photos or videos">'+esc((p.media||[]).join('\n'))+'</textarea>':'')+
-        '<div class="pfp-pbtns">'+(A?'<button class="pfp-link red" data-act="calpdel" data-id="'+esc(p.id)+'">Delete post</button><span style="flex:1"></span>':'')+'<button class="pfp-link" data-act="calcancel">Cancel</button><button class="smp-open" data-act="calsave" data-id="'+esc(p.id)+'">Save</button></div></div></div>';
-    }
+    if(S.calEdit===p.id) return '<div class="pfp-pc editing" id="pfp-pc-'+esc(p.id)+'">'+top+postEditForm(p,A,dim)+'</div>';
     var notes=(p.notes||[]).map(function(n){ return '<div class="pfp-pnote"><p>'+esc(n.text)+'</p><small>'+esc(n.by||'')+(n.d?' · '+esc(n.d):'')+'</small></div>'; }).join('');
     var nform=S.calNote===p.id?'<div class="pfp-pnform"><textarea class="smp-in" id="pfp-cn-txt" placeholder="Write a note about this post…"></textarea><div class="pfp-pbtns"><button class="pfp-link" data-act="calcancel">Cancel</button><button class="smp-open" data-act="calnotesave" data-id="'+esc(p.id)+'">Add note</button></div></div>':'';
     return '<div class="pfp-pc" id="pfp-pc-'+esc(p.id)+'">'+top+'<div class="pfp-pcb">'+
@@ -372,7 +427,7 @@ function drawCalModal(){
   if(A) h+='<div class="pfp-pbtns" style="margin-top:16px"><button class="smp-add" data-act="calpadd">+ Add post</button></div><div class="pfp-pbtns"><span style="flex:1"></span><button class="pfp-link red" data-act="calmdel">Delete this month</button></div>';
   var st=mod.scrollTop;
   mod.innerHTML='<div class="pfp-calbg" data-act="calclose"></div><div class="pfp-calwin">'+h+'</div>';
-  mod.scrollTop=st;
+  mod.scrollTop=st; calPrev();
 }
 function calFind(pid){ var r=null; (S.data.cal||[]).forEach(function(m){ (m.posts||[]).forEach(function(p){ if(p.id===pid) r={m:m,p:p}; }); }); return r; }
 function calClient(op, pid, extra, okmsg){
@@ -382,20 +437,24 @@ function calClient(op, pid, extra, okmsg){
 }
 function calAct(act, t){
   var A=isAdmin(), id=t.getAttribute('data-id'), C=S.data.cal||(S.data.cal=[]), f;
-  if(act==='calm'){ S.calOpen=id; S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
+  if(act==='calm'){ S.calOpen=id; S.calDay=null; S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
+  if(act==='calday'){ S.calDay=+id; S.calEdit=null; S.calNote=null; calLock(); drawCal(); var md=$('pfp-calmodal'); if(md) md.scrollTop=0; return true; }
+  if(act==='calback'){ S.calDay=null; S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
+  if(act==='calrm'){ var ta=$('pfp-ce-media'); if(ta){ ta.value=ta.value.split(/\s+/).filter(function(u){ return u && driveId(u)!==id; }).join('\n'); calPrev(); } return true; }
+  if(act==='calpaddday' && A){ var md2=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!md2) return true; var np2={id:uid(), day:S.calDay, type:'photo', platform:'Instagram', caption:'', media:[], status:'planned', notes:[], _new:1}; (md2.posts=md2.posts||[]).push(np2); S.calEdit=np2.id; S.calNote=null; S.calMk={}; calLock(); drawCal(); return true; }
   if(act==='calgo'){ var el=$('pfp-pc-'+id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); return true; }
-  if(act==='calclose'){ if(S.calEdit && !confirm('Close without saving this post?')) return true; S.calOpen=null; S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
+  if(act==='calclose'){ S.calDay=null; if(S.calEdit && !confirm('Close without saving this post?')) return true; S.calOpen=null; S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
   if(act==='calmonth' && A){ var last=C[C.length-1], d=new Date(), mi=d.getMonth(), y=d.getFullYear();
     if(last && last.mi!=null){ mi=last.mi+1; y=last.y; if(mi>11){ mi=0; y++; } }
     var nm={id:uid(), name:MONTHS[mi]+' '+y, mi:mi, y:y, posts:[]}; C.push(nm); S.calOpen=nm.id; calLock(); S.dirty=true; save(); drawCal(); return true; }
   if(act==='calmdel' && A){ var cm=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!cm || !confirm('Delete '+cm.name+' and all its posts?')) return true; S.data.cal=C.filter(function(x){ return x!==cm; }); S.calOpen=null; calLock(); S.dirty=true; save(); drawCal(); return true; }
-  if(act==='calpadd' && A){ var m=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!m) return true; var np={id:uid(), day:'', type:'photo', platform:'Instagram', caption:'', media:[], status:'planned', notes:[]}; (m.posts=m.posts||[]).push(np); S.calEdit=np.id; S.calNote=null; calLock(); drawCal(); var ti=$('pfp-pc-'+np.id); if(ti) ti.scrollIntoView({block:'center'}); return true; }
-  if(act==='caledit'){ S.calEdit=id; S.calNote=null; calLock(); drawCal(); return true; }
+  if(act==='calpadd' && A){ var m=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!m) return true; var np={id:uid(), day:'', type:'photo', platform:'Instagram', caption:'', media:[], status:'planned', notes:[], _new:1}; S.calMk={}; (m.posts=m.posts||[]).push(np); S.calEdit=np.id; S.calNote=null; calLock(); drawCal(); var ti=$('pfp-pc-'+np.id); if(ti) ti.scrollIntoView({block:'center'}); return true; }
+  if(act==='caledit'){ S.calEdit=id; S.calNote=null; S.calMk={}; calLock(); drawCal(); return true; }
   if(act==='calnote'){ S.calNote=id; S.calEdit=null; calLock(); drawCal(); var tx=$('pfp-cn-txt'); if(tx) tx.focus(); return true; }
-  if(act==='calcancel'){ S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
+  if(act==='calcancel'){ var fc=S.calEdit&&calFind(S.calEdit); if(fc && fc.p._new) fc.m.posts=fc.m.posts.filter(function(p){ return p!==fc.p; }); S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
   if(act==='calpdel' && A){ f=calFind(id); if(!f || !confirm('Delete this post?')) return true; f.m.posts=f.m.posts.filter(function(p){ return p.id!==id; }); S.calEdit=null; calLock(); S.dirty=true; save(); drawCal(); return true; }
   if(act==='calsave'){ f=calFind(id); if(!f) return true; var v=function(i){ var e=$(i); return e?e.value:null; };
-    if(A){ f.p.day=v('pfp-ce-day')?+v('pfp-ce-day'):''; delete f.p.date; f.p.type=v('pfp-ce-type'); f.p.status=v('pfp-ce-st'); f.p.platform=v('pfp-ce-plat').trim(); f.p.caption=v('pfp-ce-cap'); f.p.media=v('pfp-ce-media').split(/\s+/).filter(driveId); S.calEdit=null; calLock(); S.dirty=true; save(); drawCal(); }
+    if(A){ f.p.day=v('pfp-ce-day')?+v('pfp-ce-day'):''; delete f.p.date; f.p.type=v('pfp-ce-type'); f.p.status=v('pfp-ce-st'); f.p.platform=v('pfp-ce-plat').trim(); f.p.caption=v('pfp-ce-cap'); f.p.media=v('pfp-ce-media').split(/\s+/).filter(driveId); f.p.mk=f.p.mk||{}; for(var mk in (S.calMk||{})) f.p.mk[mk]=S.calMk[mk]; delete f.p._new; S.calEdit=null; calLock(); S.dirty=true; save(); drawCal(); }
     else calClient('edit', id, {caption:v('pfp-ce-cap')}, 'Post updated');
     return true; }
   if(act==='calnotesave'){ var nt=($('pfp-cn-txt')||{}).value||''; if(!nt.trim()){ toast('Write a note first'); return true; }
@@ -656,6 +715,7 @@ function openCrop(src){
 root.addEventListener('change', function(e){
   var t=e.target, f, P;
   if(t.hasAttribute && t.hasAttribute('data-logo') && t.files && t.files[0]){ readSrc(t.files[0], openCrop); t.value=''; return; }
+  if(t.hasAttribute && t.hasAttribute('data-calup') && t.files && t.files.length){ calUpload(t.files); t.value=''; return; }
   if(t.hasAttribute && t.hasAttribute('data-calmnote') && isAdmin()){ var cm=(S.data.cal||[]).filter(function(x){ return x.id===S.calOpen; })[0]; if(cm){ cm.note=t.value; S.dirty=true; save(); } return; }
   if(t.name==='ptype' && TYPES[t.value]){ f=t.form; P=TYPES[t.value].sections; Object.keys(P).forEach(function(k){ var cb=f.elements['sec_'+k]; if(cb) cb.checked=P[k]; }); }
 });

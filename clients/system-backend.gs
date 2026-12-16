@@ -204,6 +204,24 @@ function handle(b) {
     return { ok: true, data: pd };
   }
 
+  if (a === 'uploadStart') {
+    if (!isAdmin) return { ok: false, error: 'forbidden' };
+    var meta = { name: String(b.name || 'upload').slice(0, 200), mimeType: String(b.type || 'application/octet-stream'), parents: [uploadFolder(cid).getId()] };
+    var hd = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': meta.mimeType, Origin: String(b.origin || 'https://www.perspectivefilm.ca') };
+    if (b.size) hd['X-Upload-Content-Length'] = String(b.size);
+    var ur = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', { method: 'post', contentType: 'application/json', payload: JSON.stringify(meta), headers: hd, muteHttpExceptions: true });
+    if (ur.getResponseCode() !== 200) return { ok: false, error: 'Upload could not start (' + ur.getResponseCode() + ')' };
+    var hh = ur.getAllHeaders();
+    return { ok: true, url: hh['Location'] || hh['location'] };
+  }
+
+  if (a === 'uploadDone') {
+    if (!isAdmin) return { ok: false, error: 'forbidden' };
+    var uf = DriveApp.getFileById(String(b.fileId || ''));
+    uf.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return { ok: true, id: uf.getId(), mime: uf.getMimeType() };
+  }
+
   if (a === 'initData') {
     if (!canSee) return { ok: false, error: 'forbidden' };
     var cur = getJ('data:' + cid) || {}, inc = b.data || {}, changed = false;
@@ -303,3 +321,15 @@ function out(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
+
+/* ---------- uploads: Drive folder per client ---------- */
+function uploadFolder(cid) {
+  var rootId = getJ('upfolder'), root = null;
+  try { if (rootId) root = DriveApp.getFolderById(rootId); } catch (e) { root = null; }
+  if (!root) { root = DriveApp.createFolder('Perspective Portal Uploads'); putJ('upfolder', root.getId()); }
+  var key = 'upfolder:' + cid, fid = getJ(key), f = null;
+  try { if (fid) f = DriveApp.getFolderById(fid); } catch (e) { f = null; }
+  if (!f) { var cfg = getJ('config:' + cid) || {}; f = root.createFolder(cfg.name || cid); putJ(key, f.getId()); }
+  return f;
+}
+function authorizeUploads() { DriveApp.getRootFolder(); UrlFetchApp.fetch('https://www.google.com', { muteHttpExceptions: true }); return 'ok'; }
