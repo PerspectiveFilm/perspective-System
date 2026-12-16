@@ -60,6 +60,7 @@ var DEFAULTS = {
   notesTitle: "",
   posting: null,         /* {url, text} = Posting Calendar section */
   order: null,          /* e.g. ['process','plan',...,'agreement'] to reorder sections */
+  doneOnTop: false,      /* true = finished Our Plan items always sit at the top */
   planAddAlways: false   /* true = "add item" box always visible under Our Plan */
 };
 
@@ -141,6 +142,7 @@ function swap(arr,a,b){ if(b<0||b>=arr.length) return; var t=arr[a];arr[a]=arr[b
 /* ---------- OUR PLAN ---------- */
 var OPEN={};
 function drawPlan(){
+  if(DATA.doneOnTop) PLAN.forEach(function(g){ g.items=g.items.filter(function(i){return i.done;}).concat(g.items.filter(function(i){return !i.done;})); });
   var box=$('smp-todolist'); if(!box) return;
   if(PLAN.length!==1){var all=[];PLAN.forEach(function(g){all=all.concat(g.items||[]);});PLAN=[{group:'',items:all}];OPEN={};}
   var tot=0,dn=0;
