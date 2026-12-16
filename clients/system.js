@@ -507,7 +507,7 @@ function drawPlan(){
         '<button class="smp-mv" data-up="'+key+'">▲</button><button class="smp-mv" data-dn="'+key+'">▼</button><button class="smp-x" data-del="'+key+'" title="Delete">✕</button></div>'+
         '<div class="smp-detedit"><textarea class="smp-in" data-det="'+key+'" placeholder="Details (optional) — shown when the item is clicked">'+esc(it.details||'')+'</textarea></div>';
       var open=!!S.open[key];
-      return '<div class="smp-iwrap'+(open?' open':'')+(it.done?' isdone':'')+'"'+(A?' draggable="true" data-dk="'+key+'"':'')+'><div class="smp-item '+(it.done?'done':'todo')+'" data-open="'+key+'">'+(A?'<span class="pfp-grip" title="Drag to move">⋮⋮</span>':'')+tick+'<span class="smp-itxt"'+(A?' data-ren="'+key+'" title="Double-click to rename"':'')+'>'+esc(it.t)+'</span>'+(it.date?'<span class="smp-idate">'+esc(it.date)+'</span>':'')+(A?'<button class="pfp-pdel" data-pdel="'+key+'" title="Delete">✕</button>':'')+'<span class="smp-chev">⌄</span></div>'+
+      return '<div class="smp-iwrap'+(open?' open':'')+(it.done?' isdone':'')+'"'+' draggable="true" data-dk="'+key+'" title="Drag to move · right-click to delete"><div class="smp-item '+(it.done?'done':'todo')+'" data-open="'+key+'">'+'<span class="pfp-grip">⋮⋮</span>'+tick+'<span class="smp-itxt"'+(A?' data-ren="'+key+'" title="Double-click to rename"':'')+'>'+esc(it.t)+'</span>'+(it.date?'<span class="smp-idate">'+esc(it.date)+'</span>':'')+(A?'<button class="pfp-pdel" data-pdel="'+key+'" title="Delete">✕</button>':'')+'<span class="smp-chev">⌄</span></div>'+
         (open?'<div class="smp-idet">'+(it.details?esc(it.details):'<span class="smp-nodet">No details yet.</span>')+'</div>':'')+'</div>';
     }).join('')+(E?'<button class="smp-add" data-add="'+gi+'">+ Add item</button>':'')+'</div>';
   }).join('');
@@ -685,7 +685,7 @@ document.addEventListener('click', function(e){
 }, true);
 /* ---------- Our Plan: drag to reorder, double-confirm delete, double-click rename ---------- */
 function pk(k){ return String(k).split('-').map(Number); }
-root.addEventListener('dragstart', function(e){ var w=e.target.closest && e.target.closest('[data-dk]'); if(!w || !isAdmin()) return; S.drag=w.getAttribute('data-dk'); w.classList.add('pfp-dragging'); try{ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', S.drag); }catch(err){} });
+root.addEventListener('dragstart', function(e){ var w=e.target.closest && e.target.closest('[data-dk]'); if(!w) return; S.drag=w.getAttribute('data-dk'); w.classList.add('pfp-dragging'); try{ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', S.drag); }catch(err){} });
 root.addEventListener('dragend', function(e){ S.drag=null; [].forEach.call(root.querySelectorAll('.pfp-dragging,.pfp-dropb,.pfp-dropa'),function(x){ x.classList.remove('pfp-dragging','pfp-dropb','pfp-dropa'); }); });
 root.addEventListener('dragover', function(e){ if(!S.drag) return; var w=e.target.closest && e.target.closest('[data-dk]'); if(!w) return; e.preventDefault(); var r=w.getBoundingClientRect(), after=e.clientY>r.top+r.height/2;
   [].forEach.call(root.querySelectorAll('.pfp-dropb,.pfp-dropa'),function(x){ x.classList.remove('pfp-dropb','pfp-dropa'); }); w.classList.add(after?'pfp-dropa':'pfp-dropb'); });
@@ -701,6 +701,9 @@ root.addEventListener('click', function(e){ var t=e.target.closest && e.target.c
   var a=pk(t.getAttribute('data-pdel')), g=S.data.plan[a[0]], it=g&&g.items[a[1]]; if(!it) return;
   if(!sure('"'+it.t+'"')) return;
   g.items.splice(a[1],1); drawPlan(); savePlan(); toast('Deleted'); }, true);
+root.addEventListener('contextmenu', function(e){ var w=e.target.closest && e.target.closest('[data-dk]'); if(!w) return; e.preventDefault();
+  var a=pk(w.getAttribute('data-dk')), g=S.data.plan[a[0]], it=g&&g.items[a[1]]; if(!it) return;
+  if(!sure('"'+it.t+'"')) return; g.items.splice(a[1],1); drawPlan(); savePlan(); toast('Deleted'); });
 root.addEventListener('dblclick', function(e){ var t=e.target.closest && e.target.closest('[data-ren]'); if(!t || !isAdmin()) return; var a=pk(t.getAttribute('data-ren')), it=S.data.plan[a[0]].items[a[1]];
   t.outerHTML='<input class="smp-in pfp-ren" value="'+esc(it.t)+'">'; var inp=root.querySelector('.pfp-ren'); inp.focus(); inp.select(); var done=false;
   var fin=function(save){ if(done) return; done=true; if(save && inp.value.trim()) { it.t=inp.value.trim(); savePlan(); } drawPlan(); };
