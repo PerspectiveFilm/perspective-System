@@ -10,8 +10,8 @@ window.PF_PORTAL = {
   ],
   socials: {
     instagram: "https://www.instagram.com/tiarresbrunchncakes/",
-    facebook:  "",
-    tiktok:    "",
+    facebook:  "https://www.facebook.com/profile.php?id=61553616680060",
+    tiktok:    "https://www.tiktok.com/@brunchncakes",
     youtube:   "",
     website:   "https://tiarres.com/",
     google:    "https://www.google.com/search?q=Tiarre%27s+Brunch+and+Cakes"
