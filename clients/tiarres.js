@@ -33,6 +33,6 @@ window.PF_PORTAL = {
       {t:"January content plan", done:false, date:""}
     ]}
   ],
-  syncUrl: ""
+  syncUrl: "https://script.google.com/macros/s/AKfycbytyS2wNkLfaBgRVwYDzuHINeqWt_amoKHjPGmui2c-ZKxp754b2Tds1bWC9whnK2iu/exec"
 };
 (function(){var s=document.createElement('script');s.charset='utf-8';s.src='https://perspectivefilm.github.io/perspective-System/clients/portal.js?v='+Math.floor(Date.now()/60000);document.head.appendChild(s);})();
