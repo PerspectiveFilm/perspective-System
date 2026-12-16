@@ -242,7 +242,7 @@ function handle(k,u){
   if(!ok(u)) return SOCNAMES[k];
   if(k==='website') return u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'');
   if(k==='google') return 'Reviews';
-  var m=u.replace(/\/$/,'').split('?')[0].split('/').pop(); return m.charAt(0)==='@'?m:'@'+m;
+  var m=u.replace(/\/$/,'').split('?')[0].split('/').pop(); if(/\.php$/i.test(m)||!m) return 'View page'; return m.charAt(0)==='@'?m:'@'+m;
 }
 $('smp-socials').innerHTML = Object.keys(ICONS).map(function(k){
   var u=(DATA.socials||{})[k], live=ok(u);
