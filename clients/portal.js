@@ -59,6 +59,7 @@ var DEFAULTS = {
   notes: [],
   notesTitle: "",
   posting: null,         /* {url, text} = Posting Calendar section */
+  order: null,          /* e.g. ['process','plan',...,'agreement'] to reorder sections */
   planAddAlways: false   /* true = "add item" box always visible under Our Plan */
 };
 
@@ -71,24 +72,27 @@ var INSPO_T = DATA.inspoText || ("Content "+FIRST+" likes — the look and feel 
 var MNAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 if(!DATA.months){ DATA.months = MNAMES.map(function(m){return {name:m+" "+DATA.year,status:"tbc",shoot:"TBC",location:"TBC",delivery:"TBC",focus:["To be planned"],drive:""};}); }
 
+var ORDER=(DATA.order||[]).concat(['process','plan','roadmap','posting','drive','library','agreement','inspo','notes']).filter(function(k,i,a){return a.indexOf(k)===i;});
 function skeleton(){
   var nav = [
     ['process','smp-process','↻ Process'],['plan','smp-todo','✓ Our Plan'],['roadmap','smp-plan','▦ '+DATA.year+' Roadmap'],
     ['posting','smp-posting','▦ Posting Calendar'],['drive','smp-drive','▤ Google Drive'],['library','smp-library','▶ '+DATA.libraryTitle],['agreement','smp-terms','✎ Agreement'],
     ['inspo','smp-inspo','★ Inspiration'],['notes','smp-notes','✎ '+NOTES_T]
-  ].filter(function(n){return SEC[n[0]];}).map(function(n,i){return '<a href="#'+n[1]+'"'+(i?'':' class="on"')+'>'+esc(n[2])+'</a>';}).join('');
+  ].filter(function(n){return SEC[n[0]] && (n[0]!=='posting' || (DATA.posting&&DATA.posting.url));}).sort(function(x,y){return ORDER.indexOf(x[0])-ORDER.indexOf(y[0]);}).map(function(n,i){return '<a href="#'+n[1]+'"'+(i?'':' class="on"')+'>'+esc(n[2])+'</a>';}).join('');
   var h = '<aside class="smp-nav"><div class="smp-brand">Perspective<span>Film</span></div>'+nav+'</aside><main class="smp-main">'+
     '<header class="smp-hero"><div class="smp-logorow"><img class="smp-logo" src="https://images.squarespace-cdn.com/content/v1/672817584c60e90673beb22f/4b3d3ea2-b028-48e8-b386-abdd0a3f012f/erer.png?format=500w" alt="Perspective Film"><span class="smp-owner">Perspective Film</span></div>'+
     '<div class="smp-eyebrow">Client Portal</div><h1 id="smp-title"></h1><p id="smp-sub"></p><div class="smp-stats" id="smp-stats"></div><div class="smp-socials" id="smp-socials"></div></header>';
-  if(SEC.process) h+='<section id="smp-process" class="smp-sec smp-compact"><h2>How Each Month Works</h2><div class="smp-flow" id="smp-steps"></div></section>';
-  if(SEC.plan) h+='<section id="smp-todo" class="smp-sec smp-main-plan"><div class="smp-planhead"><h2>Our Plan</h2><div class="smp-prog"><div class="smp-bar"><i id="smp-barfill"></i></div><span id="smp-progtxt"></span><button class="smp-editbtn" id="smp-editbtn">✎ Edit</button></div></div><div id="smp-todolist"></div><div class="smp-savemsg" id="smp-savemsg"></div></section>';
-  if(SEC.roadmap) h+='<section id="smp-plan" class="smp-sec"><div class="smp-planhead"><h2>'+DATA.year+' Roadmap</h2><button class="smp-editbtn" id="smp-editm">✎ Edit</button></div><div class="smp-tabs" id="smp-tabs"></div><div class="smp-month" id="smp-month"></div><div class="smp-savemsg" id="smp-savemsg2"></div></section>';
-  if(SEC.posting && DATA.posting && DATA.posting.url) h+='<section id="smp-posting" class="smp-sec"><h2>Posting Calendar</h2><a class="smp-drivecard" href="'+esc(DATA.posting.url)+'" target="_blank" rel="noopener"><div><h3>Posting Calendar</h3><p>'+esc(DATA.posting.text||'Posts scheduled to be posted each month')+'</p></div><span class="smp-open">Open</span></a></section>';
-  if(SEC.drive) h+='<section id="smp-drive" class="smp-sec"><h2>Google Drive</h2><div class="smp-grid2" id="smp-drives"></div></section>';
-  if(SEC.library) h+='<section id="smp-library" class="smp-sec"><h2>'+esc(DATA.libraryTitle)+'</h2><p class="smp-muted">'+esc(DATA.libraryText)+'</p><div class="smp-table" id="smp-lib"></div></section>';
-  if(SEC.agreement) h+='<section id="smp-terms" class="smp-sec"><h2>Agreement</h2><div id="smp-agree"></div></section>';
-  if(SEC.inspo) h+='<section id="smp-inspo" class="smp-sec"><div class="smp-planhead"><h2>Inspirational Content</h2><button class="smp-editbtn" id="smp-editi">✎ Edit</button></div><p class="smp-muted">'+esc(INSPO_T)+'</p><div id="smp-inspolist"></div><div class="smp-savemsg" id="smp-savemsg3"></div></section>';
-  if(SEC.notes) h+='<section id="smp-notes" class="smp-sec"><div class="smp-planhead"><h2>'+esc(NOTES_T)+'</h2><button class="smp-editbtn" id="smp-editn">✎ Edit</button></div><div id="smp-notelist"></div><div class="smp-savemsg" id="smp-savemsg4"></div></section>';
+  var P={};
+  if(SEC.process) P.process='<section id="smp-process" class="smp-sec smp-compact"><h2>How Each Month Works</h2><div class="smp-flow" id="smp-steps"></div></section>';
+  if(SEC.plan) P.plan='<section id="smp-todo" class="smp-sec smp-main-plan"><div class="smp-planhead"><h2>Our Plan</h2><div class="smp-prog"><div class="smp-bar"><i id="smp-barfill"></i></div><span id="smp-progtxt"></span><button class="smp-editbtn" id="smp-editbtn">✎ Edit</button></div></div><div id="smp-todolist"></div><div class="smp-savemsg" id="smp-savemsg"></div></section>';
+  if(SEC.roadmap) P.roadmap='<section id="smp-plan" class="smp-sec"><div class="smp-planhead"><h2>'+DATA.year+' Roadmap</h2><button class="smp-editbtn" id="smp-editm">✎ Edit</button></div><div class="smp-tabs" id="smp-tabs"></div><div class="smp-month" id="smp-month"></div><div class="smp-savemsg" id="smp-savemsg2"></div></section>';
+  if(SEC.posting && DATA.posting && DATA.posting.url) P.posting='<section id="smp-posting" class="smp-sec"><h2>Posting Calendar</h2><a class="smp-drivecard" href="'+esc(DATA.posting.url)+'" target="_blank" rel="noopener"><div><h3>Posting Calendar</h3><p>'+esc(DATA.posting.text||'Posts scheduled to be posted each month')+'</p></div><span class="smp-open">Open</span></a></section>';
+  if(SEC.drive) P.drive='<section id="smp-drive" class="smp-sec"><h2>Google Drive</h2><div class="smp-grid2" id="smp-drives"></div></section>';
+  if(SEC.library) P.library='<section id="smp-library" class="smp-sec"><h2>'+esc(DATA.libraryTitle)+'</h2><p class="smp-muted">'+esc(DATA.libraryText)+'</p><div class="smp-table" id="smp-lib"></div></section>';
+  if(SEC.agreement) P.agreement='<section id="smp-terms" class="smp-sec"><h2>Agreement</h2><div id="smp-agree"></div></section>';
+  if(SEC.inspo) P.inspo='<section id="smp-inspo" class="smp-sec"><div class="smp-planhead"><h2>Inspirational Content</h2><button class="smp-editbtn" id="smp-editi">✎ Edit</button></div><p class="smp-muted">'+esc(INSPO_T)+'</p><div id="smp-inspolist"></div><div class="smp-savemsg" id="smp-savemsg3"></div></section>';
+  if(SEC.notes) P.notes='<section id="smp-notes" class="smp-sec"><div class="smp-planhead"><h2>'+esc(NOTES_T)+'</h2><button class="smp-editbtn" id="smp-editn">✎ Edit</button></div><div id="smp-notelist"></div><div class="smp-savemsg" id="smp-savemsg4"></div></section>';
+  ORDER.forEach(function(k){ if(P[k]) h+=P[k]; });
   return h+'<footer class="smp-foot">© Perspective Film · perspectivefilm.ca</footer></main>';
 }
 
