@@ -15,6 +15,7 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.smp-chip.c-scheduled{background:#e8f0ff;color:#2457c5}.smp-chip.c-posted,.smp-chip.c-active{background:#e3f5ea;color:#1f7a45}.smp-chip.c-paused{background:#fff4e0;color:#a26300}.smp-chip.c-ended{background:#eee;color:#666}'+
  '.pfp-typesel{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}.pfp-typesel label{flex:1;min-width:180px;border:1px solid #ddd;border-radius:14px;padding:12px 14px;cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:center;background:#fff}'+
  '.pfp-addform .pfp-typesel{grid-column:1/-1}'+
+ '#smp-todolist .smp-chev,#smp-todolist .smp-idet,#smp-todolist .smp-detedit{display:none !important}#smp-todolist .smp-item{cursor:default}'+
  '.pfp-typesel label:has(input:checked){border-color:#111;box-shadow:0 0 0 1px #111}'+
  '.pfp-xrow{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr auto;gap:8px;margin-bottom:8px}@media(max-width:860px){.pfp-xrow{grid-template-columns:1fr 1fr}}';
  document.head.appendChild(st); })();
@@ -314,7 +315,7 @@ function drawPlan(){
     }).join('')+(E?'<button class="smp-add" data-add="'+gi+'">+ Add item</button>':'')+'</div>';
   }).join('');
   if(E) h += '<button class="smp-add sec" data-addsec="1">+ Add section</button>';
-  else h += '<form class="pfp-qtask" data-form="addtask"><input class="smp-in" name="t" placeholder="Add another task" maxlength="200" autocomplete="off" required><textarea class="smp-in" name="det" placeholder="Details (optional)" maxlength="2000"></textarea><button class="smp-open" type="submit">+ Add task</button></form>';
+  else h += '<form class="pfp-qtask" data-form="addtask"><input class="smp-in" name="t" placeholder="Add another task" maxlength="200" autocomplete="off" required><button class="smp-open" type="submit">+ Add task</button></form>';
   box.innerHTML = h;
   $('smp-barfill').style.width = (tot?Math.round(dn/tot*100):0)+'%';
   $('smp-progtxt').textContent = dn+' of '+tot+' done';

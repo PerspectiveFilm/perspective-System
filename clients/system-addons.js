@@ -44,31 +44,7 @@ function doneFirst(list){
 function tick(){
   var list=visibleList(); if(!list) return;
   doneFirst(list);
-  var box=document.getElementById('pfx-add');
-  if(box && box.previousSibling!==list){ box.parentNode&&box.parentNode.removeChild(box); box=null; }
-  if(!box){
-    box=document.createElement('div');box.id='pfx-add';box.className='pfx-add';
-    box.innerHTML='<input class="smp-in" id="pfx-t" placeholder="New task"><textarea class="smp-in" id="pfx-d" placeholder="Details (optional)"></textarea><button class="smp-open" id="pfx-go" type="button">+ Add task</button>';
-    list.parentNode.insertBefore(box,list.nextSibling);
-    box.querySelector('#pfx-go').onclick=function(){
-      var t=document.getElementById('pfx-t'), d=document.getElementById('pfx-d'), v=t.value.trim();
-      if(!v){t.focus();return;}
-      var list=visibleList(), eb=document.getElementById('smp-editbtn');
-      var wasEditing=list.classList.contains('editing');
-      if(!wasEditing && eb){ eb.click(); list=visibleList(); }
-      var adds=list.querySelectorAll('[data-add]'); if(!adds.length) return;
-      var g=adds[adds.length-1].getAttribute('data-add');
-      adds[adds.length-1].click();
-      setTimeout(function(){
-        var ts=list.querySelectorAll('[data-t^="'+g+'-"]'), ds=list.querySelectorAll('[data-det^="'+g+'-"]');
-        if(ts.length) fire(ts[ts.length-1],v);
-        if(ds.length&&d.value.trim()) fire(ds[ds.length-1],d.value.trim());
-        t.value='';d.value='';
-        if(!wasEditing && eb) setTimeout(function(){ eb.click(); },60);
-      },60);
-    };
-  }
-  box.classList.add('on');
+  var old=document.getElementById('pfx-add'); if(old) old.remove(); /* single add box now lives in system.js */
 }
 setInterval(tick,300);
 })();
