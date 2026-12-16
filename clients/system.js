@@ -283,10 +283,10 @@ function renderPortal(){
     ['ads','results'].map(function(k){ return sec(k)?'<a href="#pfp-xs-'+k+'">'+XT[k].icon+' '+XT[k].title+'</a>':''; }).join('')+
     (sec('drive')?'<a href="#smp-drive">▤ Google Drive</a>':'')+
     (sec('library')?'<a href="#smp-library">▶ '+esc(c.libraryTitle||'Library')+'</a>':'')+
-    (sec('agreement')?'<a href="#smp-terms">✎ Agreement</a>':'')+
     (sec('inspo')?'<a href="#smp-inspo">★ Inspiration</a>':'')+
     (sec('notes')?'<a href="#smp-notes">✎ '+esc(c.notesTitle||'Notes')+'</a>':'')+
     (sec('logins')?'<a href="#smp-logins">⚿ Logins</a>':'')+
+    (sec('agreement')?'<a href="#smp-terms">✎ Agreement</a>':'')+
     (A?'<a href="#smp-settings">⚙ Settings</a>':'');
   var edit = function(id){ return A ? '<button class="smp-editbtn" id="'+id+'">✎ Edit</button>' : ''; };
   var h = topbar()+
@@ -301,10 +301,10 @@ function renderPortal(){
     ['ads','results'].map(function(k){ return sec(k)?'<section id="pfp-xs-'+k+'" class="smp-sec"><div class="smp-planhead"><h2>'+XT[k].title+'</h2>'+edit('pfp-xe-'+k)+'</div><div id="pfp-x-'+k+'"></div></section>':''; }).join('')+
     (sec('drive')?'<section id="smp-drive" class="smp-sec"><h2>Google Drive</h2><div class="smp-grid2" id="smp-drives"></div></section>':'')+
     (sec('library')?'<section id="smp-library" class="smp-sec"><div class="smp-planhead"><h2>'+esc(c.libraryTitle||'Library')+'</h2>'+edit('smp-editl')+'</div><div id="smp-lib"></div></section>':'')+
-    (sec('agreement')?'<section id="smp-terms" class="smp-sec"><h2>Agreement</h2><div id="smp-agree"></div></section>':'')+
     (sec('inspo')?'<section id="smp-inspo" class="smp-sec"><div class="smp-planhead"><h2>Inspirational Content</h2>'+(A?edit('smp-editi'):'<button class="smp-editbtn" data-act="addinspo">+ Add link</button>')+'</div><p class="smp-muted">Content we love — the look and feel we\'re aiming for.</p><div id="smp-inspolist"></div></section>':'')+
     (sec('notes')?'<section id="smp-notes" class="smp-sec"><div class="smp-planhead"><h2>'+esc(c.notesTitle||'Notes')+'</h2>'+(A?edit('smp-editn'):'')+'</div><div id="smp-notelist"></div></section>':'')+
     (sec('logins')?'<section id="smp-logins" class="smp-sec"><div class="smp-planhead"><h2>Accounts &amp; Logins</h2>'+(A?edit('smp-editg'):'')+'</div><p class="smp-muted">Passwords stay hidden until you press Show.</p><div id="smp-loginlist"></div></section>':'')+
+    (sec('agreement')?'<section id="smp-terms" class="smp-sec"><h2>Agreement</h2><div id="smp-agree"></div></section>':'')+
     (A?'<section id="smp-settings" class="smp-sec"><h2>Settings</h2><div id="pfp-settings"></div></section>':'')+
     '<div class="pfp-savemsg" id="smp-savemsg"></div>'+
     '<footer class="smp-foot">© Perspective Film · perspectivefilm.ca</footer>';
