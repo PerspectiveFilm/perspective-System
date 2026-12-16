@@ -23,6 +23,15 @@ window.PF_PORTAL = {
     {t:"Website Photos",     d:"Photo selection for tiarres.com",   url:"https://drive.google.com/drive/folders/1mhNLrErCd7hEl1_d7765atbbiPS7vCwk"}
   ],
   contract: {url:"https://drive.google.com/file/d/13a_3preGubQ7xWAtQ_BcgcQ0kG-E4Zi9/view", title:"Service Agreement — Tiarre's Brunch & Cakes", signed:"Accepted August 7, 2026"},
+  process: [
+    {t:"Planning", d:"We agree the month's content strategy and what to film.", w:"Start of month"},
+    {t:"Shot List", d:"We send you the shot list and what to prepare.", w:"About 1 week before the shoot"},
+    {t:"Shoot Day", d:"We film and photograph your content.", w:"Confirmed date"},
+    {t:"Editing", d:"Our team edits the photos and videos.", w:"After the shoot"},
+    {t:"Delivery", d:"Everything is uploaded to the month's folder in Google Drive.", w:"Within the month"},
+    {t:"Feedback", d:"You review and send any changes; we update and re-upload.", w:"After delivery"},
+    {t:"Posting", d:"We schedule and post the content on your channels for you.", w:"Tue · Thu · Sat"}
+  ],
   sections: {process:true, plan:true, roadmap:true, drive:true, library:false, agreement:true, inspo:true, notes:true},
   notesTitle: "Tiarre's Notes",
   inspoText: "Content Tiarre's likes — the look and feel we're aiming for.",
