@@ -157,8 +157,7 @@ function drawPlan(){
         (open?'<div class="smp-idet">'+(it.details?esc(it.details):'<span class="smp-nodet">No details yet.</span>')+'</div>':'')+'</div>';
     }).join('')+(EDIT?'<button class="smp-add" data-add="'+gi+'">+ Add item</button>':'')+'</div>';
   }).join('');
-  if(EDIT) h += '<button class="smp-add sec" id="smp-addsec">+ Add section</button>';
-  else h += '<div class="smp-qtask"><h3>Add a task</h3><div class="smp-qrow"><select class="smp-in" id="smp-qgrp">'+PLAN.map(function(g,gi){return '<option value="'+gi+'">'+esc(g.group)+'</option>';}).join('')+'<option value="new">+ New section…</option></select><input class="smp-in" id="smp-qtitle" placeholder="Task"></div><textarea class="smp-in" id="smp-qdet" placeholder="Details (optional)"></textarea><button class="smp-open" id="smp-qtadd" type="button">Add task</button></div>';
+  if(EDIT) h += '<div class="smp-qtask"><div class="smp-qrow"><select class="smp-in" id="smp-qgrp">'+PLAN.map(function(g,gi){return '<option value="'+gi+'">'+esc(g.group)+'</option>';}).join('')+'<option value="new">+ New section…</option></select><input class="smp-in" id="smp-qtitle" placeholder="New item"></div><textarea class="smp-in" id="smp-qdet" placeholder="Details (optional)"></textarea><button class="smp-open" id="smp-qtadd" type="button">+ Add</button></div><button class="smp-add sec" id="smp-addsec">+ Add section</button>';
   box.innerHTML = h;
   var pct = tot?Math.round(dn/tot*100):0;
   $('smp-barfill').style.width = pct+'%';
@@ -176,7 +175,7 @@ L.addEventListener('input',function(e){
 });
 L.addEventListener('click',function(e){
   var t=e.target.closest('[data-tick],[data-del],[data-up],[data-dn],[data-add],[data-gdel],[data-gup],[data-gdn],#smp-addsec');
-  if(!EDIT && e.target.id==='smp-qtadd'){
+  if(EDIT && e.target.id==='smp-qtadd'){
     var ti=$('smp-qtitle'), tv=ti.value.trim(); if(!tv){ti.focus();return;}
     var gv=$('smp-qgrp').value, gi;
     if(gv==='new'){var nm=prompt('Name of the new section:');if(!nm||!nm.trim())return;PLAN.push({group:nm.trim(),items:[]});gi=PLAN.length-1;} else gi=+gv;
