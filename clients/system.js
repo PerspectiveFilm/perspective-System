@@ -362,10 +362,9 @@ function postEditForm(p, A, dim){
       '<select class="smp-in" id="pfp-ce-type">'+Object.keys(PTYPES).map(function(k){ return '<option value="'+k+'"'+(ty===k?' selected':'')+'>'+PTYPES[k]+'</option>'; }).join('')+'</select>'+
       '<select class="smp-in" id="pfp-ce-st">'+CAL_ST.map(function(o){ return '<option value="'+o+'"'+((p.status||'planned')===o?' selected':'')+'>'+LABEL[o]+'</option>'; }).join('')+'</select></div>'+
       '<input class="smp-in" id="pfp-ce-plat" value="'+esc(p.platform||'')+'" placeholder="Platform (e.g. Instagram + Facebook)">'+
-      '<div class="pfp-upbox"><label class="pfp-upl">⬆ Upload photo / video<input type="file" accept="image/*,video/*" multiple data-calup="1"></label><span id="pfp-upprog" class="pfp-upprog"></span></div>'+
       '<div id="pfp-ce-prev" class="pfp-uprev"></div>':'')+
     '<textarea class="smp-in" id="pfp-ce-cap" placeholder="Caption">'+esc(p.caption||'')+'</textarea>'+
-    (A?'<textarea class="smp-in pfp-links" id="pfp-ce-media" placeholder="Or paste Google Drive links (one per line)">'+esc((p.media||[]).join('\n'))+'</textarea>':'')+
+    (A?'<textarea class="smp-in pfp-links" id="pfp-ce-media" placeholder="Photo / video links (Google Drive, one per line)">'+esc((p.media||[]).join('\n'))+'</textarea>':'')+
     '<div class="pfp-pbtns">'+(A?'<button class="pfp-link red" data-act="calpdel" data-id="'+esc(p.id)+'">Delete post</button><span style="flex:1"></span>':'')+'<button class="pfp-link" data-act="calcancel">Cancel</button><button class="smp-open" data-act="calsave" data-id="'+esc(p.id)+'">Save</button></div></div>';
 }
 function calSorted(m){ return (m.posts||[]).map(function(p,i){ return {p:p,i:i}; }).sort(function(a,b){ return (pDay(a.p)||99)-(pDay(b.p)||99) || a.i-b.i; }).map(function(x,k){ x.p._n=k+1; return x.p; }); }
