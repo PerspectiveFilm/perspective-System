@@ -507,7 +507,7 @@ function drawPlan(){
         '<button class="smp-mv" data-up="'+key+'">▲</button><button class="smp-mv" data-dn="'+key+'">▼</button><button class="smp-x" data-del="'+key+'" title="Delete">✕</button></div>'+
         '<div class="smp-detedit"><textarea class="smp-in" data-det="'+key+'" placeholder="Details (optional) — shown when the item is clicked">'+esc(it.details||'')+'</textarea></div>';
       var open=!!S.open[key];
-      return '<div class="smp-iwrap'+(open?' open':'')+(it.done?' isdone':'')+'"'+' draggable="true" data-dk="'+key+'" title="Drag to move · right-click to delete"><div class="smp-item '+(it.done?'done':'todo')+'" data-open="'+key+'">'+'<span class="pfp-grip">⋮⋮</span>'+tick+'<span class="smp-itxt"'+(A?' data-ren="'+key+'" title="Double-click to rename"':'')+'>'+esc(it.t)+'</span>'+(it.date?'<span class="smp-idate">'+esc(it.date)+'</span>':'')+(A?'<button class="pfp-pdel" data-pdel="'+key+'" title="Delete">✕</button>':'')+'<span class="smp-chev">⌄</span></div>'+
+      return '<div class="smp-iwrap'+(open?' open':'')+(it.done?' isdone':'')+'"'+' draggable="true" data-dk="'+key+'" title="Drag to move"><div class="smp-item '+(it.done?'done':'todo')+'" data-open="'+key+'">'+'<span class="pfp-grip">⋮⋮</span>'+tick+'<span class="smp-itxt"'+(A?' data-ren="'+key+'" title="Double-click to rename"':'')+'>'+esc(it.t)+'</span>'+(it.date?'<span class="smp-idate">'+esc(it.date)+'</span>':'')+'<button class="pfp-pdel" data-pdel="'+key+'" title="Delete">✕</button>'+'<span class="smp-chev">⌄</span></div>'+
         (open?'<div class="smp-idet">'+(it.details?esc(it.details):'<span class="smp-nodet">No details yet.</span>')+'</div>':'')+'</div>';
     }).join('')+(E?'<button class="smp-add" data-add="'+gi+'">+ Add item</button>':'')+'</div>';
   }).join('');
@@ -697,13 +697,10 @@ root.addEventListener('drop', function(e){ if(!S.drag) return; var w=e.target.cl
   src.items=order(src).filter(function(x){ return x!==moving; });
   var dl=(src===dst)?src.items:order(dst), at=dl.indexOf(target)+(after?1:0); dl.splice(at,0,moving); dst.items=dl;
   drawPlan(); savePlan(); });
-root.addEventListener('click', function(e){ var t=e.target.closest && e.target.closest('[data-pdel]'); if(!t || !isAdmin()) return; e.stopPropagation(); e.preventDefault();
+root.addEventListener('click', function(e){ var t=e.target.closest && e.target.closest('[data-pdel]'); if(!t) return; e.stopPropagation(); e.preventDefault();
   var a=pk(t.getAttribute('data-pdel')), g=S.data.plan[a[0]], it=g&&g.items[a[1]]; if(!it) return;
   if(!sure('"'+it.t+'"')) return;
   g.items.splice(a[1],1); drawPlan(); savePlan(); toast('Deleted'); }, true);
-root.addEventListener('contextmenu', function(e){ var w=e.target.closest && e.target.closest('[data-dk]'); if(!w) return; e.preventDefault();
-  var a=pk(w.getAttribute('data-dk')), g=S.data.plan[a[0]], it=g&&g.items[a[1]]; if(!it) return;
-  if(!sure('"'+it.t+'"')) return; g.items.splice(a[1],1); drawPlan(); savePlan(); toast('Deleted'); });
 root.addEventListener('dblclick', function(e){ var t=e.target.closest && e.target.closest('[data-ren]'); if(!t || !isAdmin()) return; var a=pk(t.getAttribute('data-ren')), it=S.data.plan[a[0]].items[a[1]];
   t.outerHTML='<input class="smp-in pfp-ren" value="'+esc(it.t)+'">'; var inp=root.querySelector('.pfp-ren'); inp.focus(); inp.select(); var done=false;
   var fin=function(save){ if(done) return; done=true; if(save && inp.value.trim()) { it.t=inp.value.trim(); savePlan(); } drawPlan(); };
