@@ -15,7 +15,10 @@ var css=document.createElement('style');
 css.textContent='.pfx-add{display:none;margin-top:22px;padding-top:18px;border-top:1px solid #e4e4e4;flex-direction:column;gap:10px}'+
  '.pfx-add.on{display:flex}.pfx-add textarea{min-height:60px;resize:vertical;line-height:1.5}'+
  '.pfx-add .smp-open{align-self:flex-end;border:0;cursor:pointer;font-family:inherit}'+
- '@media(max-width:860px){.pfx-add .smp-open{align-self:stretch}}';
+ '@media(max-width:860px){.pfx-add .smp-open{align-self:stretch}}'+
+ /* 3) no sections in Our Plan */
+ '#smp-todolist .smp-group>h3,#smp-todolist .smp-ghead,#smp-todolist #smp-addsec,#smp-todolist [data-add]{display:none !important}'+
+ '#smp-todolist .smp-group{margin-top:4px !important}';
 document.head.appendChild(css);
 function fire(el,v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}
 function tick(){
