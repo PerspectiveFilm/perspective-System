@@ -307,7 +307,7 @@ function drawCalModal(){
   var A=isAdmin(), C=S.data.cal||[], mod=$('pfp-calmodal');
   var m=C.filter(function(x){ return x.id===S.calOpen; })[0];
   if(!m){ if(mod) mod.remove(); document.documentElement.style.overflow=''; return; }
-  if(!mod){ mod=document.createElement('div'); mod.id='pfp-calmodal'; mod.className='pfp-calmod'; root.appendChild(mod); }
+  if(!mod){ mod=document.createElement('div'); mod.id='pfp-calmodal'; mod.className='pfp-calmod'; ($('smp')||root).appendChild(mod); }
   document.documentElement.style.overflow='hidden';
   S.calCur=m.id; var P=m.posts||(m.posts=[]);
   var h='<div class="pfp-calhead"><h3>'+esc(m.name)+'</h3><span class="smp-muted" style="margin:0 auto 0 12px">'+P.length+' post'+(P.length===1?'':'s')+'</span><button class="pfp-calx" data-act="calclose" aria-label="Close">✕</button></div>';
