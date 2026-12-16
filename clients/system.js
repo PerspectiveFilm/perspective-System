@@ -1,0 +1,679 @@
+
+(function(){
+/* ============================================================
+   PERSPECTIVE FILM — CLIENT PORTAL SYSTEM (front-end)
+   One page for every client. Each client logs in and sees only their own portal.
+   Admin sees all clients, edits everything, adds new clients.
+============================================================ */
+var API = "https://script.google.com/macros/s/AKfycbxiTPYAUyOGv5AymcMW6rKjYxwYSQSBKVBtD1bnpy6QOEguh83nbZ5oKaVMHCEMoi8H/exec";
+var LOGO = "https://images.squarespace-cdn.com/content/v1/672817584c60e90673beb22f/4b3d3ea2-b028-48e8-b386-abdd0a3f012f/erer.png?format=500w";
+var TK = 'pfp-token';
+
+var root = document.getElementById('pfp-root');
+if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=document.currentScript && document.currentScript.parentNode; (_p && _p.tagName!=='HEAD' ? _p : document.body).appendChild(root); }
+(function(){ var st=document.createElement('style'); st.textContent=
+ '.smp-chip.c-scheduled{background:#e8f0ff;color:#2457c5}.smp-chip.c-posted,.smp-chip.c-active{background:#e3f5ea;color:#1f7a45}.smp-chip.c-paused{background:#fff4e0;color:#a26300}.smp-chip.c-ended{background:#eee;color:#666}'+
+ '.pfp-typesel{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}.pfp-typesel label{flex:1;min-width:180px;border:1px solid #ddd;border-radius:14px;padding:12px 14px;cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:center;background:#fff}'+
+ '.pfp-typesel label:has(input:checked){border-color:#111;box-shadow:0 0 0 1px #111}'+
+ '.pfp-xrow{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr auto;gap:8px;margin-bottom:8px}@media(max-width:860px){.pfp-xrow{grid-template-columns:1fr 1fr}}';
+ document.head.appendChild(st); })();
+
+var S = { token:null, me:null, cid:null, cfg:null, data:null, clients:[], open:{}, cur:0, dirty:false,
+          edit:{plan:false, months:false, inspo:false, notes:false, library:false}, adding:{note:false, inspo:false}, pw:false };
+
+/* ---------- helpers ---------- */
+function ls(k, v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function ok(u){ return !!u && String(u).indexOf('PASTE_')!==0; }
+function $(id){ return document.getElementById(id); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function today(){ return new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+function isAdmin(){ return S.me && S.me.role==='admin'; }
+var CK='pfp-cache';
+function saveCache(){ try{ if(!S.token||!S.me||S.remember===false) return; var c={t:S.token, me:S.me, clients:S.clients||[]}; if(!isAdmin() && S.cfg && S.data) c.client={id:S.cid, config:S.cfg, data:S.data}; localStorage.setItem(CK, JSON.stringify(c)); }catch(e){} }
+function readCache(){ try{ var c=JSON.parse(localStorage.getItem(CK)||'null'); return c && c.t===S.token ? c : null; }catch(e){ return null; } }
+function api(action, body){
+  body = body || {}; body.action = action; body.token = S.token;
+  return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)})
+    .then(function(r){ return r.json(); })
+    .then(function(r){ if(r && r.error==='auth' && action!=='login'){ signOut(true); throw new Error('auth'); } return r; });
+}
+function shell(main, nav){
+  root.innerHTML = '<div class="smp" id="smp">' + (nav ? '<aside class="smp-nav">'+nav+'</aside>' : '') + '<main class="smp-main">'+main+'</main></div>';
+  hideSW();
+}
+function hideSW(){ var r=$('smp'); if(r && !r.closest('#siteWrapper')){ var sw=$('siteWrapper'); if(sw) sw.style.display='none'; } }
+document.addEventListener('DOMContentLoaded', hideSW); window.addEventListener('load', hideSW);
+function toast(t){ var el=$('pfp-toast'); if(!el){ el=document.createElement('div'); el.id='pfp-toast'; document.body.appendChild(el); } el.textContent=t; el.className='on'; clearTimeout(el._t); el._t=setTimeout(function(){ el.className=''; }, 2200); }
+
+/* ---------- top bar ---------- */
+function topbar(){
+  var left = isAdmin() && S.cid ? '<button class="pfp-link" data-act="home">← All clients</button>' : '<span class="pfp-brandsm">Perspective Film · Client Portal</span>';
+  var right = '<span class="pfp-who">'+esc(S.me.display||S.me.username)+(isAdmin()?' · Admin':'')+'</span>' +
+    '<button class="pfp-link" data-act="pw">Password</button><button class="pfp-pill" data-act="logout">Log out</button>';
+  S.pw=false;
+  return '<div class="pfp-top"><div>'+left+'</div><div class="pfp-topr">'+right+'</div></div>';
+}
+
+/* ---------- login ---------- */
+function showLogin(needsSetup, mode, err){
+  mode = mode || 'login';
+  var setup = mode==='setup';
+  var h = '<div class="pfp-login"><div class="smp-hero pfp-logincard">'+
+    '<div class="smp-logorow"><img class="smp-logo" src="'+LOGO+'" alt="Perspective Film"><span class="smp-owner">Perspective Film</span></div>'+
+    '<div class="smp-eyebrow">'+(setup?'First-time setup':'Client Portal')+'</div>'+
+    '<h1>'+(setup?'Create admin account':'Sign in')+'</h1>'+
+    '<p>'+(setup?'This is your own login to manage every client portal.':'Use the username and password you received from Perspective Film.')+'</p>'+
+    '<form class="pfp-form" data-form="'+(setup?'setup':'login')+'">'+
+      '<input class="pfp-in" name="username" placeholder="Username" autocomplete="username" autocapitalize="none" required>'+
+      '<input class="pfp-in" name="password" type="password" placeholder="Password" autocomplete="'+(setup?'new-password':'current-password')+'" required>'+
+      (setup?'':'<label class="pfp-remember"><input type="checkbox" name="remember" checked> Remember me</label>')+
+      (err?'<div class="pfp-err">'+esc(err)+'</div>':'')+
+      '<button class="pfp-btn" type="submit">'+(setup?'Create & sign in':'Sign in')+'</button>'+
+    '</form>'+
+    (needsSetup && !setup ? '<button class="pfp-link light" data-act="setup">First time? Set up the admin account</button>' : '')+
+    (setup ? '<button class="pfp-link light" data-act="tologin">Back to sign in</button>' : '')+
+  '</div></div>';
+  shell(h);
+  S._needsSetup = needsSetup;
+  var f = root.querySelector('.pfp-in'); if(f) f.focus();
+}
+function afterLogin(r, remember){
+  S.token = r.token; S.me = r.me; S.remember = remember!==false;
+  if(S.remember){ ls(TK, r.token); } else { ls(TK, null); ls(CK, null); try{ sessionStorage.setItem(TK, r.token); }catch(e){} }
+  useBundle(r.bundle);
+}
+function useBundle(b){
+  b = b || {};
+  if(isAdmin()){ S.clients = b.clients || S.clients || []; if(!S.cid) showDashboard(S.clients); }
+  else if(b.client && b.client.config){ openClient(S.me.clientId, b.client); }
+  else openClient(S.me.clientId);
+  saveCache();
+}
+function signOut(silent){
+  if(!silent && S.token) api('logout').catch(function(){});
+  S.token=null; S.me=null; S.cid=null; S.cfg=null; S.data=null; ls(TK, null); ls(CK, null); try{ sessionStorage.removeItem(TK); }catch(e){}
+  showLogin(false); checkSetup();
+}
+function checkSetup(){
+  api('status').then(function(r){
+    if(r.needsSetup && !S.me){ S._needsSetup=true; var c=root.querySelector('.pfp-logincard'); if(c && !c.querySelector('[data-act=setup]') && !root.querySelector('form[data-form=setup]')) c.insertAdjacentHTML('beforeend','<button class="pfp-link light" data-act="setup">First time? Set up the admin account</button>'); }
+  }).catch(function(){});
+}
+function route(){
+  if(isAdmin()) showDashboard(); else openClient(S.me.clientId);
+}
+
+/* ---------- admin dashboard ---------- */
+function showDashboard(pre){
+  S.cid=null; S.cfg=null; S.data=null;
+  var p = pre ? Promise.resolve({clients:pre}) : (shell('<div class="pfp-loading">Loading clients…</div>'), api('listClients'));
+  p.then(function(r){
+    S.clients = r.clients || []; saveCache();
+    var cards = S.clients.map(function(c){
+      return '<div class="smp-drivecard pfp-ccard" data-act="open" data-id="'+esc(c.id)+'"><div><h3>'+esc(c.name)+'</h3><p>Login: '+esc(c.username)+'</p></div><span class="smp-open">Open</span></div>';
+    }).join('');
+    var h = topbar()+
+      '<header class="smp-hero"><div class="smp-logorow"><img class="smp-logo" src="'+LOGO+'" alt="Perspective Film"><span class="smp-owner">Perspective Film</span></div>'+
+      '<div class="smp-eyebrow">Admin</div><h1>Client Portals</h1><p>Every client logs in with their own username and password and only sees their own portal.</p>'+
+      '<div class="smp-stats"><div class="smp-stat"><b>'+S.clients.length+'</b><span>Clients</span></div></div></header>'+
+      '<section class="smp-sec"><h2>Clients</h2><div class="smp-grid2">'+(cards||'<span class="smp-muted">No clients yet.</span>')+'</div></section>'+
+      '<section class="smp-sec"><h2>Add a client</h2><form class="pfp-addform" data-form="newclient">'+typePicker('content','ntype')+
+        '<input class="smp-in" name="name" placeholder="Client / business name" required>'+
+        '<input class="smp-in" name="username" placeholder="Their username" autocapitalize="none" required>'+
+        '<input class="smp-in" name="password" placeholder="Their password (4+ characters)" required>'+
+        '<button class="smp-open" type="submit">Create client</button></form>'+
+        '<p class="smp-muted" style="margin-top:12px">Pick Content or Content &amp; Marketing. After creating, use Settings to add their links and turn sections on or off.</p></section>'+
+      '<footer class="smp-foot">© Perspective Film · perspectivefilm.ca</footer>';
+    shell(h);
+  }).catch(function(e){ if(e.message!=='auth') shell(topbar()+'<div class="pfp-loading">Could not load. Check your connection.</div>'); });
+}
+
+/* ---------- open a client portal ---------- */
+function defaultPlan(){
+  return [
+    {group:'Getting Started', items:[{t:'Agreement signed',done:false,date:''},{t:'First payment received',done:false,date:''},{t:'Kickoff meeting',done:false,date:''},{t:'Client portal set up',done:true,date:today()},{t:'Google Drive folders created',done:false,date:''}]},
+    {group:'Pre-Production', items:[{t:'Content strategy & monthly plan',done:false,date:''},{t:'Shot list sent',done:false,date:''},{t:'Shoot date booked',done:false,date:''}]},
+    {group:'Production', items:[{t:'Shoot day',done:false,date:''},{t:'Editing',done:false,date:''},{t:'Delivered to Google Drive',done:false,date:''}]}
+  ];
+}
+function roadYear(){ var n=new Date(); return (S.cfg && S.cfg.year) || (n.getMonth()===11 ? n.getFullYear()+1 : n.getFullYear()); }
+function defaultMonths(){
+  var y=roadYear(), names=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return names.map(function(n){ return {name:n+' '+y, status:'tbc', shoot:'TBC', location:'TBC', delivery:'TBC', focus:[], drive:''}; });
+}
+function openClient(id, pre){
+  S.cid = id; S.open={}; S.cur=0; S.dirty=false; S.edit={plan:false,months:false,inspo:false,notes:false,library:false,logins:false,calendar:false,ads:false,results:false}; S.showpw={}; S.adding={note:false,inspo:false};
+  if(!pre) shell((S.me?topbar():'')+'<div class="pfp-loading">Loading portal…</div>');
+  (pre ? Promise.resolve({ok:true, config:pre.config, data:pre.data}) : api('getClient',{clientId:id})).then(function(r){
+    if(!r.ok){ shell(topbar()+'<div class="pfp-loading">'+esc(r.error||'Could not load')+'</div>'); return; }
+    S.cfg = r.config; S.data = r.data || {};
+    return ensureData().then(function(){
+      S.cur = 0; for(var i=0;i<S.data.months.length;i++){ if(S.data.months[i].status!=='done'){ S.cur=i; break; } }
+      renderPortal(); saveCache();
+    });
+  }).catch(function(e){ if(e.message!=='auth') shell(topbar()+'<div class="pfp-loading">Could not load. Check your connection.</div>'); });
+}
+function ensureData(){
+  var d = S.data, keys=['plan','months','inspo','notes'];
+  var missing = keys.filter(function(k){ return !d[k]; });
+  var p = Promise.resolve(null);
+  if(missing.length && ok(S.cfg.legacySyncUrl)){
+    p = fetch(S.cfg.legacySyncUrl+'?t='+Date.now()).then(function(r){ return r.json(); }).catch(function(){ return null; });
+  }
+  return p.then(function(old){
+    var imported=false;
+    if(old){ missing.forEach(function(k){ if(old[k]){ d[k]=old[k]; imported=true; } }); }
+    if(!d.plan) d.plan = defaultPlan();
+    if(!d.months) d.months = defaultMonths();
+    if(!d.inspo) d.inspo = [];
+    if(!d.notes) d.notes = [];
+    if(!d.library) d.library = [];
+    if(imported && isAdmin()){ S.dirty=true; save(); }
+    else if(imported){ api('initData',{clientId:S.cid, data:{plan:d.plan, months:d.months, inspo:d.inspo, notes:d.notes}}).catch(function(){}); }
+  });
+}
+
+/* ---------- portal ---------- */
+var LABEL={planned:'Planned',progress:'In Progress',done:'Delivered',tbc:'To Be Confirmed',scheduled:'Scheduled',posted:'Posted',active:'Active',paused:'Paused',ended:'Ended'};
+function chip(s){ return '<span class="smp-chip c-'+esc(s)+'">'+esc(LABEL[s]||s)+'</span>'; }
+var PROCESS=[
+  {t:'Planning',d:"We agree the month's content strategy, script and what to film.",w:'Start of month'},
+  {t:'Shot List',d:'We send you the shot list and what to prepare.',w:'About 1 week before'},
+  {t:'Shoot Day',d:'We film your content.',w:'Confirmed date'},
+  {t:'Editing',d:'Our team edits photos and videos.',w:'After the shoot'},
+  {t:'Delivery',d:"Everything is uploaded to the month's Google Drive folder.",w:'Within the month'},
+  {t:'Feedback',d:'You review and send changes; we update and re-upload.',w:'After delivery'},
+  {t:'You Post',d:'You post the content on your own schedule.',w:'Ongoing'}
+];
+var PROCESS_MK=[
+  {t:'Planning',d:"We agree the month's strategy, content and campaigns.",w:'Start of month'},
+  {t:'Shoot Day',d:'We film your content.',w:'Confirmed date'},
+  {t:'Editing',d:'Our team edits photos and videos.',w:'After the shoot'},
+  {t:'Approval',d:'You review the content and posting calendar.',w:'Before posting'},
+  {t:'We Post',d:'We schedule and post on your channels.',w:'All month'},
+  {t:'Ads',d:'We run and optimize your ad campaigns.',w:'All month'},
+  {t:'Results',d:'We share the monthly results and next steps.',w:'End of month'}
+];
+function proc(){ return S.cfg && S.cfg.type==='marketing' ? PROCESS_MK : PROCESS; }
+var OFF_DEFAULT={logins:1,calendar:1,ads:1,results:1};
+function secOn(sx,k){ sx=sx||{}; return OFF_DEFAULT[k] ? sx[k]===true : sx[k]!==false; }
+function sec(k){ return secOn(S.cfg.sections,k); }
+var TYPES={
+  content:{label:'Content', sections:{process:true,plan:true,roadmap:true,drive:true,library:false,agreement:true,inspo:true,notes:true,logins:false,calendar:false,ads:false,results:false}},
+  marketing:{label:'Content & Marketing', sections:{process:true,plan:true,roadmap:true,drive:true,library:false,agreement:true,inspo:true,notes:true,logins:true,calendar:true,ads:true,results:true}}
+};
+function typeLabel(t){ return TYPES[t] ? TYPES[t].label : ''; }
+var XT={
+  calendar:{title:'Posting Calendar', icon:'◷', cols:[['date','Date','e.g. Jan 12'],['platform','Platform','e.g. Instagram'],['t','Post','What we post']], status:['planned','scheduled','posted'], empty:'Posts will be added soon.'},
+  ads:{title:'Ads & Campaigns', icon:'◎', cols:[['t','Campaign','e.g. January Promo'],['platform','Platform','e.g. Meta'],['budget','Budget','e.g. $300 / month']], status:['planned','active','paused','ended'], empty:'No campaigns yet.'},
+  results:{title:'Monthly Results', icon:'↗', cols:[['month','Month','e.g. January'],['reach','Reach','e.g. 45K'],['followers','New followers','e.g. +320']], last:['leads','Leads / Sales','e.g. 18 leads'], empty:'Results are added at the end of each month.'}
+};
+function drawX(k){
+  var X=XT[k], L=S.data[k]||(S.data[k]=[]), E=S.edit[k], box=$('pfp-x-'+k), b=$('pfp-xe-'+k); if(!box) return;
+  if(b){ b.textContent=E?'✓ Done':'✎ Edit'; b.classList.toggle('on',E); }
+  var lastKey=X.last?X.last[0]:'status';
+  if(E){
+    box.innerHTML = L.map(function(r,i){ return '<div class="pfp-xrow">'+X.cols.map(function(c){ return '<input class="smp-in" data-x="'+k+'|'+i+'|'+c[0]+'" value="'+esc(r[c[0]]||'')+'" placeholder="'+esc(c[2])+'">'; }).join('')+
+      (X.last ? '<input class="smp-in" data-x="'+k+'|'+i+'|'+X.last[0]+'" value="'+esc(r[X.last[0]]||'')+'" placeholder="'+esc(X.last[2])+'">'
+              : '<select class="smp-in" data-x="'+k+'|'+i+'|status">'+X.status.map(function(o){ return '<option value="'+o+'"'+(r.status===o?' selected':'')+'>'+(LABEL[o]||o)+'</option>'; }).join('')+'</select>')+
+      '<button class="smp-x" data-xdel="'+k+'|'+i+'">✕</button></div>'; }).join('')+
+      '<button class="smp-add" data-xadd="'+k+'">+ Add</button>';
+    return;
+  }
+  var rows=L.filter(function(r){ return X.cols.some(function(c){ return r[c[0]]; }); });
+  box.innerHTML = rows.length ? '<div class="smp-row h">'+X.cols.map(function(c){ return '<div>'+c[1]+'</div>'; }).join('')+'<div>'+(X.last?X.last[1]:'Status')+'</div></div>'+
+    rows.map(function(r){ return '<div class="smp-row">'+X.cols.map(function(c){ return '<div>'+esc(r[c[0]]||'')+'</div>'; }).join('')+'<div>'+(X.last?esc(r[lastKey]||''):chip(r.status||X.status[0]))+'</div></div>'; }).join('')
+    : '<span class="smp-muted">'+X.empty+'</span>';
+}
+
+function renderPortal(){
+  var c=S.cfg, A=isAdmin();
+  var nav = '<div class="smp-brand">Perspective<span>Film</span></div>'+
+    (sec('process')?'<a href="#smp-process">↻ Process</a>':'')+
+    (sec('plan')?'<a href="#smp-todo">✓ Our Plan</a>':'')+
+    (sec('roadmap')?'<a href="#smp-plan">▦ '+roadYear()+' Roadmap</a>':'')+
+    (sec('drive')?'<a href="#smp-drive">▤ Google Drive</a>':'')+
+    (sec('library')?'<a href="#smp-library">▶ '+esc(c.libraryTitle||'Library')+'</a>':'')+
+    (sec('agreement')?'<a href="#smp-terms">✎ Agreement</a>':'')+
+    (sec('inspo')?'<a href="#smp-inspo">★ Inspiration</a>':'')+
+    (sec('notes')?'<a href="#smp-notes">✎ '+esc(c.notesTitle||'Notes')+'</a>':'')+
+    ['calendar','ads','results'].map(function(k){ return sec(k)?'<a href="#pfp-xs-'+k+'">'+XT[k].icon+' '+XT[k].title+'</a>':''; }).join('')+
+    (sec('logins')?'<a href="#smp-logins">⚿ Logins</a>':'')+
+    (A?'<a href="#smp-settings">⚙ Settings</a>':'');
+  var edit = function(id){ return A ? '<button class="smp-editbtn" id="'+id+'">✎ Edit</button>' : ''; };
+  var h = topbar()+
+    '<header class="smp-hero"><div class="smp-logorow"><img class="smp-logo" src="'+LOGO+'" alt="Perspective Film"><span class="smp-owner">Perspective Film</span></div>'+
+    '<div class="smp-eyebrow">Client Portal'+(c.type?' · '+esc(typeLabel(c.type)):'')+'</div><h1>'+esc(c.name)+'</h1><p>'+esc(c.subtitle||'')+'</p>'+
+    ((c.stats||[]).filter(function(s){return s && s.v;}).length?'<div class="smp-stats" style="grid-template-columns:repeat('+Math.min(3,(c.stats||[]).filter(function(s){return s&&s.v;}).length)+',1fr)">'+(c.stats||[]).filter(function(s){return s && s.v;}).map(function(s){return '<div class="smp-stat"><b>'+esc(s.v)+'</b><span>'+esc(s.l)+'</span></div>';}).join('')+'</div>':'')+
+    '<div class="smp-socials" id="smp-socials"></div></header>'+
+    (sec('process')?'<section id="smp-process" class="smp-sec smp-compact"><h2>How Each Month Works</h2><div class="smp-flow">'+proc().map(function(s,i){return (i?'<span class="smp-farr">→</span>':'')+'<div class="smp-fstep" title="'+esc(s.d)+'"><i>'+(i+1)+'</i><div>'+esc(s.t)+'<small>'+esc(s.w)+'</small></div></div>';}).join('')+'</div></section>':'')+
+    (sec('plan')?'<section id="smp-todo" class="smp-sec smp-main-plan"><div class="smp-planhead"><h2>Our Plan</h2><div class="smp-prog"><div class="smp-bar"><i id="smp-barfill"></i></div><span id="smp-progtxt"></span>'+'<button class="smp-editbtn" id="smp-editbtn">✎ Edit</button>'+'</div></div><div id="smp-todolist"></div></section>':'')+
+    (sec('roadmap')?'<section id="smp-plan" class="smp-sec"><div class="smp-planhead"><h2>'+roadYear()+' Roadmap</h2>'+edit('smp-editm')+'</div><div class="smp-tabs" id="smp-tabs"></div><div class="smp-month" id="smp-month"></div></section>':'')+
+    ['calendar','ads','results'].map(function(k){ return sec(k)?'<section id="pfp-xs-'+k+'" class="smp-sec"><div class="smp-planhead"><h2>'+XT[k].title+'</h2>'+edit('pfp-xe-'+k)+'</div><div id="pfp-x-'+k+'"></div></section>':''; }).join('')+
+    (sec('drive')?'<section id="smp-drive" class="smp-sec"><h2>Google Drive</h2><div class="smp-grid2" id="smp-drives"></div></section>':'')+
+    (sec('library')?'<section id="smp-library" class="smp-sec"><div class="smp-planhead"><h2>'+esc(c.libraryTitle||'Library')+'</h2>'+edit('smp-editl')+'</div><div id="smp-lib"></div></section>':'')+
+    (sec('agreement')?'<section id="smp-terms" class="smp-sec"><h2>Agreement</h2><div id="smp-agree"></div></section>':'')+
+    (sec('inspo')?'<section id="smp-inspo" class="smp-sec"><div class="smp-planhead"><h2>Inspirational Content</h2>'+(A?edit('smp-editi'):'<button class="smp-editbtn" data-act="addinspo">+ Add link</button>')+'</div><p class="smp-muted">Content we love — the look and feel we\'re aiming for.</p><div id="smp-inspolist"></div></section>':'')+
+    (sec('notes')?'<section id="smp-notes" class="smp-sec"><div class="smp-planhead"><h2>'+esc(c.notesTitle||'Notes')+'</h2>'+(A?edit('smp-editn'):'')+'</div><div id="smp-notelist"></div></section>':'')+
+    (sec('logins')?'<section id="smp-logins" class="smp-sec"><div class="smp-planhead"><h2>Accounts &amp; Logins</h2>'+(A?edit('smp-editg'):'')+'</div><p class="smp-muted">Passwords stay hidden until you press Show.</p><div id="smp-loginlist"></div></section>':'')+
+    (A?'<section id="smp-settings" class="smp-sec"><h2>Settings</h2><div id="pfp-settings"></div></section>':'')+
+    '<div class="pfp-savemsg" id="smp-savemsg"></div>'+
+    '<footer class="smp-foot">© Perspective Film · perspectivefilm.ca</footer>';
+  shell(h, nav);
+  drawSocials(); if(sec('plan')) drawPlan(); if(sec('roadmap')) drawMonth(); if(sec('drive')) drawDrives(); if(sec('library')) drawLibrary();
+  if(sec('agreement')) drawAgreement(); if(sec('inspo')) drawInspo(); if(sec('notes')) drawNotes(); if(sec('logins')) drawLogins(); drawXAll(); if(A) drawSettings();
+  bindNav();
+}
+
+function drawXAll(){ ['calendar','ads','results'].forEach(function(k){ if(sec(k)) drawX(k); }); }
+/* socials */
+var SOCNAMES={instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',youtube:'YouTube',website:'Website',google:'Google'};
+var ICONS={
+ instagram:'<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.2.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>',
+ facebook:'<svg viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>',
+ tiktok:'<svg viewBox="0 0 24 24"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.3V2h-3.4v13.7a2.9 2.9 0 1 1-2-2.8V9.4a6.3 6.3 0 1 0 5.4 6.3V8.8a8.2 8.2 0 0 0 4.8 1.5V6.9a4.8 4.8 0 0 1-1-.2z"/></svg>',
+ youtube:'<svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>',
+ website:'<svg viewBox="0 0 24 24"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm7.9 7h-3.3a18 18 0 0 0-1.5-4.6A10 10 0 0 1 19.9 7zM12 2c.9 1.3 1.7 3 2.2 5H9.8c.5-2 1.3-3.7 2.2-5zM2.3 14a10 10 0 0 1 0-4h3.8a19 19 0 0 0 0 4H2.3zm.8 3h3.3c.4 1.7.9 3.3 1.5 4.6A10 10 0 0 1 3.1 17zM6.4 7H3.1a10 10 0 0 1 4.8-4.6C7.3 3.7 6.8 5.3 6.4 7zM12 22c-.9-1.3-1.7-3-2.2-5h4.4c-.5 2-1.3 3.7-2.2 5zm2.6-8H9.4a17 17 0 0 1 0-4h5.2a17 17 0 0 1 0 4zm.5 7.6c.6-1.3 1.1-2.9 1.5-4.6h3.3a10 10 0 0 1-4.8 4.6zm2.8-7.6a19 19 0 0 0 0-4h3.8a10 10 0 0 1 0 4h-3.8z"/></svg>',
+ google:'<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>'
+};
+function handle(k,u){
+  if(k==='website') return u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'');
+  if(k==='google') return 'Google profile';
+  var m=u.replace(/\/$/,'').split('?')[0].split('/').pop(); return m.charAt(0)==='@'?m:'@'+m;
+}
+function drawSocials(){
+  var so=S.cfg.socials||{}, keys=Object.keys(ICONS).filter(function(k){ return ok(so[k]); });
+  var el=$('smp-socials'); if(!el) return;
+  if(!keys.length){ el.style.display='none'; return; }
+  el.innerHTML = keys.map(function(k){
+    return '<a class="smp-socwrap" href="'+esc(so[k])+'" target="_blank" rel="noopener"><span class="smp-soc s-'+k+'">'+ICONS[k]+'</span><span class="smp-soclbl"><b>'+SOCNAMES[k]+'</b>'+esc(handle(k,so[k]))+'</span></a>';
+  }).join('');
+}
+
+/* plan */
+function drawPlan(){
+  var box=$('smp-todolist'); if(!box) return;
+  var PLAN=S.data.plan, E=S.edit.plan, tot=0, dn=0, A=isAdmin();
+  box.className = E?'editing':'';
+  var h = PLAN.map(function(g,gi){
+    var items = g.items.map(function(it,ii){return {it:it,ii:ii};});
+    if(!E) items.sort(function(a,b){return (b.it.done?1:0)-(a.it.done?1:0);});
+    var head = E ? '<div class="smp-ghead"><input class="smp-in g" data-g="'+gi+'" value="'+esc(g.group)+'"><button class="smp-mv" data-gup="'+gi+'">▲</button><button class="smp-mv" data-gdn="'+gi+'">▼</button><button class="smp-x" data-gdel="'+gi+'" title="Delete section">✕</button></div>' : (PLAN.length>1?'<h3>'+esc(g.group)+'</h3>':'');
+    return '<div class="smp-group">'+head+items.map(function(o){
+      var it=o.it, ii=o.ii, key=gi+'-'+ii; tot++; if(it.done) dn++;
+      var tick='<span class="smp-tick'+(A?'':' ro')+'" data-tick="'+key+'">'+(it.done?'✓':'')+'</span>';
+      if(E) return '<div class="smp-item '+(it.done?'done':'todo')+'">'+tick+
+        '<input class="smp-in" data-t="'+key+'" value="'+esc(it.t)+'"><input class="smp-in d" data-d="'+key+'" value="'+esc(it.date||'')+'" placeholder="Date">'+
+        '<button class="smp-mv" data-up="'+key+'">▲</button><button class="smp-mv" data-dn="'+key+'">▼</button><button class="smp-x" data-del="'+key+'" title="Delete">✕</button></div>'+
+        '<div class="smp-detedit"><textarea class="smp-in" data-det="'+key+'" placeholder="Details (optional) — shown when the item is clicked">'+esc(it.details||'')+'</textarea></div>';
+      var open=!!S.open[key];
+      return '<div class="smp-iwrap'+(open?' open':'')+(it.done?' isdone':'')+'"><div class="smp-item '+(it.done?'done':'todo')+'" data-open="'+key+'">'+tick+'<span class="smp-itxt">'+esc(it.t)+'</span>'+(it.date?'<span class="smp-idate">'+esc(it.date)+'</span>':'')+'<span class="smp-chev">⌄</span></div>'+
+        (open?'<div class="smp-idet">'+(it.details?esc(it.details):'<span class="smp-nodet">No details yet.</span>')+'</div>':'')+'</div>';
+    }).join('')+(E?'<button class="smp-add" data-add="'+gi+'">+ Add item</button>':'')+'</div>';
+  }).join('');
+  if(E) h += '<button class="smp-add sec" data-addsec="1">+ Add section</button>';
+  else h += '<form class="pfp-qtask" data-form="addtask"><input class="smp-in" name="t" placeholder="Add another task" maxlength="200" autocomplete="off" required><textarea class="smp-in" name="det" placeholder="Details (optional)" maxlength="2000"></textarea><button class="smp-open" type="submit">+ Add task</button></form>';
+  box.innerHTML = h;
+  $('smp-barfill').style.width = (tot?Math.round(dn/tot*100):0)+'%';
+  $('smp-progtxt').textContent = dn+' of '+tot+' done';
+  var b=$('smp-editbtn'); if(b){ b.textContent=E?'✓ Done':'✎ Edit'; b.classList.toggle('on',E); }
+}
+function ix(v){ var a=v.split('-'); return [+a[0],+a[1]]; }
+function swap(arr,a,b){ if(b<0||b>=arr.length) return; var t=arr[a]; arr[a]=arr[b]; arr[b]=t; }
+
+/* roadmap */
+var STATUS_OPTS=['planned','progress','done','tbc'];
+function drawMonth(){
+  var M=S.data.months; if(!$('smp-tabs')) return;
+  if(S.cur>=M.length) S.cur=0;
+  $('smp-tabs').innerHTML = M.map(function(m,i){ return '<button data-mi="'+i+'" class="st-'+esc(m.status)+(i===S.cur?' on':'')+'" title="'+esc(m.name)+'">'+esc(String(m.name).slice(0,3))+'</button>'; }).join('');
+  var m=M[S.cur]; if(!m){ $('smp-month').innerHTML=''; return; } if(!m.focus) m.focus=[];
+  var E=S.edit.months, b=$('smp-editm'); if(b){ b.textContent=E?'✓ Done':'✎ Edit'; b.classList.toggle('on',E); }
+  if(E){
+    $('smp-month').innerHTML = '<div class="smp-mhead"><h3>'+esc(m.name)+'</h3>'+chip(m.status)+'</div><div class="smp-ekv">'+
+      '<div class="smp-efield"><label>Status</label><select class="smp-in" data-mf="status">'+STATUS_OPTS.map(function(o){return '<option value="'+o+'"'+(m.status===o?' selected':'')+'>'+LABEL[o]+'</option>';}).join('')+'</select></div>'+
+      '<div class="smp-efield"><label>Shoot Date</label><input class="smp-in" data-mf="shoot" value="'+esc(m.shoot||'')+'"></div>'+
+      '<div class="smp-efield"><label>Location</label><input class="smp-in" data-mf="location" value="'+esc(m.location||'')+'"></div>'+
+      '<div class="smp-efield"><label>Delivery</label><input class="smp-in" data-mf="delivery" value="'+esc(m.delivery||'')+'"></div></div>'+
+      '<div class="smp-efield" style="margin-bottom:6px"><label>Plan for the month</label></div>'+
+      m.focus.map(function(f,fi){return '<div class="smp-erow"><input class="smp-in" data-ff="'+fi+'" value="'+esc(f)+'"><button class="smp-mv" data-fup="'+fi+'">▲</button><button class="smp-mv" data-fdn="'+fi+'">▼</button><button class="smp-x" data-fdel="'+fi+'">✕</button></div>';}).join('')+
+      '<button class="smp-add" data-fadd="1">+ Add item</button>'+
+      '<div class="smp-efield" style="margin-top:14px"><label>Google Drive folder link for this month</label><input class="smp-in" data-mf="drive" value="'+esc(ok(m.drive)?m.drive:'')+'" placeholder="Paste link"></div>';
+  } else {
+    $('smp-month').innerHTML = '<div class="smp-mhead"><h3>'+esc(m.name)+'</h3>'+chip(m.status)+'</div>'+
+      '<div class="smp-kv"><div><span>Shoot Date</span><b>'+esc(m.shoot||'TBC')+'</b></div><div><span>Location</span><b>'+esc(m.location||'TBC')+'</b></div><div><span>Delivery</span><b>'+esc(m.delivery||'TBC')+'</b></div></div>'+
+      (m.focus.length?'<ul class="smp-list">'+m.focus.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>':'')+
+      (ok(m.drive)?'<a class="smp-btn green" href="'+esc(m.drive)+'" target="_blank" rel="noopener">Open '+esc(m.name)+' folder</a>':'<span class="smp-muted">Folder will be added once the month is planned.</span>');
+  }
+}
+
+/* drives & agreement */
+function drawDrives(){
+  var d=(S.cfg.drives||[]).filter(function(x){ return x && x.t; });
+  $('smp-drives').innerHTML = d.length ? d.map(function(x){
+    var live=ok(x.url);
+    return '<a class="smp-drivecard" '+(live?'href="'+esc(x.url)+'" target="_blank" rel="noopener"':'style="opacity:.55;pointer-events:none"')+'><div><h3>'+esc(x.t)+'</h3><p>'+esc(live?(x.d||''):'Coming soon')+'</p></div><span class="smp-open">Open</span></a>';
+  }).join('') : '<span class="smp-muted">Folders will be added soon.</span>';
+}
+function drawAgreement(){
+  var k=S.cfg.contract||{};
+  $('smp-agree').innerHTML = '<div class="smp-drivecard" style="cursor:default"><div><h3>'+esc(k.title||'Service Agreement')+'</h3><p>'+esc(k.signed||'')+'</p></div>'+
+    (ok(k.url)?'<a class="smp-open" href="'+esc(k.url)+'" target="_blank" rel="noopener">Open PDF</a>':'<span class="smp-muted" style="margin:0">Coming soon</span>')+'</div>';
+}
+
+/* library */
+function drawLibrary(){
+  var L=S.data.library, E=S.edit.library, b=$('smp-editl'); if(b){ b.textContent=E?'✓ Done':'✎ Edit'; b.classList.toggle('on',E); }
+  if(E){
+    $('smp-lib').innerHTML = L.map(function(w,i){ return '<div class="pfp-lrow"><input class="smp-in" data-ln="'+i+'" value="'+esc(w.n||'')+'" placeholder="Name"><input class="smp-in" data-lt="'+i+'" value="'+esc(w.type||'')+'" placeholder="Type"><input class="smp-in" data-lm="'+i+'" value="'+esc(w.month||'')+'" placeholder="Month"><select class="smp-in" data-ls="'+i+'">'+STATUS_OPTS.map(function(o){return '<option value="'+o+'"'+(w.status===o?' selected':'')+'>'+LABEL[o]+'</option>';}).join('')+'</select><button class="smp-x" data-ldel="'+i+'">✕</button></div>'; }).join('')+
+      '<button class="smp-add" data-ladd="1">+ Add item</button>';
+  } else {
+    $('smp-lib').innerHTML = L.length ? '<div class="smp-row h"><div>Name</div><div>Type</div><div>Month</div><div>Status</div></div>'+L.map(function(w){ return '<div class="smp-row"><div>'+esc(w.n)+'</div><div>'+esc(w.type)+'</div><div>'+esc(w.month)+'</div><div>'+chip(w.status||'planned')+'</div></div>'; }).join('') : '<span class="smp-muted">Nothing here yet.</span>';
+  }
+}
+
+/* inspiration */
+function drawInspo(){
+  var I=S.data.inspo, E=S.edit.inspo, box=$('smp-inspolist'), b=$('smp-editi'); if(b){ b.textContent=E?'✓ Done':'✎ Edit'; b.classList.toggle('on',E); }
+  if(E){
+    box.innerHTML = I.map(function(x,i){ return '<div class="smp-iedit"><input class="smp-in" data-it="'+i+'" value="'+esc(x.t||'')+'" placeholder="Title"><input class="smp-in" data-iu="'+i+'" value="'+esc(x.url||'')+'" placeholder="Paste link"><input class="smp-in" data-in="'+i+'" value="'+esc(x.note||'')+'" placeholder="Note (optional)"><button class="smp-x" data-idel="'+i+'">✕</button></div>'; }).join('')+
+      '<button class="smp-add" data-iadd="1">+ Add link</button>';
+    return;
+  }
+  var form = S.adding.inspo ? '<form class="pfp-addbox" data-form="addinspo"><input class="smp-in" name="t" placeholder="Title (e.g. creator name)"><input class="smp-in" name="url" placeholder="Paste link" required><input class="smp-in" name="note" placeholder="What do you like about it? (optional)"><div class="pfp-row"><button class="smp-open" type="submit">Add</button><button class="pfp-link" type="button" data-act="addinspo">Cancel</button></div></form>' : '';
+  var list = I.filter(function(x){ return x.url; });
+  box.innerHTML = form + (list.length ? list.map(function(x){ return '<div class="smp-icard"><div><h3>'+esc(x.t||'Inspiration')+'</h3><p>'+esc(x.note||x.url)+'</p></div><a class="smp-open" href="'+esc(x.url)+'" target="_blank" rel="noopener">Open</a></div>'; }).join('') : '<span class="smp-muted">Links will be added soon.</span>');
+}
+
+/* notes */
+function drawNotes(){
+  var N=S.data.notes, E=S.edit.notes, box=$('smp-notelist'), b=$('smp-editn'); if(b){ b.textContent=E?'✓ Done':'✎ Edit'; b.classList.toggle('on',E); }
+  if(E){
+    box.innerHTML = N.map(function(n,i){ return '<div class="smp-nblock"><div class="smp-nedit"><input class="smp-in" data-nt="'+i+'" value="'+esc(n.t||'')+'" placeholder="Title"><input class="smp-in" data-nd="'+i+'" value="'+esc(n.d||'')+'" placeholder="Date"><button class="smp-x" data-ndel="'+i+'">✕</button></div><div class="smp-nedit"><textarea class="smp-in" data-nb="'+i+'" placeholder="Write the note…">'+esc(n.body||'')+'</textarea></div></div>'; }).join('')+
+      '<button class="smp-add" data-nadd="1">+ Add note</button>';
+    return;
+  }
+  var form = '<form class="pfp-qnote" data-form="addnote"><textarea class="smp-in" name="body" placeholder="Write a note…" required></textarea><button class="smp-open" type="submit">Add note</button></form>';
+  box.innerHTML = form + (N.length ? N.map(function(n){ return '<div class="smp-note">'+(n.t?'<h3>'+esc(n.t)+'</h3>':'')+'<p>'+esc(n.body||'')+'</p>'+(n.d?'<small>'+esc(n.d)+'</small>':'')+'</div>'; }).join('') : '<span class="smp-muted">No notes yet.</span>');
+}
+
+/* logins */
+var DOTS='••••••••••';
+function drawLogins(){
+  var L=S.data.logins||(S.data.logins=[]), E=S.edit.logins, box=$('smp-loginlist'), b=$('smp-editg'); if(!box) return; if(b){ b.textContent=E?'✓ Done':'✎ Edit'; b.classList.toggle('on',E); }
+  if(E){
+    box.innerHTML = L.map(function(x,i){ return '<div class="pfp-grow"><input class="smp-in" data-gt="'+i+'" value="'+esc(x.t||'')+'" placeholder="Platform (e.g. Instagram)"><input class="smp-in" data-gu="'+i+'" value="'+esc(x.u||'')+'" placeholder="Email / username" autocomplete="off"><input class="smp-in" data-gp="'+i+'" value="'+esc(x.p||'')+'" placeholder="Password" autocomplete="off"><button class="smp-x" data-gxdel="'+i+'">✕</button></div>'; }).join('')+
+      '<button class="smp-add" data-gxadd="1">+ Add login</button>';
+    return;
+  }
+  var list=L.filter(function(x){ return x.t||x.u; });
+  box.innerHTML = list.length ? '<div class="pfp-logins">'+L.map(function(x,i){ if(!x.t&&!x.u) return ''; var sh=S.showpw&&S.showpw[i];
+    return '<div class="pfp-lcard"><h3>'+esc(x.t||'Account')+'</h3>'+
+      '<div class="pfp-lf"><span>Login</span><code>'+esc(x.u||'—')+'</code>'+(x.u?'<button class="pfp-lb" data-cp="u'+i+'">Copy</button>':'')+'</div>'+
+      '<div class="pfp-lf"><span>Password</span><code>'+(x.p?(sh?esc(x.p):DOTS):'Not added yet')+'</code>'+(x.p?'<button class="pfp-lb" data-pwshow="'+i+'">'+(sh?'Hide':'Show')+'</button><button class="pfp-lb" data-cp="p'+i+'">Copy</button>':'')+'</div></div>'; }).join('')+'</div>' : '<span class="smp-muted">No logins yet.</span>';
+}
+
+/* settings (admin) */
+var SECTION_LABELS={process:'How Each Month Works',plan:'Our Plan',roadmap:'Roadmap',drive:'Google Drive',library:'Library (e.g. Workout Library)',agreement:'Agreement',inspo:'Inspirational Content',notes:'Notes',logins:'Accounts & Logins',calendar:'Posting Calendar',ads:'Ads & Campaigns',results:'Monthly Results'};
+function typePicker(cur, name){ return '<div class="pfp-typesel">'+Object.keys(TYPES).map(function(k){ return '<label><input type="radio" name="'+name+'" value="'+k+'"'+(cur===k?' checked':'')+'> '+TYPES[k].label+'</label>'; }).join('')+'</div>'; }
+function drawSettings(){
+  var c=S.cfg, el=$('pfp-settings'); if(!el) return;
+  var cl=(S.clients||[]).filter(function(x){return x.id===S.cid;})[0]||{};
+  var stats=(c.stats||[]).slice(); while(stats.length<3) stats.push({v:'',l:''});
+  var drives=(c.drives||[]).slice();
+  var so=c.socials||{}, sx=c.sections||{};
+  var f=function(label,name,val,ph){ return '<div class="smp-efield"><label>'+label+'</label><input class="smp-in" name="'+name+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'')+'"></div>'; };
+  el.innerHTML = '<form data-form="settings" class="pfp-settings">'+
+    '<h3 class="pfp-sh">Package</h3>'+typePicker(c.type||'','ptype')+'<p class="smp-muted" style="margin-top:8px">Picking a package turns its sections on below. You can still switch any section on or off.</p>'+
+    '<h3 class="pfp-sh">Basics</h3><div class="pfp-g2">'+f('Client name','name',c.name)+f('Roadmap year','year',c.year||'', String(roadYear()))+'</div>'+
+    '<div class="smp-efield"><label>Subtitle</label><input class="smp-in" name="subtitle" value="'+esc(c.subtitle||'')+'"></div>'+
+    '<h3 class="pfp-sh">Package numbers (top boxes)</h3>'+stats.slice(0,3).map(function(s,i){ return '<div class="pfp-g2s">'+f('Number','sv'+i,s.v,'e.g. 40+')+f('Label','sl'+i,s.l,'e.g. Social pieces / month')+'</div>'; }).join('')+
+    '<h3 class="pfp-sh">Socials & website</h3><div class="pfp-g2">'+Object.keys(SOCNAMES).map(function(k){ return f(SOCNAMES[k],'so_'+k,ok(so[k])?so[k]:'','Paste link'); }).join('')+'</div>'+
+    '<h3 class="pfp-sh">Google Drive folders</h3><div id="pfp-drv">'+drives.map(function(d,i){ return '<div class="pfp-g3">'+f('Name','dt'+i,d.t)+f('Description','dd'+i,d.d)+f('Link','du'+i,d.url,'Paste link')+'<button type="button" class="smp-x" data-act="drvdel" data-i="'+i+'">✕</button></div>'; }).join('')+'</div>'+
+    '<button type="button" class="smp-add" data-act="drvadd">+ Add folder</button>'+
+    '<h3 class="pfp-sh">Agreement</h3><div class="pfp-g3n">'+f('Title','ct',(c.contract||{}).title)+f('Signed line','cs',(c.contract||{}).signed,'e.g. Signed January 5, 2027')+f('PDF link','cu',(c.contract||{}).url,'Paste link')+'</div>'+
+    '<h3 class="pfp-sh">Sections to show</h3><div class="pfp-checks">'+Object.keys(SECTION_LABELS).map(function(k){ return '<label class="pfp-check"><input type="checkbox" name="sec_'+k+'"'+(secOn(sx,k)?' checked':'')+'> '+SECTION_LABELS[k]+'</label>'; }).join('')+'</div>'+
+    '<div class="pfp-g2">'+f('Notes section title','notesTitle',c.notesTitle,'e.g. Sam\'s Notes')+f('Library section title','libraryTitle',c.libraryTitle,'e.g. Workout Library')+'</div>'+
+    '<div class="pfp-g2">'+f('Original portal page link','legacyUrl',c.legacyUrl,'e.g. https://www.perspectivefilm.ca/cp-sam')+f('Original portal save link (to import data)','legacySyncUrl',c.legacySyncUrl,'optional')+'</div>'+
+    '<button class="smp-open pfp-big" type="submit">Save settings</button></form>'+
+    '<form data-form="login" class="pfp-settings" style="margin-top:28px"><h3 class="pfp-sh">Client login</h3><div class="pfp-g2">'+
+      '<div class="smp-efield"><label>Username</label><input class="smp-in" name="username" value="'+esc(cl.username||'')+'" autocapitalize="none"></div>'+
+      '<div class="smp-efield"><label>New password</label><input class="smp-in" name="password" placeholder="Leave empty to keep current"></div></div>'+
+      '<button class="smp-open" type="submit">Update login</button></form>'+
+    '<div class="pfp-danger"><button class="pfp-link red" data-act="delclient">Delete this client</button></div>';
+}
+
+/* ---------- saving (admin) ---------- */
+var saveT=null;
+function msg(t){ var e=$('smp-savemsg'); if(e){ e.textContent=t||''; e.className='pfp-savemsg'+(t?' on':''); } }
+function save(){
+  if(!isAdmin()) return;
+  clearTimeout(saveT);
+  saveT=setTimeout(function(){
+    if(!S.dirty) return;
+    msg('Saving…');
+    api('saveData',{clientId:S.cid, data:S.data}).then(function(r){
+      if(r.ok){ S.dirty=false; saveCache(); msg('Saved ✓'); setTimeout(function(){ if(!S.dirty) msg(''); },1600); } else msg('Not saved — '+(r.error||'try again'));
+    }).catch(function(){ msg('Not saved — check connection'); });
+  },500);
+}
+/* plan saving: admin saves everything, clients save only the plan (same rules as cp-sam) */
+function savePlan(){
+  if(isAdmin()){ S.dirty=true; save(); return; }
+  clearTimeout(S._pt);
+  S._pt=setTimeout(function(){ msg('Saving…'); api('clientSavePlan',{clientId:S.cid, plan:S.data.plan}).then(function(r){ if(r.ok){ saveCache(); msg('Saved ✓'); setTimeout(function(){ msg(''); },1600); } else msg('Not saved — '+(r.error||'try again')); }).catch(function(){ msg('Not saved — check connection'); }); },400);
+}
+function refresh(){
+  if(!S.cid || S.dirty || Object.keys(S.edit).some(function(k){ return S.edit[k]; }) || S.addPlan!=null || S.adding.note || S.adding.inspo) return;
+  var ae=document.activeElement; if(ae && root.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+  api('getClient',{clientId:S.cid}).then(function(r){
+    if(!r.ok || !r.data || S.dirty) return;
+    ['plan','months','inspo','notes','library','logins','calendar','ads','results'].forEach(function(k){ if(r.data[k]) S.data[k]=r.data[k]; });
+    if(sec('plan')) drawPlan(); if(sec('roadmap')) drawMonth(); if(sec('library')) drawLibrary(); if(sec('inspo')) drawInspo(); if(sec('notes')) drawNotes(); if(sec('logins')) drawLogins(); drawXAll();
+    saveCache();
+  }).catch(function(){});
+}
+setInterval(refresh, 20000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
+
+/* ---------- events ---------- */
+root.addEventListener('change', function(e){
+  var t=e.target, f, P;
+  if(t.name==='ptype' && TYPES[t.value]){ f=t.form; P=TYPES[t.value].sections; Object.keys(P).forEach(function(k){ var cb=f.elements['sec_'+k]; if(cb) cb.checked=P[k]; }); }
+});
+root.addEventListener('input', function(e){
+  var t=e.target, a, d=S.data; if(!d) return;
+  if(!isAdmin() && !(t.hasAttribute('data-g')||t.hasAttribute('data-t')||t.hasAttribute('data-d')||t.hasAttribute('data-det'))) return;
+  var g=function(n){ return t.getAttribute(n); };
+  if(g('data-g')!==null) d.plan[+g('data-g')].group=t.value;
+  else if(g('data-t')!==null){ a=ix(g('data-t')); d.plan[a[0]].items[a[1]].t=t.value; }
+  else if(g('data-d')!==null){ a=ix(g('data-d')); d.plan[a[0]].items[a[1]].date=t.value; }
+  else if(g('data-det')!==null){ a=ix(g('data-det')); d.plan[a[0]].items[a[1]].details=t.value; }
+  else if(g('data-mf')!==null){ d.months[S.cur][g('data-mf')]=t.value; if(g('data-mf')==='status') drawMonth(); }
+  else if(g('data-ff')!==null) d.months[S.cur].focus[+g('data-ff')]=t.value;
+  else if(g('data-it')!==null) d.inspo[+g('data-it')].t=t.value;
+  else if(g('data-iu')!==null) d.inspo[+g('data-iu')].url=t.value.trim();
+  else if(g('data-in')!==null) d.inspo[+g('data-in')].note=t.value;
+  else if(g('data-nt')!==null) d.notes[+g('data-nt')].t=t.value;
+  else if(g('data-nd')!==null) d.notes[+g('data-nd')].d=t.value;
+  else if(g('data-nb')!==null) d.notes[+g('data-nb')].body=t.value;
+  else if(g('data-ln')!==null) d.library[+g('data-ln')].n=t.value;
+  else if(g('data-lt')!==null) d.library[+g('data-lt')].type=t.value;
+  else if(g('data-lm')!==null) d.library[+g('data-lm')].month=t.value;
+  else if(g('data-ls')!==null) d.library[+g('data-ls')].status=t.value;
+  else if(g('data-gt')!==null) d.logins[+g('data-gt')].t=t.value;
+  else if(g('data-gu')!==null) d.logins[+g('data-gu')].u=t.value.trim();
+  else if(g('data-gp')!==null) d.logins[+g('data-gp')].p=t.value;
+  else if(g('data-x')!==null){ a=g('data-x').split('|'); d[a[0]][+a[1]][a[2]]=t.value; }
+  else return;
+  if(isAdmin()) S.dirty=true;
+});
+
+root.addEventListener('click', function(e){
+  var t=e.target.closest('button,[data-act],[data-open],[data-tick],[data-mi]'); if(!t || !root.contains(t)) return;
+  var act=t.getAttribute('data-act'), d=S.data, A=isAdmin(), a, k;
+  /* general actions */
+  if(act==='logout'){ signOut(); return; }
+  if(act==='setup'){ showLogin(true,'setup'); return; }
+  if(act==='tologin'){ showLogin(S._needsSetup,'login'); return; }
+  if(act==='home'){ showDashboard(); return; }
+  if(act==='open'){ openClient(t.getAttribute('data-id')); return; }
+  if(act==='pw'){ S.pw=!S.pw; var ob=root.querySelector('.pfp-pwbox'); if(ob) ob.remove(); var top=root.querySelector('.pfp-top'); if(S.pw && top) top.insertAdjacentHTML('afterend','<div class="pfp-pwbox"><input class="smp-in" type="password" id="pfp-pwold" placeholder="Current password" autocomplete="current-password"><input class="smp-in" type="password" id="pfp-pwnew" placeholder="New password" autocomplete="new-password"><button class="smp-open" data-act="pwsave">Save</button><button class="pfp-link" data-act="pw">Cancel</button></div>'); return; }
+  if(act==='pwsave'){ api('changePassword',{old:$('pfp-pwold').value, password:$('pfp-pwnew').value}).then(function(r){ if(r.ok){ toast('Password changed'); S.pw=false; var b=root.querySelector('.pfp-pwbox'); if(b) b.remove(); } else toast(r.error||'Not changed'); }); return; }
+  if(act==='addplan'){ S.addPlan=+t.getAttribute('data-g'); drawPlan(); var pi=root.querySelector('.pfp-qplan input'); if(pi) pi.focus(); return; }
+  if(act==='cancelplan'){ S.addPlan=null; drawPlan(); return; }
+  if(act==='addnote'){ S.adding.note=!S.adding.note; drawNotes(); return; }
+  if(act==='addinspo'){ S.adding.inspo=!S.adding.inspo; drawInspo(); return; }
+  if(act==='drvadd'){ collectSettings(); S.cfg.drives=(S.cfg.drives||[]).concat([{t:'',d:'',url:''}]); drawSettings(); return; }
+  if(act==='drvdel'){ collectSettings(); S.cfg.drives.splice(+t.getAttribute('data-i'),1); drawSettings(); return; }
+  if(act==='delclient'){
+    if(!confirm('Delete '+S.cfg.name+' and their portal? This cannot be undone.')) return;
+    api('deleteClient',{clientId:S.cid}).then(function(r){ if(r.ok){ toast('Client deleted'); showDashboard(); } else toast(r.error||'Not deleted'); }); return;
+  }
+  /* month tabs */
+  if(t.hasAttribute('data-mi')){ S.cur=+t.getAttribute('data-mi'); drawMonth(); return; }
+  /* edit toggles */
+  if(t.id==='smp-editbtn'){ S.edit.plan=!S.edit.plan; drawPlan(); if(!S.edit.plan) savePlan(); return; }
+  if(t.id==='smp-editm'){ S.edit.months=!S.edit.months; drawMonth(); if(!S.edit.months){ S.dirty=true; save(); } return; }
+  if(t.id==='smp-editi'){ S.edit.inspo=!S.edit.inspo; drawInspo(); if(!S.edit.inspo){ S.dirty=true; save(); } return; }
+  if(t.id==='smp-editn'){ S.edit.notes=!S.edit.notes; drawNotes(); if(!S.edit.notes){ S.dirty=true; save(); } return; }
+  if(t.id==='smp-editl'){ S.edit.library=!S.edit.library; drawLibrary(); if(!S.edit.library){ S.dirty=true; save(); } return; }
+  if(t.id==='smp-editg'){ S.edit.logins=!S.edit.logins; drawLogins(); if(!S.edit.logins){ S.dirty=true; save(); } return; }
+  if(t.id && t.id.indexOf('pfp-xe-')===0){ k=t.id.slice(7); S.edit[k]=!S.edit[k]; drawX(k); if(!S.edit[k]){ S.dirty=true; save(); } return; }
+  if(t.hasAttribute('data-pwshow')){ k=+t.getAttribute('data-pwshow'); S.showpw[k]=!S.showpw[k]; drawLogins(); return; }
+  if(t.hasAttribute('data-cp')){ var cv=t.getAttribute('data-cp'), lx=(d.logins||[])[+cv.slice(1)]||{}, val=cv[0]==='u'?lx.u:lx.p; try{ navigator.clipboard.writeText(val||'').then(function(){ var o=t.textContent; t.textContent='Copied'; setTimeout(function(){ t.textContent=o; },1200); }); }catch(err){} return; }
+  /* plan */
+  if(t.hasAttribute('data-tick')){
+    a=ix(t.getAttribute('data-tick')); var it=d.plan[a[0]].items[a[1]]; it.done=!it.done; if(it.done && !it.date) it.date=today();
+    drawPlan(); savePlan(); return;
+  }
+  if(t.hasAttribute('data-open') && !S.edit.plan){ k=t.getAttribute('data-open'); S.open[k]=!S.open[k]; drawPlan(); return; }
+  if(!A && !S.edit.plan) return;
+  var g=function(n){ return t.getAttribute(n); }, redraw=null;
+  if(g('data-del')){ a=ix(g('data-del')); d.plan[a[0]].items.splice(a[1],1); redraw=drawPlan; }
+  else if(g('data-up')){ a=ix(g('data-up')); swap(d.plan[a[0]].items,a[1],a[1]-1); redraw=drawPlan; }
+  else if(g('data-dn')){ a=ix(g('data-dn')); swap(d.plan[a[0]].items,a[1],a[1]+1); redraw=drawPlan; }
+  else if(g('data-add')){ d.plan[+g('data-add')].items.push({t:'New item',done:false,date:''}); redraw=drawPlan; }
+  else if(g('data-gdel')){ k=+g('data-gdel'); if(!confirm('Delete the section "'+d.plan[k].group+'" and all its items?')) return; d.plan.splice(k,1); redraw=drawPlan; }
+  else if(g('data-gup')){ k=+g('data-gup'); swap(d.plan,k,k-1); redraw=drawPlan; }
+  else if(g('data-gdn')){ k=+g('data-gdn'); swap(d.plan,k,k+1); redraw=drawPlan; }
+  else if(g('data-addsec')){ d.plan.push({group:'New section',items:[{t:'New item',done:false,date:''}]}); redraw=drawPlan; }
+  else if(g('data-fup')){ k=+g('data-fup'); swap(d.months[S.cur].focus,k,k-1); redraw=drawMonth; }
+  else if(g('data-fdn')){ k=+g('data-fdn'); swap(d.months[S.cur].focus,k,k+1); redraw=drawMonth; }
+  else if(g('data-fdel')){ d.months[S.cur].focus.splice(+g('data-fdel'),1); redraw=drawMonth; }
+  else if(g('data-fadd')){ d.months[S.cur].focus.push('New item'); redraw=drawMonth; }
+  else if(g('data-idel')){ d.inspo.splice(+g('data-idel'),1); redraw=drawInspo; }
+  else if(g('data-iadd')){ d.inspo.push({t:'',url:'',note:''}); redraw=drawInspo; }
+  else if(g('data-ndel')){ d.notes.splice(+g('data-ndel'),1); redraw=drawNotes; }
+  else if(g('data-nadd')){ d.notes.unshift({t:'',d:today(),body:''}); redraw=drawNotes; }
+  else if(g('data-ldel')){ d.library.splice(+g('data-ldel'),1); redraw=drawLibrary; }
+  else if(g('data-ladd')){ d.library.push({n:'',type:'',month:'',status:'planned'}); redraw=drawLibrary; }
+  else if(g('data-gxdel')){ d.logins.splice(+g('data-gxdel'),1); redraw=drawLogins; }
+  else if(g('data-gxadd')){ (d.logins=d.logins||[]).push({t:'',u:'',p:''}); redraw=drawLogins; }
+  else if(g('data-xadd')){ k=g('data-xadd'); (d[k]=d[k]||[]).push(XT[k].status?{status:XT[k].status[0]}:{}); drawX(k); if(A) S.dirty=true; return; }
+  else if(g('data-xdel')){ a=g('data-xdel').split('|'); d[a[0]].splice(+a[1],1); drawX(a[0]); if(A) S.dirty=true; return; }
+  if(redraw){ if(A) S.dirty=true; redraw(); if(redraw===drawPlan && !S.edit.plan) savePlan(); }
+});
+
+function collectSettings(){
+  var f=root.querySelector('form[data-form="settings"]'); if(!f) return;
+  var v=function(n){ var el=f.elements[n]; return el ? String(el.value).trim() : ''; };
+  var c=S.cfg;
+  c.name=v('name')||c.name; c.subtitle=v('subtitle'); c.year=v('year')?+v('year'):undefined;
+  c.stats=[0,1,2].map(function(i){ return {v:v('sv'+i), l:v('sl'+i)}; }).filter(function(s){ return s.v||s.l; });
+  c.socials={}; Object.keys(SOCNAMES).forEach(function(k){ c.socials[k]=v('so_'+k); });
+  var n=(c.drives||[]).length; c.drives=[]; for(var i=0;i<n;i++){ if(f.elements['dt'+i]) c.drives.push({t:v('dt'+i), d:v('dd'+i), url:v('du'+i)}); }
+  c.contract={title:v('ct'), signed:v('cs'), url:v('cu')};
+  c.sections={}; Object.keys(SECTION_LABELS).forEach(function(k){ c.sections[k]=!!(f.elements['sec_'+k] && f.elements['sec_'+k].checked); });
+  var pt=f.querySelector('input[name="ptype"]:checked'); if(pt) c.type=pt.value;
+  c.notesTitle=v('notesTitle'); c.libraryTitle=v('libraryTitle'); c.legacyUrl=v('legacyUrl'); c.legacySyncUrl=v('legacySyncUrl');
+}
+
+root.addEventListener('submit', function(e){
+  var f=e.target, kind=f.getAttribute('data-form'); if(!kind) return;
+  e.preventDefault();
+  var v=function(n){ return f.elements[n] ? String(f.elements[n].value).trim() : ''; };
+  var btn=f.querySelector('[type=submit]'); if(btn){ btn.disabled=true; }
+  var done=function(){ if(btn) btn.disabled=false; };
+  if(kind==='login' && !S.me){
+    if(btn) btn.textContent='Signing in…';
+    var rem = f.elements.remember ? f.elements.remember.checked : true;
+    api('login',{username:v('username'), password:f.elements.password.value, remember:rem}).then(function(r){ done(); if(r.ok) afterLogin(r, rem); else showLogin(S._needsSetup,'login',r.error); }).catch(function(){ done(); showLogin(S._needsSetup,'login','Could not connect. Try again.'); });
+  } else if(kind==='setup'){
+    api('setupAdmin',{username:v('username'), password:f.elements.password.value}).then(function(r){ done(); if(r.ok) afterLogin(r); else showLogin(true,'setup',r.error); });
+  } else if(kind==='newclient'){
+    var nt=(f.querySelector('input[name="ntype"]:checked')||{}).value||'content';
+    api('createClient',{name:v('name'), username:v('username'), password:v('password')}).then(function(r){
+      if(!r.ok){ done(); toast(r.error||'Not created'); return; }
+      var id=r.id; S.clients.push({id:id,name:v('name'),username:v('username')});
+      return api('getClient',{clientId:id}).then(function(g){
+        var cfg=(g&&g.config)||{name:v('name')}; cfg.type=nt; cfg.sections=clone(TYPES[nt].sections);
+        return api('saveConfig',{clientId:id, config:cfg});
+      }).then(function(){ done(); toast('Client created'); openClient(id); });
+    }).catch(function(){ done(); toast('Could not connect'); });
+  } else if(kind==='settings'){
+    collectSettings();
+    api('saveConfig',{clientId:S.cid, config:S.cfg}).then(function(r){ done(); if(r.ok){ toast('Settings saved'); var y=window.scrollY; renderPortal(); window.scrollTo(0,y); } else toast(r.error||'Not saved'); });
+  } else if(kind==='login' && S.me){
+    api('setClientLogin',{clientId:S.cid, username:v('username'), password:v('password')}).then(function(r){ done(); if(r.ok){ toast('Login updated'); (S.clients||[]).forEach(function(c){ if(c.id===S.cid) c.username=v('username'); }); f.elements.password.value=''; } else toast(r.error||'Not updated'); });
+  } else if(kind==='addtask'){
+    var nt={t:v('t'), done:false, date:''}; if(v('det')) nt.details=v('det');
+    if(!S.data.plan.length) S.data.plan.push({group:'Our Plan', items:[]});
+    S.data.plan[S.data.plan.length-1].items.push(nt);
+    done(); drawPlan(); savePlan(); toast('Task added');
+  } else if(kind==='addplan'){
+    var pg=+f.getAttribute('data-g');
+    api('clientAdd',{clientId:S.cid, kind:'plan', g:pg, item:{t:v('t')}, base:S.data.plan}).then(function(r){ done(); if(r.ok){ if(r.data && r.data.plan) S.data.plan=r.data.plan; S.addPlan=null; drawPlan(); saveCache(); toast('Item added'); } else toast(r.error||'Not added'); }).catch(function(){ done(); toast('Could not connect'); });
+  } else if(kind==='addnote' || kind==='addinspo'){
+    var item = kind==='addnote' ? {t:v('t'), body:v('body'), d:today()} : {t:v('t'), url:v('url'), note:v('note')};
+    if(isAdmin()){
+      if(kind==='addnote') S.data.notes.unshift(item); else S.data.inspo.push(item);
+      S.dirty=true; save(); done();
+      if(kind==='addnote'){ S.adding.note=false; drawNotes(); } else { S.adding.inspo=false; drawInspo(); }
+      return;
+    }
+    api('clientAdd',{clientId:S.cid, kind:kind==='addnote'?'note':'inspo', item:item, base:(kind==='addnote'?S.data.notes:S.data.inspo).filter(function(x){return !x.by;})}).then(function(r){
+      done();
+      if(r.ok){ if(r.data){ S.data.notes=r.data.notes||S.data.notes; S.data.inspo=r.data.inspo||S.data.inspo; } toast(kind==='addnote'?'Note added':'Link added'); if(kind==='addnote'){ S.adding.note=false; drawNotes(); } else { S.adding.inspo=false; drawInspo(); } }
+      else toast(r.error||'Not added');
+    }).catch(function(){ done(); toast('Could not connect'); });
+  }
+});
+
+/* nav scroll */
+function bindNav(){
+  var links=root.querySelectorAll('.smp-nav a');
+  Array.prototype.forEach.call(links,function(a){ a.onclick=function(e){ e.preventDefault(); var t=document.querySelector(a.getAttribute('href')); if(t) t.scrollIntoView({behavior:'smooth'}); }; });
+  if(links[0]) links[0].classList.add('on');
+}
+window.addEventListener('scroll',function(){
+  var links=root.querySelectorAll('.smp-nav a'); if(!links.length) return;
+  var pos=null;
+  Array.prototype.forEach.call(links,function(a){ var t=document.querySelector(a.getAttribute('href')); if(t && t.getBoundingClientRect().top<160) pos=a; });
+  Array.prototype.forEach.call(links,function(a){ a.classList.toggle('on', a===(pos||links[0])); });
+},{passive:true});
+
+/* ---------- start ---------- */
+function boot(){
+  S.token = ls(TK);
+  if(!S.token){ try{ S.token = sessionStorage.getItem(TK); if(S.token) S.remember=false; }catch(e){} }
+  if(S.token){
+    var c = readCache();
+    if(c){ S.me=c.me; S.clients=c.clients||[]; if(isAdmin()) showDashboard(S.clients); else if(c.client) openClient(c.client.id, c.client); }
+    else shell('<div class="pfp-loading">Loading…</div>');
+    api('me').then(function(r){
+      if(!r.ok){ signOut(true); return; }
+      S.me=r.me;
+      if(c){ /* already showing: just refresh quietly */
+        if(isAdmin()){ S.clients=(r.bundle&&r.bundle.clients)||S.clients; if(!S.cid) showDashboard(S.clients); saveCache(); }
+        else if(r.bundle && r.bundle.client && r.bundle.client.data && !S.dirty){ var cfgChanged=JSON.stringify(S.cfg)!==JSON.stringify(r.bundle.client.config); S.cfg=r.bundle.client.config; var nd=r.bundle.client.data; ['plan','months','inspo','notes','library','logins','calendar','ads','results'].forEach(function(k){ if(nd[k]) S.data[k]=nd[k]; }); if(cfgChanged){ var y=window.scrollY; renderPortal(); window.scrollTo(0,y); } else { if(sec('plan')) drawPlan(); if(sec('roadmap')) drawMonth(); if(sec('library')) drawLibrary(); if(sec('inspo')) drawInspo(); if(sec('notes')) drawNotes(); if(sec('logins')) drawLogins(); drawXAll(); } saveCache(); }
+      } else useBundle(r.bundle);
+    }).catch(function(e){ if(e.message!=='auth' && !c) showLogin(false,'login','Could not connect. Refresh to try again.'); });
+  } else {
+    showLogin(false); checkSetup();
+  }
+}
+boot();
+})();
+
