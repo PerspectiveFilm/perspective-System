@@ -60,7 +60,7 @@ var DEFAULTS = {
   notesTitle: "",
   posting: null,         /* {url, text} = Posting Calendar section */
   order: null,          /* e.g. ['process','plan',...,'agreement'] to reorder sections */
-  doneOnTop: false,      /* true = finished Our Plan items always sit at the top */
+  doneOnTop: true,       /* true = finished Our Plan items always sit at the top */
   planAddMonth: false,   /* true = month picker in the add-item box */
   planAddAlways: false   /* true = "add item" box always visible under Our Plan */
 };
@@ -194,7 +194,7 @@ L.addEventListener('click',function(e){
   if(!t){ var o=e.target.closest('[data-open]'); if(o&&!EDIT){var k=o.getAttribute('data-open');OPEN[k]=!OPEN[k];drawPlan();} return; }
   if(!EDIT && !t.hasAttribute('data-tick')) return;
   var a;
-  if(t.hasAttribute('data-tick')){a=ix(t.getAttribute('data-tick'));var it=PLAN[a[0]].items[a[1]];it.done=!it.done;
+  if(t.hasAttribute('data-tick')){a=ix(t.getAttribute('data-tick'));var it=PLAN[a[0]].items[a[1]];it.done=!it.done;OPEN={};
     if(it.done && !it.date){it.date=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});}}
   else if(t.hasAttribute('data-del')){a=ix(t.getAttribute('data-del'));if(!confirm('Delete "'+PLAN[a[0]].items[a[1]].t+'"?'))return;PLAN[a[0]].items.splice(a[1],1);}
   else if(t.hasAttribute('data-up')){a=ix(t.getAttribute('data-up'));swap(PLAN[a[0]].items,a[1],a[1]-1);}

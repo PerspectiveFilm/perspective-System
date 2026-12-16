@@ -21,9 +21,31 @@ css.textContent='.pfx-add{display:none;margin-top:22px;padding-top:18px;border-t
  '#smp-todolist .smp-group{margin-top:4px !important}';
 document.head.appendChild(css);
 function fire(el,v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}
+function visibleList(){
+  var ls=document.querySelectorAll('[id="smp-todolist"]');
+  for(var i=0;i<ls.length;i++){ if(ls[i].offsetParent) return ls[i]; }
+  return ls[ls.length-1]||null;
+}
+function doneFirst(list){
+  /* Edit mode: show done items at the top (pairs: .smp-item + its .smp-detedit) */
+  if(!list.classList.contains('editing')) return;
+  [].forEach.call(list.querySelectorAll('.smp-group'),function(g){
+    g.style.display='flex';g.style.flexDirection='column';
+    var kids=g.children, n=0, d=0, prevDone=false;
+    for(var i=0;i<kids.length;i++){
+      var k=kids[i];
+      if(k.classList.contains('smp-item')){prevDone=k.classList.contains('done');}
+      var isItemPart=k.classList.contains('smp-item')||k.classList.contains('smp-detedit');
+      if(!isItemPart){k.style.order=-100000+i;continue;} /* headers stay first */
+      k.style.order=(prevDone?0:10000)+i;
+    }
+  });
+}
 function tick(){
-  var list=document.getElementById('smp-todolist'); if(!list) return;
+  var list=visibleList(); if(!list) return;
+  doneFirst(list);
   var box=document.getElementById('pfx-add');
+  if(box && box.previousSibling!==list){ box.parentNode&&box.parentNode.removeChild(box); box=null; }
   if(!box){
     box=document.createElement('div');box.id='pfx-add';box.className='pfx-add';
     box.innerHTML='<input class="smp-in" id="pfx-t" placeholder="New item"><textarea class="smp-in" id="pfx-d" placeholder="Details (optional)"></textarea><button class="smp-open" id="pfx-go" type="button">+ Add</button>';
@@ -31,7 +53,7 @@ function tick(){
     box.querySelector('#pfx-go').onclick=function(){
       var t=document.getElementById('pfx-t'), d=document.getElementById('pfx-d'), v=t.value.trim();
       if(!v){t.focus();return;}
-      var adds=list.querySelectorAll('[data-add]'); if(!adds.length) return;
+      var list=visibleList(); var adds=list.querySelectorAll('[data-add]'); if(!adds.length) return;
       var g=adds[adds.length-1].getAttribute('data-add');
       adds[adds.length-1].click();
       setTimeout(function(){
@@ -44,5 +66,5 @@ function tick(){
   }
   box.classList.toggle('on',list.classList.contains('editing'));
 }
-setInterval(tick,400);
+setInterval(tick,300);
 })();
