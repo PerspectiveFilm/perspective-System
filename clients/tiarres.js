@@ -33,6 +33,7 @@ window.PF_PORTAL = {
   ],
   posting: {url:"https://drive.google.com/drive/folders/1Wvbm0wC9Fz8FEKiRXvhWcblk8dK93tVR?usp=drive_link", text:"Posts scheduled to be posted monthly"},
   planAddAlways: true,
+  planAddMonth: true,
   doneOnTop: true,
   order: ["process","plan","roadmap","posting","drive","inspo","notes","agreement"],
   sections: {process:true, plan:true, roadmap:true, drive:true, library:false, agreement:true, inspo:true, notes:true},

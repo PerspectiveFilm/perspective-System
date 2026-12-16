@@ -61,6 +61,7 @@ var DEFAULTS = {
   posting: null,         /* {url, text} = Posting Calendar section */
   order: null,          /* e.g. ['process','plan',...,'agreement'] to reorder sections */
   doneOnTop: false,      /* true = finished Our Plan items always sit at the top */
+  planAddMonth: false,   /* true = month picker in the add-item box */
   planAddAlways: false   /* true = "add item" box always visible under Our Plan */
 };
 
@@ -165,7 +166,7 @@ function drawPlan(){
         (open?'<div class="smp-idet">'+(it.details?esc(it.details):'<span class="smp-nodet">No details yet.</span>')+'</div>':'')+'</div>';
     }).join('')+'</div>';
   }).join('');
-  if(EDIT || DATA.planAddAlways) h += '<div class="smp-qtask"><div class="smp-qrow"><input class="smp-in" id="smp-qtitle" placeholder="New item"></div><textarea class="smp-in" id="smp-qdet" placeholder="Details (optional)"></textarea><button class="smp-open" id="smp-qtadd" type="button">+ Add</button></div>';
+  if(EDIT || DATA.planAddAlways) h += '<div class="smp-qtask"><div class="smp-qrow"><input class="smp-in" id="smp-qtitle" placeholder="New item">'+(DATA.planAddMonth?'<select class="smp-in" id="smp-qmonth"><option value="">Month</option>'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map(function(m){return '<option>'+m+'</option>';}).join('')+'</select>':'')+'</div><textarea class="smp-in" id="smp-qdet" placeholder="Details (optional)"></textarea><button class="smp-open" id="smp-qtadd" type="button">+ Add</button></div>';
   box.innerHTML = h;
   var pct = tot?Math.round(dn/tot*100):0;
   $('smp-barfill').style.width = pct+'%';
@@ -187,7 +188,7 @@ L.addEventListener('click',function(e){
     var ti=$('smp-qtitle'), tv=ti.value.trim(); if(!tv){ti.focus();return;}
     if(!PLAN.length) PLAN.push({group:'',items:[]});
     var gi=PLAN.length-1;
-    PLAN[gi].items.push({t:tv,done:false,date:'',details:$('smp-qdet').value.trim()});
+    PLAN[gi].items.push({t:tv,done:false,date:($('smp-qmonth')?$('smp-qmonth').value:''),details:$('smp-qdet').value.trim()});
     DIRTY=true; drawPlan(); save(); return;
   }
   if(!t){ var o=e.target.closest('[data-open]'); if(o&&!EDIT){var k=o.getAttribute('data-open');OPEN[k]=!OPEN[k];drawPlan();} return; }
