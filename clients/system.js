@@ -20,6 +20,11 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '@media(max-width:860px){.pfp-namerow{gap:12px}.pfp-clogo{width:52px;height:52px;border-radius:14px;padding:6px}}'+
  '.pfp-logoset{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.pfp-logoset .pfp-clogo{background:#f4f4f4}.pfp-logoset .pfp-nologo{font-size:13px;color:#888}'+
  '.pfp-upl{display:inline-flex;align-items:center;border:1.5px solid #111;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;background:#fff}.pfp-upl input{display:none}'+
+ '.pfp-crop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px}'+
+ '.pfp-cropbox{background:#fff;border-radius:24px;padding:24px;width:340px;max-width:100%;font-family:Inter,-apple-system,sans-serif;color:#111}.pfp-cropbox h3{margin:0 0 4px;font-size:20px;font-weight:600}.pfp-cropbox p{margin:0 0 14px;font-size:13px;color:#777}'+
+ '.pfp-cropview{position:relative;width:280px;height:280px;margin:0 auto;border-radius:18px;overflow:hidden;cursor:grab;touch-action:none;background:#fff;background-image:linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%),linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%);background-size:16px 16px;background-position:0 0,8px 8px;box-shadow:inset 0 0 0 1.5px #111}'+
+ '.pfp-cropview img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}'+
+ '.pfp-zoom{width:100%;margin:16px 0 6px;accent-color:#111}.pfp-cropbtns{display:flex;justify-content:flex-end;gap:12px;align-items:center;margin-top:8px}.pfp-cropbtns .smp-open{border:0;cursor:pointer;font-family:inherit}'+
  '#smp-todolist .smp-chev,#smp-todolist .smp-idet,#smp-todolist .smp-detedit{display:none !important}#smp-todolist .smp-item{cursor:default}#smp-todolist .smp-iwrap.open .smp-item{border-radius:16px}'+
  '.pfp-typesel label:has(input:checked){border-color:#111;box-shadow:0 0 0 1px #111}'+
  '.pfp-xrow{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr auto;gap:8px;margin-bottom:8px}@media(max-width:860px){.pfp-xrow{grid-template-columns:1fr 1fr}}';
@@ -437,8 +442,8 @@ function drawSettings(){
     '<div class="smp-efield"><label>Subtitle</label><input class="smp-in" name="subtitle" value="'+esc(c.subtitle||'')+'"></div>'+
     '<h3 class="pfp-sh">Client logo</h3><div class="pfp-logoset">'+(c.logo?'<span class="pfp-clogo"><img src="'+esc(c.logo)+'" alt=""></span>':'<span class="pfp-nologo">No logo yet</span>')+
       '<label class="pfp-upl">'+(c.logo?'Change logo':'Upload logo')+'<input type="file" accept="image/*" data-logo="1"></label>'+
-      (c.logo?'<button type="button" class="pfp-link red" data-act="logodel">Remove</button>':'')+'</div>'+
-      '<p class="smp-muted">Shows next to the client name at the top. Saves by itself when you upload.</p>'+
+      (c.logo?'<button type="button" class="pfp-upl" data-act="logoedit">Crop / edit</button><button type="button" class="pfp-link red" data-act="logodel">Remove</button>':'')+'</div>'+
+      '<p class="smp-muted">Shows next to the client name at the top. After choosing an image you can crop it, then press Save logo.</p>'+
     '<h3 class="pfp-sh">Package numbers (top boxes)</h3>'+stats.slice(0,3).map(function(s,i){ return '<div class="pfp-g2s">'+f('Number','sv'+i,s.v,'e.g. 40+')+f('Label','sl'+i,s.l,'e.g. Social pieces / month')+'</div>'; }).join('')+
     '<h3 class="pfp-sh">Socials & website</h3><div class="pfp-g2">'+Object.keys(SOCNAMES).map(function(k){ return f(SOCNAMES[k],'so_'+k,ok(so[k])?so[k]:'','Paste link'); }).join('')+'</div>'+
     '<h3 class="pfp-sh">Google Drive folders</h3><div id="pfp-drv">'+drives.map(function(d,i){ return '<div class="pfp-g3">'+f('Name','dt'+i,d.t)+f('Description','dd'+i,d.d)+f('Link','du'+i,d.url,'Paste link')+'<button type="button" class="smp-x" data-act="drvdel" data-i="'+i+'">✕</button></div>'; }).join('')+'</div>'+
@@ -489,16 +494,47 @@ setInterval(refresh, 20000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
 
 /* ---------- events ---------- */
-function shrinkLogo(file, cb){
+function readSrc(file, cb){
   var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){
-    var m=Math.min(1, 320/Math.max(im.width, im.height)), w=Math.max(1,Math.round(im.width*m)), h=Math.max(1,Math.round(im.height*m));
+    var m=Math.min(1, 600/Math.max(im.width, im.height)), w=Math.max(1,Math.round(im.width*m)), h=Math.max(1,Math.round(im.height*m));
     var cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(im,0,0,w,h);
-    var u=cv.toDataURL('image/png'); if(u.length>60000) u=cv.toDataURL('image/webp',0.85); cb(u);
+    var u=cv.toDataURL('image/png'); if(u.length>45000) u=cv.toDataURL('image/webp',0.85); cb(u);
   }; im.onerror=function(){ toast('Could not read that image'); }; im.src=rd.result; }; rd.readAsDataURL(file);
+}
+function saveLogo(logo, src){
+  collectSettings(); S.cfg.logo=logo; S.cfg.logoSrc=src; toast(logo?'Saving logo…':'Removing logo…');
+  api('saveConfig',{clientId:S.cid, config:S.cfg}).then(function(r){ if(r.ok){ toast(logo?'Logo saved':'Logo removed'); var y=window.scrollY; renderPortal(); window.scrollTo(0,y); } else toast(r.error||'Not saved'); }).catch(function(){ toast('Not saved — check connection'); });
+}
+function openCrop(src){
+  var V=280, OUT=320, im=new Image();
+  im.onload=function(){
+    var W=im.width, H=im.height, base=V/Math.max(W,H), z=1, ox=0, oy=0;
+    var ov=document.createElement('div'); ov.className='pfp-crop';
+    ov.innerHTML='<div class="pfp-cropbox"><h3>Crop logo</h3><p>Drag to move · use the slider to zoom</p><div class="pfp-cropview"><img alt=""></div>'+
+      '<input type="range" min="0.3" max="5" step="0.01" value="1" class="pfp-zoom"><div class="pfp-cropbtns"><button type="button" class="pfp-link" data-c="cancel">Cancel</button><button type="button" class="smp-open" data-c="save">Save logo</button></div></div>';
+    document.body.appendChild(ov);
+    var view=ov.querySelector('.pfp-cropview'), img=view.querySelector('img'), zr=ov.querySelector('.pfp-zoom'); img.src=src;
+    function draw(){ var sc=base*z; img.style.width=(W*sc)+'px'; img.style.height=(H*sc)+'px'; img.style.left=(V/2-W*sc/2+ox)+'px'; img.style.top=(V/2-H*sc/2+oy)+'px'; }
+    draw();
+    zr.oninput=function(){ z=+zr.value; draw(); };
+    var drag=null;
+    view.addEventListener('pointerdown',function(e){ drag={x:e.clientX,y:e.clientY,ox:ox,oy:oy}; view.setPointerCapture(e.pointerId); e.preventDefault(); });
+    view.addEventListener('pointermove',function(e){ if(!drag) return; ox=drag.ox+e.clientX-drag.x; oy=drag.oy+e.clientY-drag.y; draw(); });
+    view.addEventListener('pointerup',function(){ drag=null; });
+    view.addEventListener('wheel',function(e){ e.preventDefault(); z=Math.min(5,Math.max(0.3,z*(e.deltaY<0?1.06:0.94))); zr.value=z; draw(); },{passive:false});
+    ov.addEventListener('click',function(e){
+      var c=e.target.getAttribute && e.target.getAttribute('data-c'); if(!c && e.target!==ov) return;
+      if(c==='save'){ var r=OUT/V, sc=base*z, cv=document.createElement('canvas'); cv.width=OUT; cv.height=OUT;
+        cv.getContext('2d').drawImage(im,(V/2-W*sc/2+ox)*r,(V/2-H*sc/2+oy)*r,W*sc*r,H*sc*r);
+        var u=cv.toDataURL('image/png'); if(u.length>60000) u=cv.toDataURL('image/webp',0.9); saveLogo(u, src); }
+      ov.remove();
+    });
+  };
+  im.src=src;
 }
 root.addEventListener('change', function(e){
   var t=e.target, f, P;
-  if(t.hasAttribute && t.hasAttribute('data-logo') && t.files && t.files[0]){ collectSettings(); shrinkLogo(t.files[0], function(u){ S.cfg.logo=u; toast('Saving logo…'); api('saveConfig',{clientId:S.cid, config:S.cfg}).then(function(r){ if(r.ok){ toast('Logo saved'); var y=window.scrollY; renderPortal(); window.scrollTo(0,y); } else toast(r.error||'Logo not saved'); }).catch(function(){ toast('Logo not saved — check connection'); }); }); return; }
+  if(t.hasAttribute && t.hasAttribute('data-logo') && t.files && t.files[0]){ readSrc(t.files[0], openCrop); t.value=''; return; }
   if(t.name==='ptype' && TYPES[t.value]){ f=t.form; P=TYPES[t.value].sections; Object.keys(P).forEach(function(k){ var cb=f.elements['sec_'+k]; if(cb) cb.checked=P[k]; }); }
 });
 root.addEventListener('input', function(e){
@@ -544,7 +580,8 @@ root.addEventListener('click', function(e){
   if(act==='cancelplan'){ S.addPlan=null; drawPlan(); return; }
   if(act==='addnote'){ S.adding.note=!S.adding.note; drawNotes(); return; }
   if(act==='addinspo'){ S.adding.inspo=!S.adding.inspo; drawInspo(); return; }
-  if(act==='logodel'){ collectSettings(); S.cfg.logo=''; api('saveConfig',{clientId:S.cid, config:S.cfg}).then(function(r){ toast(r.ok?'Logo removed':(r.error||'Not saved')); var y=window.scrollY; renderPortal(); window.scrollTo(0,y); }); return; }
+  if(act==='logodel'){ saveLogo('', ''); return; }
+  if(act==='logoedit'){ openCrop(S.cfg.logoSrc||S.cfg.logo); return; }
   if(act==='drvadd'){ collectSettings(); S.cfg.drives=(S.cfg.drives||[]).concat([{t:'',d:'',url:''}]); drawSettings(); return; }
   if(act==='drvdel'){ collectSettings(); S.cfg.drives.splice(+t.getAttribute('data-i'),1); drawSettings(); return; }
   if(act==='delclient'){
