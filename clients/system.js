@@ -25,6 +25,14 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.pfp-cropview{position:relative;width:280px;height:280px;margin:0 auto;border-radius:18px;overflow:hidden;cursor:grab;touch-action:none;background:#fff;background-image:linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%),linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%);background-size:16px 16px;background-position:0 0,8px 8px;box-shadow:inset 0 0 0 1.5px #111}'+
  '.pfp-cropview img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}'+
  '.pfp-zoom{width:100%;margin:16px 0 6px;accent-color:#111}.pfp-cropbtns{display:flex;justify-content:flex-end;gap:12px;align-items:center;margin-top:8px}.pfp-cropbtns button{font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border-radius:999px;padding:10px 20px}.pfp-cropbtns [data-c=cancel]{background:#fff;border:1.5px solid #111;color:#111}.pfp-cropbtns [data-c=save]{background:#2e9e5b;border:0;color:#fff}'+
+ '.pfp-caltabs button{width:auto !important;padding:6px 14px !important}.pfp-calhead{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 14px}.pfp-calhead h3{margin:0;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:22px}'+
+ '.pfp-post{background:#f4f4f4;border-radius:18px;padding:16px 18px;margin-bottom:10px}.pfp-post.editing{background:#fff;box-shadow:0 0 0 1.5px #111}.pfp-post h4{margin:6px 0 4px;font-size:16px;font-weight:600}'+
+ '.pfp-pmeta{display:flex;align-items:center;gap:10px;font-size:13px;color:#6b6b6b}.pfp-pmeta b{color:#111;font-weight:600}'+
+ '.pfp-cap{white-space:pre-wrap;font-size:14px;line-height:1.55;margin:0;color:#111}'+
+ '.pfp-pnotes{margin-top:10px;display:flex;flex-direction:column;gap:6px}.pfp-pnote{background:#fff;border-radius:12px;padding:8px 12px}.pfp-pnote p{margin:0;font-size:13px;white-space:pre-wrap}.pfp-pnote small{font-size:11px;color:#888}'+
+ '.pfp-pbtns{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.pfp-pbtns .smp-open{border:0;cursor:pointer;font-family:inherit}'+
+ '.pfp-post.editing .smp-in,.pfp-pnform .smp-in{width:100%;box-sizing:border-box;margin-top:8px;display:block}.pfp-post textarea.smp-in{min-height:110px;resize:vertical;line-height:1.5}'+
+ '.pfp-pg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.pfp-pg3 .smp-in{margin-top:0 !important}@media(max-width:860px){.pfp-pg3{grid-template-columns:1fr}}'+
  '#smp-todolist .smp-chev,#smp-todolist .smp-idet,#smp-todolist .smp-detedit{display:none !important}#smp-todolist .smp-item{cursor:default}#smp-todolist .smp-iwrap.open .smp-item{border-radius:16px}'+
  '.pfp-typesel label:has(input:checked){border-color:#111;box-shadow:0 0 0 1px #111}'+
  '.pfp-xrow{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr auto;gap:8px;margin-bottom:8px}@media(max-width:860px){.pfp-xrow{grid-template-columns:1fr 1fr}}';
@@ -155,7 +163,7 @@ function defaultMonths(){
   return names.map(function(n){ return {name:n+' '+y, status:'tbc', shoot:'TBC', location:'TBC', delivery:'TBC', focus:[], drive:''}; });
 }
 function openClient(id, pre){
-  S.cid = id; S.open={}; S.cur=0; S.dirty=false; S.edit={plan:false,months:false,inspo:false,notes:false,library:false,logins:false,calendar:false,ads:false,results:false}; S.showpw={}; S.adding={note:false,inspo:false};
+  S.cid = id; S.open={}; S.cur=0; S.dirty=false; S.edit={plan:false,months:false,inspo:false,notes:false,library:false,logins:false,calendar:false,ads:false,results:false,cal:false}; S.calEdit=null; S.calNote=null; S.showpw={}; S.adding={note:false,inspo:false};
   if(!pre) shell((S.me?topbar():'')+'<div class="pfp-loading">Loading portal…</div>');
   (pre ? Promise.resolve({ok:true, config:pre.config, data:pre.data}) : api('getClient',{clientId:id})).then(function(r){
     if(!r.ok){ shell(topbar()+'<div class="pfp-loading">'+esc(r.error||'Could not load')+'</div>'); return; }
@@ -245,7 +253,8 @@ function renderPortal(){
     (sec('process')?'<a href="#smp-process">↻ Process</a>':'')+
     (sec('plan')?'<a href="#smp-todo">✓ Our Plan</a>':'')+
     (sec('roadmap')?'<a href="#smp-plan">▦ '+roadYear()+' Roadmap</a>':'')+
-    ['calendar','ads','results'].map(function(k){ return sec(k)?'<a href="#pfp-xs-'+k+'">'+XT[k].icon+' '+XT[k].title+'</a>':''; }).join('')+
+    (sec('calendar')?'<a href="#pfp-xs-calendar">◷ Posting Calendar</a>':'')+
+    ['ads','results'].map(function(k){ return sec(k)?'<a href="#pfp-xs-'+k+'">'+XT[k].icon+' '+XT[k].title+'</a>':''; }).join('')+
     (sec('drive')?'<a href="#smp-drive">▤ Google Drive</a>':'')+
     (sec('library')?'<a href="#smp-library">▶ '+esc(c.libraryTitle||'Library')+'</a>':'')+
     (sec('agreement')?'<a href="#smp-terms">✎ Agreement</a>':'')+
@@ -262,7 +271,8 @@ function renderPortal(){
     (sec('process')?'<section id="smp-process" class="smp-sec smp-compact"><h2>How Each Month Works</h2><div class="smp-flow">'+proc().map(function(s,i){return (i?'<span class="smp-farr">→</span>':'')+'<div class="smp-fstep" title="'+esc(s.d)+'"><i>'+(i+1)+'</i><div>'+esc(s.t)+'<small>'+esc(s.w)+'</small></div></div>';}).join('')+'</div></section>':'')+
     (sec('plan')?'<section id="smp-todo" class="smp-sec smp-main-plan"><div class="smp-planhead"><h2>Our Plan</h2><div class="smp-prog"><div class="smp-bar"><i id="smp-barfill"></i></div><span id="smp-progtxt"></span>'+'<button class="smp-editbtn" id="smp-editbtn">✎ Edit</button>'+'</div></div><div id="smp-todolist"></div></section>':'')+
     (sec('roadmap')?'<section id="smp-plan" class="smp-sec"><div class="smp-planhead"><h2>'+roadYear()+' Roadmap</h2>'+edit('smp-editm')+'</div><div class="smp-tabs" id="smp-tabs"></div><div class="smp-month" id="smp-month"></div></section>':'')+
-    ['calendar','ads','results'].map(function(k){ return sec(k)?'<section id="pfp-xs-'+k+'" class="smp-sec"><div class="smp-planhead"><h2>'+XT[k].title+'</h2>'+edit('pfp-xe-'+k)+'</div><div id="pfp-x-'+k+'"></div></section>':''; }).join('')+
+    (sec('calendar')?'<section id="pfp-xs-calendar" class="smp-sec"><div class="smp-planhead"><h2>Posting Calendar</h2>'+(A?'<button class="smp-editbtn" data-act="calmonth">+ Month</button>':'')+'</div><div id="pfp-cal"></div></section>':'')+
+    ['ads','results'].map(function(k){ return sec(k)?'<section id="pfp-xs-'+k+'" class="smp-sec"><div class="smp-planhead"><h2>'+XT[k].title+'</h2>'+edit('pfp-xe-'+k)+'</div><div id="pfp-x-'+k+'"></div></section>':''; }).join('')+
     (sec('drive')?'<section id="smp-drive" class="smp-sec"><h2>Google Drive</h2><div class="smp-grid2" id="smp-drives"></div></section>':'')+
     (sec('library')?'<section id="smp-library" class="smp-sec"><div class="smp-planhead"><h2>'+esc(c.libraryTitle||'Library')+'</h2>'+edit('smp-editl')+'</div><div id="smp-lib"></div></section>':'')+
     (sec('agreement')?'<section id="smp-terms" class="smp-sec"><h2>Agreement</h2><div id="smp-agree"></div></section>':'')+
@@ -278,7 +288,65 @@ function renderPortal(){
   bindNav();
 }
 
-function drawXAll(){ ['calendar','ads','results'].forEach(function(k){ if(sec(k)) drawX(k); }); }
+function drawXAll(){ ['ads','results'].forEach(function(k){ if(sec(k)) drawX(k); }); if(sec('calendar')) drawCal(); }
+/* ---------- posting calendar (months → posts with captions, client edits + notes) ---------- */
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var CAL_ST=['planned','scheduled','posted'];
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function calLock(){ S.edit.cal=!!(S.calEdit||S.calNote); }
+function drawCal(){
+  var box=$('pfp-cal'); if(!box) return; var A=isAdmin(), C=S.data.cal||(S.data.cal=[]);
+  if(!C.length){ box.innerHTML='<span class="smp-muted">'+(A?'No months yet — press + Month to start.':'Posts will be added soon.')+'</span>'; return; }
+  if(!C.some(function(m){ return m.id===S.calCur; })) S.calCur=C[C.length-1].id;
+  var m=C.filter(function(x){ return x.id===S.calCur; })[0], P=m.posts||(m.posts=[]);
+  var h='<div class="smp-tabs pfp-caltabs">'+C.map(function(x){ return '<button class="'+(x.id===m.id?'on':'')+'" data-act="calm" data-id="'+esc(x.id)+'">'+esc(x.name)+'</button>'; }).join('')+'</div>';
+  h+='<div class="pfp-calhead"><h3>'+esc(m.name)+'</h3><span class="smp-muted" style="margin:0">'+P.length+' post'+(P.length===1?'':'s')+'</span></div>';
+  h+= P.length ? P.map(function(p){
+    var head='<div class="pfp-pmeta">'+(p.date?'<b>'+esc(p.date)+'</b>':'')+(p.platform?'<span>'+esc(p.platform)+'</span>':'')+'<span style="flex:1"></span>'+chip(p.status||'planned')+'</div>';
+    if(S.calEdit===p.id){
+      return '<div class="pfp-post editing">'+
+        (A?'<div class="pfp-pg3"><input class="smp-in" id="pfp-ce-date" value="'+esc(p.date||'')+'" placeholder="Date (e.g. Dec 18)"><input class="smp-in" id="pfp-ce-plat" value="'+esc(p.platform||'')+'" placeholder="Platform (e.g. Instagram)"><select class="smp-in" id="pfp-ce-st">'+CAL_ST.map(function(o){ return '<option value="'+o+'"'+((p.status||'planned')===o?' selected':'')+'>'+LABEL[o]+'</option>'; }).join('')+'</select></div>':head)+
+        '<input class="smp-in" id="pfp-ce-t" value="'+esc(p.t||'')+'" placeholder="Post title (e.g. Christmas reel)">'+
+        '<textarea class="smp-in" id="pfp-ce-cap" placeholder="Caption">'+esc(p.caption||'')+'</textarea>'+
+        '<div class="pfp-pbtns">'+(A?'<button class="pfp-link red" data-act="calpdel" data-id="'+esc(p.id)+'">Delete post</button><span style="flex:1"></span>':'')+'<button class="pfp-link" data-act="calcancel">Cancel</button><button class="smp-open" data-act="calsave" data-id="'+esc(p.id)+'">Save</button></div></div>';
+    }
+    var notes=(p.notes||[]).map(function(n){ return '<div class="pfp-pnote"><p>'+esc(n.text)+'</p><small>'+esc(n.by||'')+(n.d?' · '+esc(n.d):'')+'</small></div>'; }).join('');
+    var nform=S.calNote===p.id?'<div class="pfp-pnform"><textarea class="smp-in" id="pfp-cn-txt" placeholder="Write a note about this post…"></textarea><div class="pfp-pbtns"><button class="pfp-link" data-act="calcancel">Cancel</button><button class="smp-open" data-act="calnotesave" data-id="'+esc(p.id)+'">Add note</button></div></div>':'';
+    return '<div class="pfp-post">'+head+(p.t?'<h4>'+esc(p.t)+'</h4>':'')+(p.caption?'<p class="pfp-cap">'+esc(p.caption)+'</p>':'<p class="pfp-cap smp-muted" style="margin:0">No caption yet.</p>')+
+      (notes?'<div class="pfp-pnotes">'+notes+'</div>':'')+nform+
+      (S.calNote===p.id?'':'<div class="pfp-pbtns"><button class="smp-editbtn" data-act="caledit" data-id="'+esc(p.id)+'">✎ Edit</button><button class="smp-editbtn" data-act="calnote" data-id="'+esc(p.id)+'">+ Note</button></div>')+'</div>';
+  }).join('') : '<span class="smp-muted">No posts for this month yet.</span>';
+  if(A) h+='<div class="pfp-pbtns" style="margin-top:14px"><button class="smp-add" data-act="calpadd">+ Add post</button></div><div class="pfp-pbtns"><span style="flex:1"></span><button class="pfp-link red" data-act="calmdel">Delete this month</button></div>';
+  box.innerHTML=h;
+}
+function calFind(pid){ var r=null; (S.data.cal||[]).forEach(function(m){ (m.posts||[]).forEach(function(p){ if(p.id===pid) r={m:m,p:p}; }); }); return r; }
+function calClient(op, pid, extra, okmsg){
+  var f=calFind(pid); if(!f) return; var body={clientId:S.cid, mid:f.m.id, pid:pid, op:op}; for(var k in extra) body[k]=extra[k];
+  msg('Saving…');
+  api('clientPost', body).then(function(r){ if(r.ok){ if(r.data && r.data.cal) S.data.cal=r.data.cal; S.calEdit=null; S.calNote=null; calLock(); drawCal(); saveCache(); msg('Saved ✓'); toast(okmsg); setTimeout(function(){ msg(''); },1600); } else { msg(''); toast(r.error||'Not saved'); } }).catch(function(){ msg(''); toast('Not saved — check connection'); });
+}
+function calAct(act, t){
+  var A=isAdmin(), id=t.getAttribute('data-id'), C=S.data.cal||(S.data.cal=[]), f;
+  if(act==='calm'){ S.calCur=id; S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
+  if(act==='calmonth' && A){ var last=C[C.length-1], d=new Date(), mi=d.getMonth(), y=d.getFullYear();
+    if(last && last.mi!=null){ mi=last.mi+1; y=last.y; if(mi>11){ mi=0; y++; } }
+    var nm={id:uid(), name:MONTHS[mi]+' '+y, mi:mi, y:y, posts:[]}; C.push(nm); S.calCur=nm.id; S.dirty=true; save(); drawCal(); return true; }
+  if(act==='calmdel' && A){ var cm=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!cm || !confirm('Delete '+cm.name+' and all its posts?')) return true; S.data.cal=C.filter(function(x){ return x!==cm; }); S.dirty=true; save(); drawCal(); return true; }
+  if(act==='calpadd' && A){ var m=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!m) return true; var np={id:uid(), date:'', platform:'Instagram', t:'', caption:'', status:'planned', notes:[]}; (m.posts=m.posts||[]).push(np); S.calEdit=np.id; S.calNote=null; calLock(); drawCal(); var ti=$('pfp-ce-date'); if(ti) ti.focus(); return true; }
+  if(act==='caledit'){ S.calEdit=id; S.calNote=null; calLock(); drawCal(); return true; }
+  if(act==='calnote'){ S.calNote=id; S.calEdit=null; calLock(); drawCal(); var tx=$('pfp-cn-txt'); if(tx) tx.focus(); return true; }
+  if(act==='calcancel'){ S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
+  if(act==='calpdel' && A){ f=calFind(id); if(!f || !confirm('Delete this post?')) return true; f.m.posts=f.m.posts.filter(function(p){ return p.id!==id; }); S.calEdit=null; calLock(); S.dirty=true; save(); drawCal(); return true; }
+  if(act==='calsave'){ f=calFind(id); if(!f) return true; var v=function(i){ var e=$(i); return e?e.value:null; };
+    if(A){ f.p.date=v('pfp-ce-date').trim(); f.p.platform=v('pfp-ce-plat').trim(); f.p.status=v('pfp-ce-st'); f.p.t=v('pfp-ce-t').trim(); f.p.caption=v('pfp-ce-cap'); S.calEdit=null; calLock(); S.dirty=true; save(); drawCal(); }
+    else calClient('edit', id, {t:v('pfp-ce-t'), caption:v('pfp-ce-cap')}, 'Post updated');
+    return true; }
+  if(act==='calnotesave'){ var nt=($('pfp-cn-txt')||{}).value||''; if(!nt.trim()){ toast('Write a note first'); return true; }
+    if(A){ f=calFind(id); if(!f) return true; (f.p.notes=f.p.notes||[]).push({text:nt.trim(), by:(S.me&&S.me.username)||'admin', d:today()}); S.calNote=null; calLock(); S.dirty=true; save(); drawCal(); }
+    else calClient('note', id, {text:nt, d:today()}, 'Note added');
+    return true; }
+  return false;
+}
 /* socials */
 var SOCNAMES={instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',youtube:'YouTube',website:'Website',google:'Google'};
 var ICONS={
@@ -481,7 +549,7 @@ function refresh(){
   var ae=document.activeElement; if(ae && root.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
   api('getClient',{clientId:S.cid}).then(function(r){
     if(!r.ok || !r.data || S.dirty) return;
-    ['plan','months','inspo','notes','library','logins','calendar','ads','results'].forEach(function(k){ if(r.data[k]) S.data[k]=r.data[k]; });
+    ['plan','months','inspo','notes','library','logins','calendar','cal','ads','results'].forEach(function(k){ if(r.data[k]) S.data[k]=r.data[k]; });
     if(sec('plan')) drawPlan(); if(sec('roadmap')) drawMonth(); if(sec('library')) drawLibrary(); if(sec('inspo')) drawInspo(); if(sec('notes')) drawNotes(); if(sec('logins')) drawLogins(); drawXAll();
     saveCache();
   }).catch(function(){});
@@ -576,6 +644,7 @@ root.addEventListener('click', function(e){
   if(act==='cancelplan'){ S.addPlan=null; drawPlan(); return; }
   if(act==='addnote'){ S.adding.note=!S.adding.note; drawNotes(); return; }
   if(act==='addinspo'){ S.adding.inspo=!S.adding.inspo; drawInspo(); return; }
+  if(act && act.indexOf('cal')===0 && calAct(act,t)) return;
   if(act==='logodel'){ saveLogo('', ''); return; }
   if(act==='logoedit'){ openCrop(S.cfg.logoSrc||S.cfg.logo); return; }
   if(act==='drvadd'){ collectSettings(); S.cfg.drives=(S.cfg.drives||[]).concat([{t:'',d:'',url:''}]); drawSettings(); return; }
@@ -720,7 +789,7 @@ function boot(){
       S.me=r.me;
       if(c){ /* already showing: just refresh quietly */
         if(isAdmin()){ S.clients=(r.bundle&&r.bundle.clients)||S.clients; if(!S.cid) showDashboard(S.clients); saveCache(); }
-        else if(r.bundle && r.bundle.client && r.bundle.client.data && !S.dirty){ var cfgChanged=JSON.stringify(S.cfg)!==JSON.stringify(r.bundle.client.config); S.cfg=r.bundle.client.config; var nd=r.bundle.client.data; ['plan','months','inspo','notes','library','logins','calendar','ads','results'].forEach(function(k){ if(nd[k]) S.data[k]=nd[k]; }); if(cfgChanged){ var y=window.scrollY; renderPortal(); window.scrollTo(0,y); } else { if(sec('plan')) drawPlan(); if(sec('roadmap')) drawMonth(); if(sec('library')) drawLibrary(); if(sec('inspo')) drawInspo(); if(sec('notes')) drawNotes(); if(sec('logins')) drawLogins(); drawXAll(); } saveCache(); }
+        else if(r.bundle && r.bundle.client && r.bundle.client.data && !S.dirty && !Object.keys(S.edit||{}).some(function(k){ return S.edit[k]; })){ var cfgChanged=JSON.stringify(S.cfg)!==JSON.stringify(r.bundle.client.config); S.cfg=r.bundle.client.config; var nd=r.bundle.client.data; ['plan','months','inspo','notes','library','logins','calendar','cal','ads','results'].forEach(function(k){ if(nd[k]) S.data[k]=nd[k]; }); if(cfgChanged){ var y=window.scrollY; renderPortal(); window.scrollTo(0,y); } else { if(sec('plan')) drawPlan(); if(sec('roadmap')) drawMonth(); if(sec('library')) drawLibrary(); if(sec('inspo')) drawInspo(); if(sec('notes')) drawNotes(); if(sec('logins')) drawLogins(); drawXAll(); } saveCache(); }
       } else useBundle(r.bundle);
     }).catch(function(e){ if(e.message!=='auth' && !c) showLogin(false,'login','Could not connect. Refresh to try again.'); });
   } else {
