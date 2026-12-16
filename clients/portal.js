@@ -62,7 +62,7 @@ var DEFAULTS = {
   order: null,          /* e.g. ['process','plan',...,'agreement'] to reorder sections */
   doneOnTop: true,       /* true = finished Our Plan items always sit at the top */
   planAddMonth: false,   /* true = month picker in the add-item box */
-  planAddAlways: false   /* true = "add item" box always visible under Our Plan */
+  planAddAlways: true    /* true = "add item" box always visible under Our Plan */
 };
 
 var S = window.PF_PORTAL || {};
@@ -166,7 +166,7 @@ function drawPlan(){
         (open?'<div class="smp-idet">'+(it.details?esc(it.details):'<span class="smp-nodet">No details yet.</span>')+'</div>':'')+'</div>';
     }).join('')+'</div>';
   }).join('');
-  if(EDIT || DATA.planAddAlways) h += '<div class="smp-qtask"><div class="smp-qrow"><input class="smp-in" id="smp-qtitle" placeholder="New item">'+(DATA.planAddMonth?'<select class="smp-in" id="smp-qmonth"><option value="">Month</option>'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map(function(m){return '<option>'+m+'</option>';}).join('')+'</select>':'')+'</div><textarea class="smp-in" id="smp-qdet" placeholder="Details (optional)"></textarea><button class="smp-open" id="smp-qtadd" type="button">+ Add</button></div>';
+  if(EDIT || DATA.planAddAlways) h += '<div class="smp-qtask"><div class="smp-qrow"><input class="smp-in" id="smp-qtitle" placeholder="New task">'+(DATA.planAddMonth?'<select class="smp-in" id="smp-qmonth"><option value="">Month</option>'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map(function(m){return '<option>'+m+'</option>';}).join('')+'</select>':'')+'</div><textarea class="smp-in" id="smp-qdet" placeholder="Details (optional)"></textarea><button class="smp-open" id="smp-qtadd" type="button">+ Add task</button></div>';
   box.innerHTML = h;
   var pct = tot?Math.round(dn/tot*100):0;
   $('smp-barfill').style.width = pct+'%';
