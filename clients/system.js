@@ -15,6 +15,11 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.smp-chip.c-scheduled{background:#e8f0ff;color:#2457c5}.smp-chip.c-posted,.smp-chip.c-active{background:#e3f5ea;color:#1f7a45}.smp-chip.c-paused{background:#fff4e0;color:#a26300}.smp-chip.c-ended{background:#eee;color:#666}'+
  '.pfp-typesel{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}.pfp-typesel label{flex:1;min-width:180px;border:1px solid #ddd;border-radius:14px;padding:12px 14px;cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:center;background:#fff}'+
  '.pfp-addform .pfp-typesel{grid-column:1/-1}'+
+ '.pfp-namerow{display:flex;align-items:center;gap:18px}.pfp-namerow h1{margin:0}'+
+ '.pfp-clogo{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:18px;background:#fff;padding:8px;box-sizing:border-box}.pfp-clogo img{max-width:100%;max-height:100%;object-fit:contain;display:block}'+
+ '@media(max-width:860px){.pfp-namerow{gap:12px}.pfp-clogo{width:52px;height:52px;border-radius:14px;padding:6px}}'+
+ '.pfp-logoset{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.pfp-logoset .pfp-clogo{background:#f4f4f4}.pfp-logoset .pfp-nologo{font-size:13px;color:#888}'+
+ '.pfp-upl{display:inline-flex;align-items:center;border:1.5px solid #111;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;background:#fff}.pfp-upl input{display:none}'+
  '#smp-todolist .smp-chev,#smp-todolist .smp-idet,#smp-todolist .smp-detedit{display:none !important}#smp-todolist .smp-item{cursor:default}#smp-todolist .smp-iwrap.open .smp-item{border-radius:16px}'+
  '.pfp-typesel label:has(input:checked){border-color:#111;box-shadow:0 0 0 1px #111}'+
  '.pfp-xrow{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr auto;gap:8px;margin-bottom:8px}@media(max-width:860px){.pfp-xrow{grid-template-columns:1fr 1fr}}';
@@ -246,7 +251,7 @@ function renderPortal(){
   var edit = function(id){ return A ? '<button class="smp-editbtn" id="'+id+'">✎ Edit</button>' : ''; };
   var h = topbar()+
     '<header class="smp-hero"><div class="smp-logorow"><img class="smp-logo" src="'+LOGO+'" alt="Perspective Film"><span class="smp-owner">Perspective Film</span></div>'+
-    '<div class="smp-eyebrow">Client Portal'+(c.type?' · '+esc(typeLabel(c.type)):'')+'</div><h1>'+esc(c.name)+'</h1><p>'+esc(c.subtitle||'')+'</p>'+
+    '<div class="smp-eyebrow">Client Portal'+(c.type?' · '+esc(typeLabel(c.type)):'')+'</div><div class="pfp-namerow">'+(c.logo?'<span class="pfp-clogo"><img src="'+esc(c.logo)+'" alt=""></span>':'')+'<h1>'+esc(c.name)+'</h1></div><p>'+esc(c.subtitle||'')+'</p>'+
     ((c.stats||[]).filter(function(s){return s && s.v;}).length?'<div class="smp-stats" style="grid-template-columns:repeat('+Math.min(3,(c.stats||[]).filter(function(s){return s&&s.v;}).length)+',1fr)">'+(c.stats||[]).filter(function(s){return s && s.v;}).map(function(s){return '<div class="smp-stat"><b>'+esc(s.v)+'</b><span>'+esc(s.l)+'</span></div>';}).join('')+'</div>':'')+
     '<div class="smp-socials" id="smp-socials"></div></header>'+
     (sec('process')?'<section id="smp-process" class="smp-sec smp-compact"><h2>How Each Month Works</h2><div class="smp-flow">'+proc().map(function(s,i){return (i?'<span class="smp-farr">→</span>':'')+'<div class="smp-fstep" title="'+esc(s.d)+'"><i>'+(i+1)+'</i><div>'+esc(s.t)+'<small>'+esc(s.w)+'</small></div></div>';}).join('')+'</div></section>':'')+
@@ -430,6 +435,10 @@ function drawSettings(){
     '<h3 class="pfp-sh">Package</h3>'+typePicker(c.type||'','ptype')+'<p class="smp-muted" style="margin-top:8px">Picking a package turns its sections on below. You can still switch any section on or off.</p>'+
     '<h3 class="pfp-sh">Basics</h3><div class="pfp-g2">'+f('Client name','name',c.name)+f('Roadmap year','year',c.year||'', String(roadYear()))+'</div>'+
     '<div class="smp-efield"><label>Subtitle</label><input class="smp-in" name="subtitle" value="'+esc(c.subtitle||'')+'"></div>'+
+    '<h3 class="pfp-sh">Client logo</h3><div class="pfp-logoset">'+(c.logo?'<span class="pfp-clogo"><img src="'+esc(c.logo)+'" alt=""></span>':'<span class="pfp-nologo">No logo yet</span>')+
+      '<label class="pfp-upl">'+(c.logo?'Change logo':'Upload logo')+'<input type="file" accept="image/*" data-logo="1"></label>'+
+      (c.logo?'<button type="button" class="pfp-link red" data-act="logodel">Remove</button>':'')+'</div>'+
+      '<p class="smp-muted">Shows next to the client name at the top. Press Save settings after uploading.</p>'+
     '<h3 class="pfp-sh">Package numbers (top boxes)</h3>'+stats.slice(0,3).map(function(s,i){ return '<div class="pfp-g2s">'+f('Number','sv'+i,s.v,'e.g. 40+')+f('Label','sl'+i,s.l,'e.g. Social pieces / month')+'</div>'; }).join('')+
     '<h3 class="pfp-sh">Socials & website</h3><div class="pfp-g2">'+Object.keys(SOCNAMES).map(function(k){ return f(SOCNAMES[k],'so_'+k,ok(so[k])?so[k]:'','Paste link'); }).join('')+'</div>'+
     '<h3 class="pfp-sh">Google Drive folders</h3><div id="pfp-drv">'+drives.map(function(d,i){ return '<div class="pfp-g3">'+f('Name','dt'+i,d.t)+f('Description','dd'+i,d.d)+f('Link','du'+i,d.url,'Paste link')+'<button type="button" class="smp-x" data-act="drvdel" data-i="'+i+'">✕</button></div>'; }).join('')+'</div>'+
@@ -480,8 +489,16 @@ setInterval(refresh, 20000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
 
 /* ---------- events ---------- */
+function shrinkLogo(file, cb){
+  var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){
+    var m=Math.min(1, 320/Math.max(im.width, im.height)), w=Math.max(1,Math.round(im.width*m)), h=Math.max(1,Math.round(im.height*m));
+    var cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(im,0,0,w,h);
+    var u=cv.toDataURL('image/png'); if(u.length>60000) u=cv.toDataURL('image/webp',0.85); cb(u);
+  }; im.onerror=function(){ toast('Could not read that image'); }; im.src=rd.result; }; rd.readAsDataURL(file);
+}
 root.addEventListener('change', function(e){
   var t=e.target, f, P;
+  if(t.hasAttribute && t.hasAttribute('data-logo') && t.files && t.files[0]){ collectSettings(); shrinkLogo(t.files[0], function(u){ S.cfg.logo=u; drawSettings(); toast('Logo ready — press Save settings'); }); return; }
   if(t.name==='ptype' && TYPES[t.value]){ f=t.form; P=TYPES[t.value].sections; Object.keys(P).forEach(function(k){ var cb=f.elements['sec_'+k]; if(cb) cb.checked=P[k]; }); }
 });
 root.addEventListener('input', function(e){
@@ -527,6 +544,7 @@ root.addEventListener('click', function(e){
   if(act==='cancelplan'){ S.addPlan=null; drawPlan(); return; }
   if(act==='addnote'){ S.adding.note=!S.adding.note; drawNotes(); return; }
   if(act==='addinspo'){ S.adding.inspo=!S.adding.inspo; drawInspo(); return; }
+  if(act==='logodel'){ collectSettings(); S.cfg.logo=''; drawSettings(); return; }
   if(act==='drvadd'){ collectSettings(); S.cfg.drives=(S.cfg.drives||[]).concat([{t:'',d:'',url:''}]); drawSettings(); return; }
   if(act==='drvdel'){ collectSettings(); S.cfg.drives.splice(+t.getAttribute('data-i'),1); drawSettings(); return; }
   if(act==='delclient'){
