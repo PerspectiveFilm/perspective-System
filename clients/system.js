@@ -438,7 +438,7 @@ function drawSettings(){
     '<h3 class="pfp-sh">Client logo</h3><div class="pfp-logoset">'+(c.logo?'<span class="pfp-clogo"><img src="'+esc(c.logo)+'" alt=""></span>':'<span class="pfp-nologo">No logo yet</span>')+
       '<label class="pfp-upl">'+(c.logo?'Change logo':'Upload logo')+'<input type="file" accept="image/*" data-logo="1"></label>'+
       (c.logo?'<button type="button" class="pfp-link red" data-act="logodel">Remove</button>':'')+'</div>'+
-      '<p class="smp-muted">Shows next to the client name at the top. Press Save settings after uploading.</p>'+
+      '<p class="smp-muted">Shows next to the client name at the top. Saves by itself when you upload.</p>'+
     '<h3 class="pfp-sh">Package numbers (top boxes)</h3>'+stats.slice(0,3).map(function(s,i){ return '<div class="pfp-g2s">'+f('Number','sv'+i,s.v,'e.g. 40+')+f('Label','sl'+i,s.l,'e.g. Social pieces / month')+'</div>'; }).join('')+
     '<h3 class="pfp-sh">Socials & website</h3><div class="pfp-g2">'+Object.keys(SOCNAMES).map(function(k){ return f(SOCNAMES[k],'so_'+k,ok(so[k])?so[k]:'','Paste link'); }).join('')+'</div>'+
     '<h3 class="pfp-sh">Google Drive folders</h3><div id="pfp-drv">'+drives.map(function(d,i){ return '<div class="pfp-g3">'+f('Name','dt'+i,d.t)+f('Description','dd'+i,d.d)+f('Link','du'+i,d.url,'Paste link')+'<button type="button" class="smp-x" data-act="drvdel" data-i="'+i+'">✕</button></div>'; }).join('')+'</div>'+
@@ -498,7 +498,7 @@ function shrinkLogo(file, cb){
 }
 root.addEventListener('change', function(e){
   var t=e.target, f, P;
-  if(t.hasAttribute && t.hasAttribute('data-logo') && t.files && t.files[0]){ collectSettings(); shrinkLogo(t.files[0], function(u){ S.cfg.logo=u; drawSettings(); toast('Logo ready — press Save settings'); }); return; }
+  if(t.hasAttribute && t.hasAttribute('data-logo') && t.files && t.files[0]){ collectSettings(); shrinkLogo(t.files[0], function(u){ S.cfg.logo=u; toast('Saving logo…'); api('saveConfig',{clientId:S.cid, config:S.cfg}).then(function(r){ if(r.ok){ toast('Logo saved'); var y=window.scrollY; renderPortal(); window.scrollTo(0,y); } else toast(r.error||'Logo not saved'); }).catch(function(){ toast('Logo not saved — check connection'); }); }); return; }
   if(t.name==='ptype' && TYPES[t.value]){ f=t.form; P=TYPES[t.value].sections; Object.keys(P).forEach(function(k){ var cb=f.elements['sec_'+k]; if(cb) cb.checked=P[k]; }); }
 });
 root.addEventListener('input', function(e){
@@ -544,7 +544,7 @@ root.addEventListener('click', function(e){
   if(act==='cancelplan'){ S.addPlan=null; drawPlan(); return; }
   if(act==='addnote'){ S.adding.note=!S.adding.note; drawNotes(); return; }
   if(act==='addinspo'){ S.adding.inspo=!S.adding.inspo; drawInspo(); return; }
-  if(act==='logodel'){ collectSettings(); S.cfg.logo=''; drawSettings(); return; }
+  if(act==='logodel'){ collectSettings(); S.cfg.logo=''; api('saveConfig',{clientId:S.cid, config:S.cfg}).then(function(r){ toast(r.ok?'Logo removed':(r.error||'Not saved')); var y=window.scrollY; renderPortal(); window.scrollTo(0,y); }); return; }
   if(act==='drvadd'){ collectSettings(); S.cfg.drives=(S.cfg.drives||[]).concat([{t:'',d:'',url:''}]); drawSettings(); return; }
   if(act==='drvdel'){ collectSettings(); S.cfg.drives.splice(+t.getAttribute('data-i'),1); drawSettings(); return; }
   if(act==='delclient'){
