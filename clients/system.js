@@ -233,12 +233,12 @@ function renderPortal(){
     (sec('process')?'<a href="#smp-process">↻ Process</a>':'')+
     (sec('plan')?'<a href="#smp-todo">✓ Our Plan</a>':'')+
     (sec('roadmap')?'<a href="#smp-plan">▦ '+roadYear()+' Roadmap</a>':'')+
+    ['calendar','ads','results'].map(function(k){ return sec(k)?'<a href="#pfp-xs-'+k+'">'+XT[k].icon+' '+XT[k].title+'</a>':''; }).join('')+
     (sec('drive')?'<a href="#smp-drive">▤ Google Drive</a>':'')+
     (sec('library')?'<a href="#smp-library">▶ '+esc(c.libraryTitle||'Library')+'</a>':'')+
     (sec('agreement')?'<a href="#smp-terms">✎ Agreement</a>':'')+
     (sec('inspo')?'<a href="#smp-inspo">★ Inspiration</a>':'')+
     (sec('notes')?'<a href="#smp-notes">✎ '+esc(c.notesTitle||'Notes')+'</a>':'')+
-    ['calendar','ads','results'].map(function(k){ return sec(k)?'<a href="#pfp-xs-'+k+'">'+XT[k].icon+' '+XT[k].title+'</a>':''; }).join('')+
     (sec('logins')?'<a href="#smp-logins">⚿ Logins</a>':'')+
     (A?'<a href="#smp-settings">⚙ Settings</a>':'');
   var edit = function(id){ return A ? '<button class="smp-editbtn" id="'+id+'">✎ Edit</button>' : ''; };
@@ -540,7 +540,7 @@ root.addEventListener('click', function(e){
   if(t.id==='smp-editn'){ S.edit.notes=!S.edit.notes; drawNotes(); if(!S.edit.notes){ S.dirty=true; save(); } return; }
   if(t.id==='smp-editl'){ S.edit.library=!S.edit.library; drawLibrary(); if(!S.edit.library){ S.dirty=true; save(); } return; }
   if(t.id==='smp-editg'){ S.edit.logins=!S.edit.logins; drawLogins(); if(!S.edit.logins){ S.dirty=true; save(); } return; }
-  if(t.id && t.id.indexOf('pfp-xe-')===0){ k=t.id.slice(7); S.edit[k]=!S.edit[k]; drawX(k); if(!S.edit[k]){ S.dirty=true; save(); } return; }
+  if(t.id && t.id.indexOf('pfp-xe-')===0){ k=t.id.slice(7); S.edit[k]=!S.edit[k]; if(!S.edit[k]) d[k]=(d[k]||[]).filter(function(r){ return Object.keys(r).some(function(f){ return f!=='status' && String(r[f]).trim(); }); }); drawX(k); if(!S.edit[k]){ S.dirty=true; save(); } return; }
   if(t.hasAttribute('data-pwshow')){ k=+t.getAttribute('data-pwshow'); S.showpw[k]=!S.showpw[k]; drawLogins(); return; }
   if(t.hasAttribute('data-cp')){ var cv=t.getAttribute('data-cp'), lx=(d.logins||[])[+cv.slice(1)]||{}, val=cv[0]==='u'?lx.u:lx.p; try{ navigator.clipboard.writeText(val||'').then(function(){ var o=t.textContent; t.textContent='Copied'; setTimeout(function(){ t.textContent=o; },1200); }); }catch(err){} return; }
   /* plan */
