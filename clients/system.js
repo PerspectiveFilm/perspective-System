@@ -14,7 +14,7 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
 (function(){ var st=document.createElement('style'); st.textContent=
  '.smp-chip.c-scheduled{background:#e8f0ff;color:#2457c5}.smp-chip.c-posted,.smp-chip.c-active{background:#e3f5ea;color:#1f7a45}.smp-chip.c-paused{background:#fff4e0;color:#a26300}.smp-chip.c-ended{background:#eee;color:#666}'+
  '.pfp-typesel{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}.pfp-typesel label{flex:1;min-width:180px;border:1px solid #ddd;border-radius:14px;padding:12px 14px;cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:center;background:#fff}'+
- '.pfp-addform .pfp-typesel{flex-basis:100%;width:100%}.pfp-addform{flex-wrap:wrap}'+
+ '.pfp-addform .pfp-typesel{grid-column:1/-1}'+
  '.pfp-typesel label:has(input:checked){border-color:#111;box-shadow:0 0 0 1px #111}'+
  '.pfp-xrow{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr auto;gap:8px;margin-bottom:8px}@media(max-width:860px){.pfp-xrow{grid-template-columns:1fr 1fr}}';
  document.head.appendChild(st); })();
