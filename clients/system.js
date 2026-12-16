@@ -28,6 +28,21 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.pfp-mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.pfp-mcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#f4f4f4;border:0;border-radius:18px;padding:16px 18px;cursor:pointer;font-family:inherit;text-align:left;color:#111;transition:.2s}.pfp-mcard:hover{background:#e9e9e9}.pfp-mcard b{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:20px}.pfp-mcard span{font-size:13px;color:#6b6b6b}.pfp-mcard i{font-style:normal;margin-top:8px;font-size:12px;font-weight:600;background:#2e9e5b;color:#fff;border-radius:999px;padding:5px 14px}'+
  '.pfp-calmod{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}.pfp-calbg{position:fixed;inset:0;background:rgba(0,0,0,.5)}.pfp-calwin{position:relative;background:#fff;border-radius:24px;padding:26px 28px;width:760px;max-width:100%;box-sizing:border-box;font-family:Inter,-apple-system,sans-serif;color:#111;box-shadow:0 20px 60px rgba(0,0,0,.25)}'+
  '.pfp-calx{border:0;background:#f0f0f0;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:15px;flex-shrink:0}.pfp-calwin .pfp-calhead{align-items:center}@media(max-width:860px){.pfp-calmod{padding:12px 8px}.pfp-calwin{padding:18px 16px;border-radius:20px}}'+
+ '.pfp-calwin{width:900px !important}.pfp-calhead h3{font-size:34px !important}.pfp-eyb{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#888;margin-bottom:4px}.pfp-cnt{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#888}.pfp-calwin .pfp-calhead{align-items:flex-start !important;margin-bottom:22px}'+
+ '.pfp-glh{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:10px}.pfp-glh h4,.pfp-sch{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:22px;margin:0}.pfp-sch{margin:26px 0 12px}'+
+ '.pfp-leg{display:flex;gap:14px;font-size:12px;color:#555}.pfp-leg span{display:flex;align-items:center;gap:6px}.pfp-leg i{width:12px;height:12px;border-radius:4px;display:inline-block}'+
+ '.t-photo{background:#e6e6e6}.t-video{background:#111}.t-carousel{background:#fff;box-shadow:inset 0 0 0 1.5px #111}'+
+ '.pfp-grid{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid #e4e4e4;border-radius:16px;overflow:hidden}.pfp-gd{font-size:10px;letter-spacing:1.5px;text-align:center;padding:8px 0;color:#888;background:#fafafa;border-bottom:1px solid #e4e4e4}'+
+ '.pfp-gc{min-height:74px;border-right:1px solid #eee;border-bottom:1px solid #eee;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;box-sizing:border-box}.pfp-gc:nth-child(7n){border-right:0}.pfp-gc small{position:absolute;top:5px;left:7px;font-size:10px;color:#999}'+
+ '.pfp-gc[data-act]{cursor:pointer}.pfp-gc b{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:15px}.pfp-gc em{font-style:normal;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;opacity:.7}.pfp-gc.t-video{color:#fff}.pfp-gc.t-video small{color:#aaa}.pfp-gc.empty{background:#fcfcfc}'+
+ '.pfp-mnote{width:100%;box-sizing:border-box;margin-top:12px;min-height:52px;font-size:13px}.pfp-mnotev{margin:12px 0 0;font-size:13px;font-style:italic;color:#555;text-align:center}'+
+ '.pfp-pcs{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.pfp-pcs{grid-template-columns:1fr}.pfp-gc{min-height:54px;padding:4px}.pfp-gc b{font-size:12px}.pfp-gc em{display:none}}'+
+ '.pfp-pc{border:1px solid #e4e4e4;border-radius:18px;overflow:hidden;background:#fff;scroll-margin-top:20px}.pfp-pc.editing{box-shadow:0 0 0 1.5px #111}.pfp-pch{background:#111;color:#fff;text-align:center;font-size:11px;letter-spacing:2px;padding:9px 0}.pfp-pch b{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:18px;letter-spacing:0;margin:0 4px}'+
+ '.pfp-pcb{padding:14px 16px}.pfp-pcm{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1.5px;font-weight:600;margin-bottom:10px}.pfp-tb{font-style:normal;font-size:10px;letter-spacing:1px;text-transform:uppercase;border-radius:999px;padding:3px 10px}.pfp-tb.t-video{color:#fff}'+
+ '.pfp-chipbtn{border:1.5px solid #111;background:#fff;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:inherit;color:#111}'+
+ '.pfp-media{margin-top:12px;display:grid;gap:6px}.pfp-media.multi{grid-template-columns:1fr 1fr}.pfp-media a{position:relative;display:block;border-radius:12px;overflow:hidden;background:#f0f0f0;aspect-ratio:4/5}.pfp-media img{width:100%;height:100%;object-fit:cover;display:block}'+
+ '.pfp-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.pfp-ext{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}'+
+ '.pfp-links{min-height:60px !important;font-size:12px}'+
  '.pfp-caltabs button{width:auto !important;padding:6px 14px !important}.pfp-calhead{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 14px}.pfp-calhead h3{margin:0;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:22px}'+
  '.pfp-post{background:#f4f4f4;border-radius:18px;padding:16px 18px;margin-bottom:10px}.pfp-post.editing{background:#fff;box-shadow:0 0 0 1.5px #111}.pfp-post h4{margin:6px 0 4px;font-size:16px;font-weight:600}'+
  '.pfp-pmeta{display:flex;align-items:center;gap:10px;font-size:13px;color:#6b6b6b}.pfp-pmeta b{color:#111;font-weight:600}'+
@@ -303,31 +318,61 @@ function drawCal(){
   box.innerHTML='<div class="pfp-mcards">'+C.map(function(x){ var n=(x.posts||[]).length; return '<button class="pfp-mcard" data-act="calm" data-id="'+esc(x.id)+'"><b>'+esc(x.name)+'</b><span>'+n+' post'+(n===1?'':'s')+'</span><i>Open</i></button>'; }).join('')+'</div>';
   drawCalModal();
 }
+var DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'], MSH=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+var PTYPES={photo:'Photo',video:'Video',carousel:'Carousel'};
+function pDay(p){ if(p.day) return +p.day; var n=parseInt(String(p.date||'').replace(/\D+/g,' ').trim(),10); return n||0; }
+function driveId(u){ var r=String(u||'').match(/\/d\/([\w-]{10,})/)||String(u||'').match(/[?&]id=([\w-]{10,})/); return r?r[1]:''; }
+function calSorted(m){ return (m.posts||[]).map(function(p,i){ return {p:p,i:i}; }).sort(function(a,b){ return (pDay(a.p)||99)-(pDay(b.p)||99) || a.i-b.i; }).map(function(x,k){ x.p._n=k+1; return x.p; }); }
 function drawCalModal(){
   var A=isAdmin(), C=S.data.cal||[], mod=$('pfp-calmodal');
   var m=C.filter(function(x){ return x.id===S.calOpen; })[0];
   if(!m){ if(mod) mod.remove(); document.documentElement.style.overflow=''; return; }
   if(!mod){ mod=document.createElement('div'); mod.id='pfp-calmodal'; mod.className='pfp-calmod'; ($('smp')||root).appendChild(mod); }
   document.documentElement.style.overflow='hidden';
-  S.calCur=m.id; var P=m.posts||(m.posts=[]);
-  var h='<div class="pfp-calhead"><h3>'+esc(m.name)+'</h3><span class="smp-muted" style="margin:0 auto 0 12px">'+P.length+' post'+(P.length===1?'':'s')+'</span><button class="pfp-calx" data-act="calclose" aria-label="Close">✕</button></div>';
-  h+= P.length ? P.map(function(p){
-    var head='<div class="pfp-pmeta">'+(p.date?'<b>'+esc(p.date)+'</b>':'')+(p.platform?'<span>'+esc(p.platform)+'</span>':'')+'<span style="flex:1"></span>'+chip(p.status||'planned')+'</div>';
+  S.calCur=m.id; var P=calSorted(m), y=m.y, mi=m.mi, has=(y!=null&&mi!=null), dim=has?new Date(y,mi+1,0).getDate():31, first=has?new Date(y,mi,1).getDay():0;
+  var h='<div class="pfp-calhead"><div><div class="pfp-eyb">Social Media Content Calendar</div><h3>'+esc(m.name)+'</h3><span class="pfp-cnt">'+P.length+' post'+(P.length===1?'':'s')+'</span></div><button class="pfp-calx" data-act="calclose" aria-label="Close">✕</button></div>';
+  /* at a glance */
+  h+='<div class="pfp-glh"><h4>'+esc((m.name||'').split(' ')[0])+' at a Glance</h4><div class="pfp-leg">'+Object.keys(PTYPES).map(function(k){ return '<span><i class="t-'+k+'"></i>'+PTYPES[k]+'</span>'; }).join('')+'</div></div>';
+  h+='<div class="pfp-grid">'+DOW.map(function(d){ return '<div class="pfp-gd">'+d+'</div>'; }).join('');
+  for(var b=0;b<first;b++) h+='<div class="pfp-gc empty"></div>';
+  for(var d=1; d<=dim; d++){
+    var ps=P.filter(function(p){ return pDay(p)===d; });
+    h+='<div class="pfp-gc'+(ps.length?' t-'+(ps[0].type||'photo'):'')+'"'+(ps.length?' data-act="calgo" data-id="'+esc(ps[0].id)+'"':'')+'><small>'+d+'</small>'+ps.map(function(p){ return '<b>Post '+p._n+'</b><em>'+esc(PTYPES[p.type||'photo'])+'</em>'; }).join('')+'</div>';
+  }
+  h+='</div>';
+  if(A) h+='<textarea class="smp-in pfp-mnote" data-calmnote="1" placeholder="Month notes for the client (promos, events)…">'+esc(m.note||'')+'</textarea>';
+  else if(m.note) h+='<p class="pfp-mnotev">'+esc(m.note)+'</p>';
+  /* schedule */
+  h+='<h4 class="pfp-sch">Post Schedule</h4>';
+  h+= P.length ? '<div class="pfp-pcs">'+P.map(function(p){
+    var dd=pDay(p), wd=(has&&dd)?DOW[new Date(y,mi,dd).getDay()]:'', ty=p.type||'photo';
+    var top='<div class="pfp-pch">'+(dd?wd+' <b>'+dd+'</b> '+(has?MSH[mi]:''):'Date TBC')+'</div>';
+    var media=(p.media||[]).filter(driveId);
     if(S.calEdit===p.id){
-      return '<div class="pfp-post editing">'+
-        (A?'<div class="pfp-pg3"><input class="smp-in" id="pfp-ce-date" value="'+esc(p.date||'')+'" placeholder="Date (e.g. Dec 18)"><input class="smp-in" id="pfp-ce-plat" value="'+esc(p.platform||'')+'" placeholder="Platform (e.g. Instagram)"><select class="smp-in" id="pfp-ce-st">'+CAL_ST.map(function(o){ return '<option value="'+o+'"'+((p.status||'planned')===o?' selected':'')+'>'+LABEL[o]+'</option>'; }).join('')+'</select></div>':head)+
-        '<input class="smp-in" id="pfp-ce-t" value="'+esc(p.t||'')+'" placeholder="Post title (e.g. Christmas reel)">'+
+      return '<div class="pfp-pc editing" id="pfp-pc-'+esc(p.id)+'">'+top+'<div class="pfp-pcb">'+
+        (A?'<div class="pfp-pg3"><select class="smp-in" id="pfp-ce-day"><option value="">Day</option>'+Array.apply(null,{length:dim}).map(function(_,k){ return '<option value="'+(k+1)+'"'+(dd===k+1?' selected':'')+'>'+(k+1)+'</option>'; }).join('')+'</select>'+
+          '<select class="smp-in" id="pfp-ce-type">'+Object.keys(PTYPES).map(function(k){ return '<option value="'+k+'"'+(ty===k?' selected':'')+'>'+PTYPES[k]+'</option>'; }).join('')+'</select>'+
+          '<select class="smp-in" id="pfp-ce-st">'+CAL_ST.map(function(o){ return '<option value="'+o+'"'+((p.status||'planned')===o?' selected':'')+'>'+LABEL[o]+'</option>'; }).join('')+'</select></div>'+
+          '<input class="smp-in" id="pfp-ce-plat" value="'+esc(p.platform||'')+'" placeholder="Platform (e.g. Instagram + Facebook)">':'')+
         '<textarea class="smp-in" id="pfp-ce-cap" placeholder="Caption">'+esc(p.caption||'')+'</textarea>'+
-        '<div class="pfp-pbtns">'+(A?'<button class="pfp-link red" data-act="calpdel" data-id="'+esc(p.id)+'">Delete post</button><span style="flex:1"></span>':'')+'<button class="pfp-link" data-act="calcancel">Cancel</button><button class="smp-open" data-act="calsave" data-id="'+esc(p.id)+'">Save</button></div></div>';
+        (A?'<textarea class="smp-in pfp-links" id="pfp-ce-media" placeholder="Google Drive links (one per line) — photos or videos">'+esc((p.media||[]).join('\n'))+'</textarea>':'')+
+        '<div class="pfp-pbtns">'+(A?'<button class="pfp-link red" data-act="calpdel" data-id="'+esc(p.id)+'">Delete post</button><span style="flex:1"></span>':'')+'<button class="pfp-link" data-act="calcancel">Cancel</button><button class="smp-open" data-act="calsave" data-id="'+esc(p.id)+'">Save</button></div></div></div>';
     }
     var notes=(p.notes||[]).map(function(n){ return '<div class="pfp-pnote"><p>'+esc(n.text)+'</p><small>'+esc(n.by||'')+(n.d?' · '+esc(n.d):'')+'</small></div>'; }).join('');
     var nform=S.calNote===p.id?'<div class="pfp-pnform"><textarea class="smp-in" id="pfp-cn-txt" placeholder="Write a note about this post…"></textarea><div class="pfp-pbtns"><button class="pfp-link" data-act="calcancel">Cancel</button><button class="smp-open" data-act="calnotesave" data-id="'+esc(p.id)+'">Add note</button></div></div>':'';
-    return '<div class="pfp-post">'+head+(p.t?'<h4>'+esc(p.t)+'</h4>':'')+(p.caption?'<p class="pfp-cap">'+esc(p.caption)+'</p>':'<p class="pfp-cap smp-muted" style="margin:0">No caption yet.</p>')+
+    return '<div class="pfp-pc" id="pfp-pc-'+esc(p.id)+'">'+top+'<div class="pfp-pcb">'+
+      '<div class="pfp-pcm"><span>POST '+p._n+(p.platform?' · '+esc(p.platform):'')+'</span><i class="pfp-tb t-'+ty+'">'+esc(PTYPES[ty])+'</i></div>'+
+      (p.status && p.status!=='planned'?'<div style="margin-bottom:6px">'+chip(p.status)+'</div>':'')+
+      (p.caption?'<p class="pfp-cap">'+esc(p.caption)+'</p>':'<p class="pfp-cap" style="color:#999">No caption yet.</p>')+
       (notes?'<div class="pfp-pnotes">'+notes+'</div>':'')+nform+
-      (S.calNote===p.id?'':'<div class="pfp-pbtns"><button class="smp-editbtn" data-act="caledit" data-id="'+esc(p.id)+'">✎ Edit</button><button class="smp-editbtn" data-act="calnote" data-id="'+esc(p.id)+'">+ Note</button></div>')+'</div>';
-  }).join('') : '<span class="smp-muted">No posts for this month yet.</span>';
-  if(A) h+='<div class="pfp-pbtns" style="margin-top:14px"><button class="smp-add" data-act="calpadd">+ Add post</button></div><div class="pfp-pbtns"><span style="flex:1"></span><button class="pfp-link red" data-act="calmdel">Delete this month</button></div>';
+      (S.calNote===p.id?'':'<div class="pfp-pbtns"><button class="pfp-chipbtn" data-act="caledit" data-id="'+esc(p.id)+'">Edit</button><button class="pfp-chipbtn" data-act="calnote" data-id="'+esc(p.id)+'">Note</button>'+(A?'<button class="pfp-chipbtn" data-act="calpdel" data-id="'+esc(p.id)+'">Delete</button>':'')+'</div>')+
+      (media.length?'<div class="pfp-media'+(media.length>1?' multi':'')+'">'+media.map(function(u){ var mid=driveId(u); return '<a href="https://drive.google.com/file/d/'+mid+'/view" target="_blank" rel="noopener"><img loading="lazy" src="https://drive.google.com/thumbnail?id='+mid+'&sz=w800" alt="">'+(ty==='video'?'<span class="pfp-play">▶</span>':'')+'<span class="pfp-ext">↗</span></a>'; }).join('')+'</div>':'')+
+      '</div></div>';
+  }).join('')+'</div>' : '<span class="smp-muted">No posts for this month yet.</span>';
+  if(A) h+='<div class="pfp-pbtns" style="margin-top:16px"><button class="smp-add" data-act="calpadd">+ Add post</button></div><div class="pfp-pbtns"><span style="flex:1"></span><button class="pfp-link red" data-act="calmdel">Delete this month</button></div>';
+  var st=mod.scrollTop;
   mod.innerHTML='<div class="pfp-calbg" data-act="calclose"></div><div class="pfp-calwin">'+h+'</div>';
+  mod.scrollTop=st;
 }
 function calFind(pid){ var r=null; (S.data.cal||[]).forEach(function(m){ (m.posts||[]).forEach(function(p){ if(p.id===pid) r={m:m,p:p}; }); }); return r; }
 function calClient(op, pid, extra, okmsg){
@@ -338,19 +383,20 @@ function calClient(op, pid, extra, okmsg){
 function calAct(act, t){
   var A=isAdmin(), id=t.getAttribute('data-id'), C=S.data.cal||(S.data.cal=[]), f;
   if(act==='calm'){ S.calOpen=id; S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
+  if(act==='calgo'){ var el=$('pfp-pc-'+id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); return true; }
   if(act==='calclose'){ if(S.calEdit && !confirm('Close without saving this post?')) return true; S.calOpen=null; S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
   if(act==='calmonth' && A){ var last=C[C.length-1], d=new Date(), mi=d.getMonth(), y=d.getFullYear();
     if(last && last.mi!=null){ mi=last.mi+1; y=last.y; if(mi>11){ mi=0; y++; } }
     var nm={id:uid(), name:MONTHS[mi]+' '+y, mi:mi, y:y, posts:[]}; C.push(nm); S.calOpen=nm.id; calLock(); S.dirty=true; save(); drawCal(); return true; }
   if(act==='calmdel' && A){ var cm=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!cm || !confirm('Delete '+cm.name+' and all its posts?')) return true; S.data.cal=C.filter(function(x){ return x!==cm; }); S.calOpen=null; calLock(); S.dirty=true; save(); drawCal(); return true; }
-  if(act==='calpadd' && A){ var m=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!m) return true; var np={id:uid(), date:'', platform:'Instagram', t:'', caption:'', status:'planned', notes:[]}; (m.posts=m.posts||[]).push(np); S.calEdit=np.id; S.calNote=null; calLock(); drawCal(); var ti=$('pfp-ce-date'); if(ti) ti.focus(); return true; }
+  if(act==='calpadd' && A){ var m=C.filter(function(x){ return x.id===S.calCur; })[0]; if(!m) return true; var np={id:uid(), day:'', type:'photo', platform:'Instagram', caption:'', media:[], status:'planned', notes:[]}; (m.posts=m.posts||[]).push(np); S.calEdit=np.id; S.calNote=null; calLock(); drawCal(); var ti=$('pfp-pc-'+np.id); if(ti) ti.scrollIntoView({block:'center'}); return true; }
   if(act==='caledit'){ S.calEdit=id; S.calNote=null; calLock(); drawCal(); return true; }
   if(act==='calnote'){ S.calNote=id; S.calEdit=null; calLock(); drawCal(); var tx=$('pfp-cn-txt'); if(tx) tx.focus(); return true; }
   if(act==='calcancel'){ S.calEdit=null; S.calNote=null; calLock(); drawCal(); return true; }
   if(act==='calpdel' && A){ f=calFind(id); if(!f || !confirm('Delete this post?')) return true; f.m.posts=f.m.posts.filter(function(p){ return p.id!==id; }); S.calEdit=null; calLock(); S.dirty=true; save(); drawCal(); return true; }
   if(act==='calsave'){ f=calFind(id); if(!f) return true; var v=function(i){ var e=$(i); return e?e.value:null; };
-    if(A){ f.p.date=v('pfp-ce-date').trim(); f.p.platform=v('pfp-ce-plat').trim(); f.p.status=v('pfp-ce-st'); f.p.t=v('pfp-ce-t').trim(); f.p.caption=v('pfp-ce-cap'); S.calEdit=null; calLock(); S.dirty=true; save(); drawCal(); }
-    else calClient('edit', id, {t:v('pfp-ce-t'), caption:v('pfp-ce-cap')}, 'Post updated');
+    if(A){ f.p.day=v('pfp-ce-day')?+v('pfp-ce-day'):''; delete f.p.date; f.p.type=v('pfp-ce-type'); f.p.status=v('pfp-ce-st'); f.p.platform=v('pfp-ce-plat').trim(); f.p.caption=v('pfp-ce-cap'); f.p.media=v('pfp-ce-media').split(/\s+/).filter(driveId); S.calEdit=null; calLock(); S.dirty=true; save(); drawCal(); }
+    else calClient('edit', id, {caption:v('pfp-ce-cap')}, 'Post updated');
     return true; }
   if(act==='calnotesave'){ var nt=($('pfp-cn-txt')||{}).value||''; if(!nt.trim()){ toast('Write a note first'); return true; }
     if(A){ f=calFind(id); if(!f) return true; (f.p.notes=f.p.notes||[]).push({text:nt.trim(), by:(S.me&&S.me.username)||'admin', d:today()}); S.calNote=null; calLock(); S.dirty=true; save(); drawCal(); }
@@ -610,6 +656,7 @@ function openCrop(src){
 root.addEventListener('change', function(e){
   var t=e.target, f, P;
   if(t.hasAttribute && t.hasAttribute('data-logo') && t.files && t.files[0]){ readSrc(t.files[0], openCrop); t.value=''; return; }
+  if(t.hasAttribute && t.hasAttribute('data-calmnote') && isAdmin()){ var cm=(S.data.cal||[]).filter(function(x){ return x.id===S.calOpen; })[0]; if(cm){ cm.note=t.value; S.dirty=true; save(); } return; }
   if(t.name==='ptype' && TYPES[t.value]){ f=t.form; P=TYPES[t.value].sections; Object.keys(P).forEach(function(k){ var cb=f.elements['sec_'+k]; if(cb) cb.checked=P[k]; }); }
 });
 root.addEventListener('input', function(e){
