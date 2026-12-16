@@ -203,7 +203,7 @@ var PROCESS_MK=[
   {t:'Shoot Day',d:'We film your content.',w:'Confirmed date'},
   {t:'Editing',d:'Our team edits photos and videos.',w:'After the shoot'},
   {t:'Approval',d:'You review the content and posting calendar.',w:'Before posting'},
-  {t:'We Post',d:'We schedule and post on your channels.',w:'All month'},
+  {t:'Posting',d:'We schedule and post on your channels.',w:'All month'},
   {t:'Ads',d:'We run and optimize your ad campaigns.',w:'All month'},
   {t:'Results',d:'We share the monthly results and next steps.',w:'End of month'}
 ];
