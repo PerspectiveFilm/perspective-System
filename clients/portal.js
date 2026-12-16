@@ -58,7 +58,8 @@ var DEFAULTS = {
   inspoText: "",
   notes: [],
   notesTitle: "",
-  posting: null          /* {url, text} = Posting Calendar section */
+  posting: null,         /* {url, text} = Posting Calendar section */
+  planAddAlways: false   /* true = "add item" box always visible under Our Plan */
 };
 
 var S = window.PF_PORTAL || {};
@@ -158,7 +159,7 @@ function drawPlan(){
         (open?'<div class="smp-idet">'+(it.details?esc(it.details):'<span class="smp-nodet">No details yet.</span>')+'</div>':'')+'</div>';
     }).join('')+'</div>';
   }).join('');
-  if(EDIT) h += '<div class="smp-qtask"><div class="smp-qrow"><input class="smp-in" id="smp-qtitle" placeholder="New item"></div><textarea class="smp-in" id="smp-qdet" placeholder="Details (optional)"></textarea><button class="smp-open" id="smp-qtadd" type="button">+ Add</button></div>';
+  if(EDIT || DATA.planAddAlways) h += '<div class="smp-qtask"><div class="smp-qrow"><input class="smp-in" id="smp-qtitle" placeholder="New item"></div><textarea class="smp-in" id="smp-qdet" placeholder="Details (optional)"></textarea><button class="smp-open" id="smp-qtadd" type="button">+ Add</button></div>';
   box.innerHTML = h;
   var pct = tot?Math.round(dn/tot*100):0;
   $('smp-barfill').style.width = pct+'%';
@@ -176,7 +177,7 @@ L.addEventListener('input',function(e){
 });
 L.addEventListener('click',function(e){
   var t=e.target.closest('[data-tick],[data-del],[data-up],[data-dn],[data-add],[data-gdel],[data-gup],[data-gdn],#smp-addsec');
-  if(EDIT && e.target.id==='smp-qtadd'){
+  if((EDIT || DATA.planAddAlways) && e.target.id==='smp-qtadd'){
     var ti=$('smp-qtitle'), tv=ti.value.trim(); if(!tv){ti.focus();return;}
     if(!PLAN.length) PLAN.push({group:'',items:[]});
     var gi=PLAN.length-1;

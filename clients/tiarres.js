@@ -32,6 +32,7 @@ window.PF_PORTAL = {
     {t:"Posting", d:"We schedule and post the content on your channels for you.", w:"Tue · Thu · Sat"}
   ],
   posting: {url:"https://drive.google.com/drive/folders/1Wvbm0wC9Fz8FEKiRXvhWcblk8dK93tVR?usp=drive_link", text:"Posts scheduled to be posted monthly"},
+  planAddAlways: true,
   sections: {process:true, plan:true, roadmap:true, drive:true, library:false, agreement:true, inspo:true, notes:true},
   notesTitle: "Tiarre's Notes",
   inspoText: "Content Tiarre's likes — the look and feel we're aiming for.",
