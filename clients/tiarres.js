@@ -19,7 +19,6 @@ window.PF_PORTAL = {
   drives: [
     {t:"Main Folder",        d:"Everything for your project",       url:"https://drive.google.com/drive/folders/1y_dTCI-4nVX9ZzC3eLMO5DHuov6ievmx"},
     {t:"Content Calendar",   d:"This month's posting plan",         url:"https://www.perspectivefilm.ca/tiarres"},
-    {t:"Calendar Files",     d:"Posts ready for the calendar",      url:"https://drive.google.com/drive/folders/1Wvbm0wC9Fz8FEKiRXvhWcblk8dK93tVR"},
     {t:"Website Photos",     d:"Photo selection for tiarres.com",   url:"https://drive.google.com/drive/folders/1mhNLrErCd7hEl1_d7765atbbiPS7vCwk"}
   ],
   contract: {url:"https://drive.google.com/file/d/13a_3preGubQ7xWAtQ_BcgcQ0kG-E4Zi9/view", title:"Service Agreement — Tiarre's Brunch & Cakes", signed:"Accepted August 7, 2026"},
@@ -32,6 +31,7 @@ window.PF_PORTAL = {
     {t:"Feedback", d:"You review and send any changes; we update and re-upload.", w:"After delivery"},
     {t:"Posting", d:"We schedule and post the content on your channels for you.", w:"Tue · Thu · Sat"}
   ],
+  posting: {url:"https://drive.google.com/drive/folders/1Wvbm0wC9Fz8FEKiRXvhWcblk8dK93tVR?usp=drive_link", text:"Posts scheduled to be posted monthly"},
   sections: {process:true, plan:true, roadmap:true, drive:true, library:false, agreement:true, inspo:true, notes:true},
   notesTitle: "Tiarre's Notes",
   inspoText: "Content Tiarre's likes — the look and feel we're aiming for.",

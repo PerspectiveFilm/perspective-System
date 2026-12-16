@@ -16,7 +16,7 @@ var DEFAULTS = {
   year: 2027,
   stats: [],
   syncUrl: "",
-  sections: {process:true, plan:true, roadmap:true, drive:true, library:false, agreement:true, inspo:true, notes:true},
+  sections: {process:true, plan:true, roadmap:true, posting:true, drive:true, library:false, agreement:true, inspo:true, notes:true},
   process: [
     {t:"Planning", d:"We agree the month's content strategy and what to film.", w:"Start of month"},
     {t:"Shot List", d:"We send you the shot list and what to prepare.", w:"About 1 week before the shoot"},
@@ -57,7 +57,8 @@ var DEFAULTS = {
   inspo: [],
   inspoText: "",
   notes: [],
-  notesTitle: ""
+  notesTitle: "",
+  posting: null          /* {url, text} = Posting Calendar section */
 };
 
 var S = window.PF_PORTAL || {};
@@ -72,7 +73,7 @@ if(!DATA.months){ DATA.months = MNAMES.map(function(m){return {name:m+" "+DATA.y
 function skeleton(){
   var nav = [
     ['process','smp-process','↻ Process'],['plan','smp-todo','✓ Our Plan'],['roadmap','smp-plan','▦ '+DATA.year+' Roadmap'],
-    ['drive','smp-drive','▤ Google Drive'],['library','smp-library','▶ '+DATA.libraryTitle],['agreement','smp-terms','✎ Agreement'],
+    ['posting','smp-posting','▦ Posting Calendar'],['drive','smp-drive','▤ Google Drive'],['library','smp-library','▶ '+DATA.libraryTitle],['agreement','smp-terms','✎ Agreement'],
     ['inspo','smp-inspo','★ Inspiration'],['notes','smp-notes','✎ '+NOTES_T]
   ].filter(function(n){return SEC[n[0]];}).map(function(n,i){return '<a href="#'+n[1]+'"'+(i?'':' class="on"')+'>'+esc(n[2])+'</a>';}).join('');
   var h = '<aside class="smp-nav"><div class="smp-brand">Perspective<span>Film</span></div>'+nav+'</aside><main class="smp-main">'+
@@ -81,6 +82,7 @@ function skeleton(){
   if(SEC.process) h+='<section id="smp-process" class="smp-sec smp-compact"><h2>How Each Month Works</h2><div class="smp-flow" id="smp-steps"></div></section>';
   if(SEC.plan) h+='<section id="smp-todo" class="smp-sec smp-main-plan"><div class="smp-planhead"><h2>Our Plan</h2><div class="smp-prog"><div class="smp-bar"><i id="smp-barfill"></i></div><span id="smp-progtxt"></span><button class="smp-editbtn" id="smp-editbtn">✎ Edit</button></div></div><div id="smp-todolist"></div><div class="smp-savemsg" id="smp-savemsg"></div></section>';
   if(SEC.roadmap) h+='<section id="smp-plan" class="smp-sec"><div class="smp-planhead"><h2>'+DATA.year+' Roadmap</h2><button class="smp-editbtn" id="smp-editm">✎ Edit</button></div><div class="smp-tabs" id="smp-tabs"></div><div class="smp-month" id="smp-month"></div><div class="smp-savemsg" id="smp-savemsg2"></div></section>';
+  if(SEC.posting && DATA.posting && DATA.posting.url) h+='<section id="smp-posting" class="smp-sec"><h2>Posting Calendar</h2><a class="smp-drivecard" href="'+esc(DATA.posting.url)+'" target="_blank" rel="noopener"><div><h3>Posting Calendar</h3><p>'+esc(DATA.posting.text||'Posts scheduled to be posted each month')+'</p></div><span class="smp-open">Open</span></a></section>';
   if(SEC.drive) h+='<section id="smp-drive" class="smp-sec"><h2>Google Drive</h2><div class="smp-grid2" id="smp-drives"></div></section>';
   if(SEC.library) h+='<section id="smp-library" class="smp-sec"><h2>'+esc(DATA.libraryTitle)+'</h2><p class="smp-muted">'+esc(DATA.libraryText)+'</p><div class="smp-table" id="smp-lib"></div></section>';
   if(SEC.agreement) h+='<section id="smp-terms" class="smp-sec"><h2>Agreement</h2><div id="smp-agree"></div></section>';
