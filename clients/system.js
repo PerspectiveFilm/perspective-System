@@ -650,28 +650,31 @@ function drawSettings(){
 /* ---------- saving (admin) ---------- */
 var saveT=null;
 function msg(t){ var e=$('smp-savemsg'); if(e){ e.textContent=t||''; e.className='pfp-savemsg'+(t?' on':''); } }
+function flashSaved(){ msg('Saved ✓'); clearTimeout(S._fl); S._fl=setTimeout(function(){ msg(''); },1200); }
+window.addEventListener('beforeunload', function(e){ if(S.dirty || S.saving>0){ e.preventDefault(); e.returnValue=''; } });
 function save(){
   if(!isAdmin()) return;
   clearTimeout(saveT);
+  saveCache(); flashSaved();
   saveT=setTimeout(function(){
-    if(!S.dirty) return;
-    msg('Saving…');
+    if(!S.dirty) return; S.dirty=false; S.saving=(S.saving||0)+1;
     api('saveData',{clientId:S.cid, data:S.data}).then(function(r){
-      if(r.ok){ S.dirty=false; saveCache(); msg('Saved ✓'); setTimeout(function(){ if(!S.dirty) msg(''); },1600); } else msg('Not saved — '+(r.error||'try again'));
-    }).catch(function(){ msg('Not saved — check connection'); });
-  },500);
+      S.saving--; if(r.ok){ saveCache(); } else { S.dirty=true; msg('Not saved — '+(r.error||'try again')); }
+    }).catch(function(){ S.saving--; S.dirty=true; msg('Not saved — check connection'); });
+  },250);
 }
 /* plan saving: admin saves everything, clients save only the plan (same rules as cp-sam) */
 function savePlan(){
   if(isAdmin()){ S.dirty=true; save(); return; }
   clearTimeout(S._pt);
-  S._pt=setTimeout(function(){ msg('Saving…'); api('clientSavePlan',{clientId:S.cid, plan:S.data.plan}).then(function(r){ if(r.ok){ saveCache(); msg('Saved ✓'); setTimeout(function(){ msg(''); },1600); } else msg('Not saved — '+(r.error||'try again')); }).catch(function(){ msg('Not saved — check connection'); }); },400);
+  saveCache(); flashSaved();
+  S._pt=setTimeout(function(){ S.saving=(S.saving||0)+1; api('clientSavePlan',{clientId:S.cid, plan:S.data.plan}).then(function(r){ S.saving--; if(r.ok){ saveCache(); } else msg('Not saved — '+(r.error||'try again')); }).catch(function(){ S.saving--; msg('Not saved — check connection'); }); },250);
 }
 function refresh(){
-  if(!S.cid || S.dirty || Object.keys(S.edit).some(function(k){ return S.edit[k]; }) || S.addPlan!=null || S.adding.note || S.adding.inspo) return;
+  if(!S.cid || S.dirty || S.saving>0 || Object.keys(S.edit).some(function(k){ return S.edit[k]; }) || S.addPlan!=null || S.adding.note || S.adding.inspo) return;
   var ae=document.activeElement; if(ae && root.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
   api('getClient',{clientId:S.cid}).then(function(r){
-    if(!r.ok || !r.data || S.dirty) return;
+    if(!r.ok || !r.data || S.dirty || S.saving>0) return;
     ['plan','months','inspo','notes','library','logins','calendar','cal','ads','results'].forEach(function(k){ if(r.data[k]) S.data[k]=r.data[k]; });
     if(sec('plan')) drawPlan(); if(sec('roadmap')) drawMonth(); if(sec('library')) drawLibrary(); if(sec('inspo')) drawInspo(); if(sec('notes')) drawNotes(); if(sec('logins')) drawLogins(); drawXAll();
     saveCache();
@@ -967,7 +970,7 @@ function boot(){
       S.me=r.me;
       if(c){ /* already showing: just refresh quietly */
         if(isAdmin()){ S.clients=(r.bundle&&r.bundle.clients)||S.clients; if(!S.cid) showDashboard(S.clients); saveCache(); }
-        else if(r.bundle && r.bundle.client && r.bundle.client.data && !S.dirty && !Object.keys(S.edit||{}).some(function(k){ return S.edit[k]; })){ var cfgChanged=JSON.stringify(S.cfg)!==JSON.stringify(r.bundle.client.config); S.cfg=r.bundle.client.config; var nd=r.bundle.client.data; ['plan','months','inspo','notes','library','logins','calendar','cal','ads','results'].forEach(function(k){ if(nd[k]) S.data[k]=nd[k]; }); if(cfgChanged){ var y=window.scrollY; renderPortal(); window.scrollTo(0,y); } else { if(sec('plan')) drawPlan(); if(sec('roadmap')) drawMonth(); if(sec('library')) drawLibrary(); if(sec('inspo')) drawInspo(); if(sec('notes')) drawNotes(); if(sec('logins')) drawLogins(); drawXAll(); } saveCache(); }
+        else if(r.bundle && r.bundle.client && r.bundle.client.data && !S.dirty && !(S.saving>0) && !Object.keys(S.edit||{}).some(function(k){ return S.edit[k]; })){ var cfgChanged=JSON.stringify(S.cfg)!==JSON.stringify(r.bundle.client.config); S.cfg=r.bundle.client.config; var nd=r.bundle.client.data; ['plan','months','inspo','notes','library','logins','calendar','cal','ads','results'].forEach(function(k){ if(nd[k]) S.data[k]=nd[k]; }); if(cfgChanged){ var y=window.scrollY; renderPortal(); window.scrollTo(0,y); } else { if(sec('plan')) drawPlan(); if(sec('roadmap')) drawMonth(); if(sec('library')) drawLibrary(); if(sec('inspo')) drawInspo(); if(sec('notes')) drawNotes(); if(sec('logins')) drawLogins(); drawXAll(); } saveCache(); }
       } else useBundle(r.bundle);
     }).catch(function(e){ if(e.message!=='auth' && !c) showLogin(false,'login','Could not connect. Refresh to try again.'); });
   } else {
