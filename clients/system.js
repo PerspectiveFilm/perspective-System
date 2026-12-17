@@ -45,7 +45,7 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.pfp-links{min-height:44px !important;font-size:12px}'+
  '.smp-soc.s-gdrive{background:#fff !important;display:flex;align-items:center;justify-content:center}'+
  '.pfp-grip{cursor:grab;color:#bbb;font-size:14px;letter-spacing:-3px;margin-right:-4px;user-select:none}[data-dk]{cursor:grab}.pfp-dragging{opacity:.4}.pfp-dropb{box-shadow:0 -3px 0 #2e9e5b;border-radius:16px}.pfp-dropa{box-shadow:0 3px 0 #2e9e5b;border-radius:16px}'+
- '.pfp-pdel{margin-left:auto;border:0;background:none;color:#b0b0b0;width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;flex-shrink:0}.pfp-pdel:hover{color:#c0392b;background:#fbe7e5}.pfp-pdel svg{display:block;pointer-events:none}.smp-idate+.pfp-pdel{margin-left:10px}.pfp-ren{flex:1}'+
+ '.pfp-pdel{margin-left:auto;border:0;background:none;color:#b0b0b0;width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;flex-shrink:0}.pfp-pdel:hover{color:#c0392b;background:#fbe7e5}.pfp-pedit{margin-left:auto}.pfp-pedit:hover{color:#111 !important;background:#eee !important}.pfp-pedit+.pfp-pdel{margin-left:2px}.pfp-pdel svg{display:block;pointer-events:none}.smp-idate+.pfp-pdel{margin-left:10px}.pfp-ren{flex:1}'+
  '.pfp-autosave{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:12px;background:#fff;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 4px 20px rgba(0,0,0,.1);font-size:13px;color:#555}.pfp-autosave .pfp-big{margin:0 !important;width:auto !important}'+
  '.pfp-pcb>.smp-in,.pfp-pnform .smp-in{width:100%;box-sizing:border-box;margin-top:8px;display:block}.pfp-pcb>textarea.smp-in{min-height:120px;resize:vertical;line-height:1.5}.pfp-pcb>textarea.pfp-links{min-height:44px}.pfp-pcb .pfp-pg3 .smp-in{width:100%;box-sizing:border-box}'+
  '.pfp-gc.add:hover{background:#f6f6f6}.pfp-plus{opacity:0;font-size:22px;color:#aaa;transition:.15s}.pfp-gc.add:hover .pfp-plus{opacity:1}.pfp-gc.hasimg{background-size:cover;background-position:center;color:#fff}.pfp-gc.hasimg:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}.pfp-gc.hasimg>*{position:relative}.pfp-gc.hasimg small{position:absolute;color:#fff}'+
@@ -511,7 +511,7 @@ function drawPlan(){
         '<button class="smp-mv" data-up="'+key+'">▲</button><button class="smp-mv" data-dn="'+key+'">▼</button><button class="smp-x" data-del="'+key+'" title="Delete">✕</button></div>'+
         '<div class="smp-detedit"><textarea class="smp-in" data-det="'+key+'" placeholder="Details (optional) — shown when the item is clicked">'+esc(it.details||'')+'</textarea></div>';
       var open=!!S.open[key];
-      return '<div class="smp-iwrap'+(open?' open':'')+(it.done?' isdone':'')+'"'+' draggable="true" data-dk="'+key+'" title="Drag to move"><div class="smp-item '+(it.done?'done':'todo')+'" data-open="'+key+'">'+'<span class="pfp-grip">⋮⋮</span>'+tick+'<span class="smp-itxt"'+(A?' data-ren="'+key+'" title="Double-click to rename"':'')+'>'+esc(it.t)+'</span>'+'<button class="pfp-pdel" data-pdel="'+key+'" title="Delete"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>'+'<span class="smp-chev">⌄</span></div>'+
+      return '<div class="smp-iwrap'+(open?' open':'')+(it.done?' isdone':'')+'"'+' draggable="true" data-dk="'+key+'" title="Drag to move"><div class="smp-item '+(it.done?'done':'todo')+'" data-open="'+key+'">'+'<span class="pfp-grip">⋮⋮</span>'+tick+'<span class="smp-itxt" data-ren="'+key+'" title="Double-click to edit">'+esc(it.t)+'</span>'+'<button class="pfp-pdel pfp-pedit" data-pedit="'+key+'" title="Edit text"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button><button class="pfp-pdel" data-pdel="'+key+'" title="Delete"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>'+'<span class="smp-chev">⌄</span></div>'+
         (open?'<div class="smp-idet">'+(it.details?esc(it.details):'<span class="smp-nodet">No details yet.</span>')+'</div>':'')+'</div>';
     }).join('')+(E?'<button class="smp-add" data-add="'+gi+'">+ Add item</button>':'')+'</div>';
   }).join('');
@@ -705,12 +705,14 @@ root.addEventListener('click', function(e){ var t=e.target.closest && e.target.c
   var a=pk(t.getAttribute('data-pdel')), g=S.data.plan[a[0]], it=g&&g.items[a[1]]; if(!it) return;
   if(!sure('"'+it.t+'"')) return;
   g.items.splice(a[1],1); drawPlan(); savePlan(); toast('Deleted'); }, true);
-root.addEventListener('dblclick', function(e){ var t=e.target.closest && e.target.closest('[data-ren]'); if(!t || !isAdmin()) return; var a=pk(t.getAttribute('data-ren')), it=S.data.plan[a[0]].items[a[1]];
+function planRename(t){ var a=pk(t.getAttribute('data-ren')), it=S.data.plan[a[0]].items[a[1]];
   t.outerHTML='<input class="smp-in pfp-ren" value="'+esc(it.t)+'">'; var inp=root.querySelector('.pfp-ren'); inp.focus(); inp.select(); var done=false;
   var fin=function(save){ if(done) return; done=true; if(save && inp.value.trim()) { it.t=inp.value.trim(); savePlan(); } drawPlan(); };
   inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); fin(true); } if(ev.key==='Escape') fin(false); });
   inp.addEventListener('blur',function(){ fin(true); });
-  inp.addEventListener('click',function(ev){ ev.stopPropagation(); }); });
+  inp.addEventListener('click',function(ev){ ev.stopPropagation(); }); }
+root.addEventListener('dblclick', function(e){ var t=e.target.closest && e.target.closest('[data-ren]'); if(t) planRename(t); });
+root.addEventListener('click', function(e){ var b=e.target.closest && e.target.closest('[data-pedit]'); if(!b) return; e.stopPropagation(); e.preventDefault(); var t=root.querySelector('[data-ren="'+b.getAttribute('data-pedit')+'"]'); if(t) planRename(t); }, true);
 /* ---------- settings autosave ---------- */
 function inSettings(el){ return el && el.closest && el.closest('form[data-form="settings"]'); }
 function cfgMsg(t){ var e=$('pfp-cfgmsg'); if(e) e.textContent=t; }
