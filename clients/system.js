@@ -43,6 +43,7 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.pfp-media{margin-top:12px;display:grid;gap:6px}.pfp-media.multi{grid-template-columns:1fr 1fr}.pfp-media a{position:relative;display:block;border-radius:12px;overflow:hidden;background:#f0f0f0;aspect-ratio:4/5}.pfp-media img{width:100%;height:100%;object-fit:cover;display:block}'+
  '.pfp-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.pfp-ext{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}'+
  '.pfp-links{min-height:44px !important;font-size:12px}'+
+ '.smp-soc.s-gdrive{background:#fff !important;display:flex;align-items:center;justify-content:center}'+
  '.pfp-grip{cursor:grab;color:#bbb;font-size:14px;letter-spacing:-3px;margin-right:-4px;user-select:none}[data-dk]{cursor:grab}.pfp-dragging{opacity:.4}.pfp-dropb{box-shadow:0 -3px 0 #2e9e5b;border-radius:16px}.pfp-dropa{box-shadow:0 3px 0 #2e9e5b;border-radius:16px}'+
  '.pfp-pdel{margin-left:auto;border:0;background:none;color:#b0b0b0;width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;flex-shrink:0}.pfp-pdel:hover{color:#c0392b;background:#fbe7e5}.pfp-pdel svg{display:block;pointer-events:none}.smp-idate+.pfp-pdel{margin-left:10px}.pfp-ren{flex:1}'+
  '.pfp-autosave{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:12px;background:#fff;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 4px 20px rgba(0,0,0,.1);font-size:13px;color:#555}.pfp-autosave .pfp-big{margin:0 !important;width:auto !important}'+
@@ -283,7 +284,6 @@ function renderPortal(){
     (sec('roadmap')?'<a href="#smp-plan">▦ '+roadYear()+' Roadmap</a>':'')+
     (sec('calendar')?'<a href="#pfp-xs-calendar">◷ Posting Calendar</a>':'')+
     ['ads','results'].map(function(k){ return sec(k)?'<a href="#pfp-xs-'+k+'">'+XT[k].icon+' '+XT[k].title+'</a>':''; }).join('')+
-    (sec('drive')?'<a href="#smp-drive">▤ Google Drive</a>':'')+
     (sec('library')?'<a href="#smp-library">▶ '+esc(c.libraryTitle||'Library')+'</a>':'')+
     (sec('inspo')?'<a href="#smp-inspo">★ Inspiration</a>':'')+
     (sec('notes')?'<a href="#smp-notes">✎ '+esc(c.notesTitle||'Notes')+'</a>':'')+
@@ -301,7 +301,6 @@ function renderPortal(){
     (sec('roadmap')?'<section id="smp-plan" class="smp-sec"><div class="smp-planhead"><h2>'+roadYear()+' Roadmap</h2>'+edit('smp-editm')+'</div><div class="smp-tabs" id="smp-tabs"></div><div class="smp-month" id="smp-month"></div></section>':'')+
     (sec('calendar')?'<section id="pfp-xs-calendar" class="smp-sec"><div class="smp-planhead"><h2>Posting Calendar</h2>'+(A?'<button class="smp-editbtn" data-act="calmonth">+ Month</button>':'')+'</div><div id="pfp-cal"></div></section>':'')+
     ['ads','results'].map(function(k){ return sec(k)?'<section id="pfp-xs-'+k+'" class="smp-sec"><div class="smp-planhead"><h2>'+XT[k].title+'</h2>'+edit('pfp-xe-'+k)+'</div><div id="pfp-x-'+k+'"></div></section>':''; }).join('')+
-    (sec('drive')?'<section id="smp-drive" class="smp-sec"><h2>Google Drive</h2><div class="smp-grid2" id="smp-drives"></div></section>':'')+
     (sec('library')?'<section id="smp-library" class="smp-sec"><div class="smp-planhead"><h2>'+esc(c.libraryTitle||'Library')+'</h2>'+edit('smp-editl')+'</div><div id="smp-lib"></div></section>':'')+
     (sec('inspo')?'<section id="smp-inspo" class="smp-sec"><div class="smp-planhead"><h2>Inspirational Content</h2>'+(A?edit('smp-editi'):'<button class="smp-editbtn" data-act="addinspo">+ Add link</button>')+'</div><p class="smp-muted">Content we love — the look and feel we\'re aiming for.</p><div id="smp-inspolist"></div></section>':'')+
     (sec('notes')?'<section id="smp-notes" class="smp-sec"><div class="smp-planhead"><h2>'+esc(c.notesTitle||'Notes')+'</h2>'+(A?edit('smp-editn'):'')+'</div><div id="smp-notelist"></div></section>':'')+
@@ -311,7 +310,7 @@ function renderPortal(){
     '<div class="pfp-savemsg" id="smp-savemsg"></div>'+
     '<footer class="smp-foot">© Perspective Film · perspectivefilm.ca</footer>';
   shell(h, nav);
-  drawSocials(); if(sec('plan')) drawPlan(); if(sec('roadmap')) drawMonth(); if(sec('drive')) drawDrives(); if(sec('library')) drawLibrary();
+  drawSocials(); if(sec('plan')) drawPlan(); if(sec('roadmap')) drawMonth();  if(sec('library')) drawLibrary();
   if(sec('agreement')) drawAgreement(); if(sec('inspo')) drawInspo(); if(sec('notes')) drawNotes(); if(sec('logins')) drawLogins(); drawXAll(); if(A) drawSettings();
   bindNav();
 }
@@ -483,10 +482,14 @@ function handle(k,u){
 }
 function drawSocials(){
   var so=S.cfg.socials||{}, keys=Object.keys(ICONS).filter(function(k){ return ok(so[k]); });
+  var dr=sec('drive') ? (S.cfg.drives||[]).filter(function(x){ return x && x.t && ok(x.url); }) : [];
   var el=$('smp-socials'); if(!el) return;
-  if(!keys.length){ el.style.display='none'; return; }
+  if(!keys.length && !dr.length){ el.style.display='none'; return; }
+  el.style.display='';
   el.innerHTML = keys.map(function(k){
     return '<a class="smp-socwrap" href="'+esc(so[k])+'" target="_blank" rel="noopener"><span class="smp-soc s-'+k+'">'+ICONS[k]+'</span><span class="smp-soclbl"><b>'+SOCNAMES[k]+'</b>'+esc(handle(k,so[k]))+'</span></a>';
+  }).join('') + dr.map(function(x){
+    return '<a class="smp-socwrap" href="'+esc(x.url)+'" target="_blank" rel="noopener" title="'+esc(x.d||'')+'"><span class="smp-soc s-gdrive"><svg viewBox="0 0 87.3 78" width="16" height="15"><path d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3L27.5 53H0c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="M43.65 25L29.9 1.2c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44A9.06 9.06 0 000 53h27.5z" fill="#00ac47"/><path d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.8l5.85 11.5z" fill="#ea4335"/><path d="M43.65 25L57.4 1.2C56.05.4 54.5 0 52.9 0H34.4c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="M59.8 53H27.5L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="M73.4 26.5l-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25 59.8 53h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg></span><span class="smp-soclbl"><b>Google Drive</b>'+esc(x.t)+'</span></a>';
   }).join('');
 }
 
