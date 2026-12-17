@@ -495,12 +495,13 @@ function drawPlan(){
   var box=$('smp-todolist'); if(!box) return;
   var PLAN=S.data.plan, E=S.edit.plan, tot=0, dn=0, A=isAdmin();
   box.className = E?'editing':'';
-  var h = PLAN.map(function(g,gi){
-    var items = g.items.map(function(it,ii){return {it:it,ii:ii};});
-    if(!E) items.sort(function(a,b){return (b.it.done?1:0)-(a.it.done?1:0);});
-    var head = E ? '<div class="smp-ghead"><input class="smp-in g" data-g="'+gi+'" value="'+esc(g.group)+'"><button class="smp-mv" data-gup="'+gi+'">▲</button><button class="smp-mv" data-gdn="'+gi+'">▼</button><button class="smp-x" data-gdel="'+gi+'" title="Delete section">✕</button></div>' : (PLAN.length>1?'<h3>'+esc(g.group)+'</h3>':'');
+  var GROUPS = E ? PLAN.map(function(g,gi){ return {g:g, items:g.items.map(function(it,ii){ return {it:it,ii:ii,gi:gi}; })}; })
+    : [{g:{group:''}, items:(function(){ var all=[]; PLAN.forEach(function(g,gi){ g.items.forEach(function(it,ii){ all.push({it:it,ii:ii,gi:gi}); }); }); return all.filter(function(o){ return o.it.done; }).concat(all.filter(function(o){ return !o.it.done; })); })()}];
+  var h = GROUPS.map(function(G,gx){
+    var g=G.g, gi=E?gx:0, items=G.items;
+    var head = E ? '<div class="smp-ghead"><input class="smp-in g" data-g="'+gi+'" value="'+esc(g.group)+'"><button class="smp-mv" data-gup="'+gi+'">▲</button><button class="smp-mv" data-gdn="'+gi+'">▼</button><button class="smp-x" data-gdel="'+gi+'" title="Delete section">✕</button></div>' : '';
     return '<div class="smp-group">'+head+items.map(function(o){
-      var it=o.it, ii=o.ii, key=gi+'-'+ii; tot++; if(it.done) dn++;
+      var it=o.it, ii=o.ii, key=o.gi+'-'+ii; tot++; if(it.done) dn++;
       var tick='<span class="smp-tick'+(A?'':' ro')+'" data-tick="'+key+'">'+(it.done?'✓':'')+'</span>';
       if(E) return '<div class="smp-item '+(it.done?'done':'todo')+'">'+tick+
         '<input class="smp-in" data-t="'+key+'" value="'+esc(it.t)+'"><input class="smp-in d" data-d="'+key+'" value="'+esc(it.date||'')+'" placeholder="Date">'+
@@ -838,6 +839,8 @@ root.addEventListener('click', function(e){
   /* plan */
   if(t.hasAttribute('data-tick')){
     a=ix(t.getAttribute('data-tick')); var it=d.plan[a[0]].items[a[1]]; it.done=!it.done; if(it.done && !it.date) it.date=today();
+    if(it.done){ d.plan[a[0]].items.splice(a[1],1); var lg=-1, li=-1; d.plan.forEach(function(gr,gi){ gr.items.forEach(function(x,xi){ if(x.done){ lg=gi; li=xi; } }); });
+      if(lg<0) d.plan[0].items.unshift(it); else d.plan[lg].items.splice(li+1,0,it); }
     drawPlan(); savePlan(); return;
   }
   if(t.hasAttribute('data-open') && !S.edit.plan){ k=t.getAttribute('data-open'); S.open[k]=!S.open[k]; drawPlan(); return; }
