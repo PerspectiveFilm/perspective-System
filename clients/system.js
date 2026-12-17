@@ -632,9 +632,7 @@ function drawSettings(){
       (c.logo?'<button type="button" class="pfp-upl" data-act="logoedit">Crop / edit</button><button type="button" class="pfp-link red" data-act="logodel">Remove</button>':'')+'</div>'+
       '<p class="smp-muted">Shows next to the client name at the top. After choosing an image you can crop it, then press Save logo.</p>'+
     '<h3 class="pfp-sh">Package numbers (top boxes)</h3>'+stats.slice(0,3).map(function(s,i){ return '<div class="pfp-g2s">'+f('Number','sv'+i,s.v,'e.g. 40+')+f('Label','sl'+i,s.l,'e.g. Social pieces / month')+'</div>'; }).join('')+
-    '<h3 class="pfp-sh">Socials & website</h3><div class="pfp-g2">'+Object.keys(SOCNAMES).map(function(k){ return f(SOCNAMES[k],'so_'+k,ok(so[k])?so[k]:'','Paste link'); }).join('')+'</div>'+
-    '<h3 class="pfp-sh">Google Drive folders</h3><div id="pfp-drv">'+drives.map(function(d,i){ return '<div class="pfp-g3">'+f('Name','dt'+i,d.t)+f('Description','dd'+i,d.d)+f('Link','du'+i,d.url,'Paste link')+'<button type="button" class="smp-x" data-act="drvdel" data-i="'+i+'">✕</button></div>'; }).join('')+'</div>'+
-    '<button type="button" class="smp-add" data-act="drvadd">+ Add folder</button>'+
+    '<h3 class="pfp-sh">Socials & website</h3><div class="pfp-g2">'+Object.keys(SOCNAMES).map(function(k){ return f(SOCNAMES[k],'so_'+k,ok(so[k])?so[k]:'','Paste link'); }).join('')+f('Google Drive','gdrive',((c.drives||[])[0]||{}).url||'','Paste main folder link')+'</div>'+
     '<h3 class="pfp-sh">Agreement</h3><div class="pfp-g3n">'+f('Title','ct',(c.contract||{}).title)+f('Signed line','cs',(c.contract||{}).signed,'e.g. Signed January 5, 2027')+f('PDF link','cu',(c.contract||{}).url,'Paste link')+'</div>'+
     '<h3 class="pfp-sh">Sections to show</h3><div class="pfp-checks">'+Object.keys(SECTION_LABELS).map(function(k){ return '<label class="pfp-check"><input type="checkbox" name="sec_'+k+'"'+(secOn(sx,k)?' checked':'')+'> '+SECTION_LABELS[k]+'</label>'; }).join('')+'</div>'+
     '<div class="pfp-g2">'+f('Notes section title','notesTitle',c.notesTitle,'e.g. Sam\'s Notes')+f('Library section title','libraryTitle',c.libraryTitle,'e.g. Workout Library')+'</div>'+
@@ -886,7 +884,7 @@ function collectSettings(){
   c.name=v('name')||c.name; c.subtitle=v('subtitle'); c.year=v('year')?+v('year'):undefined;
   c.stats=[0,1,2].map(function(i){ return {v:v('sv'+i), l:v('sl'+i)}; }).filter(function(s){ return s.v||s.l; });
   c.socials={}; Object.keys(SOCNAMES).forEach(function(k){ c.socials[k]=v('so_'+k); });
-  var n=(c.drives||[]).length; c.drives=[]; for(var i=0;i<n;i++){ if(f.elements['dt'+i]) c.drives.push({t:v('dt'+i), d:v('dd'+i), url:v('du'+i)}); }
+  var rest=(c.drives||[]).slice(1); c.drives=[{t:((c.drives||[])[0]||{}).t||'Main Folder', d:((c.drives||[])[0]||{}).d||'', url:v('gdrive')}].concat(rest);
   c.contract={title:v('ct'), signed:v('cs'), url:v('cu')};
   c.sections={}; Object.keys(SECTION_LABELS).forEach(function(k){ c.sections[k]=!!(f.elements['sec_'+k] && f.elements['sec_'+k].checked); });
   var pt=f.querySelector('input[name="ptype"]:checked'); if(pt) c.type=pt.value;
