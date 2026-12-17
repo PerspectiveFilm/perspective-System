@@ -16,7 +16,7 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.pfp-typesel{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}.pfp-typesel label{flex:1;min-width:180px;border:1px solid #ddd;border-radius:14px;padding:12px 14px;cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:center;background:#fff}'+
  '.pfp-addform .pfp-typesel{grid-column:1/-1}'+
  '.pfp-namerow{display:flex;align-items:center;gap:18px}.pfp-namerow h1{margin:0}'+
- '.pfp-clogo{flex-shrink:0;display:block;width:72px;height:72px;border-radius:18px;background:#fff;padding:0;overflow:hidden;box-sizing:border-box}.pfp-clogo img{width:100%;height:100%;object-fit:cover;display:block;max-width:none}'+
+ '.pfp-clogo{flex-shrink:0;display:block;width:72px;height:72px;border-radius:18px;background:transparent;padding:0;overflow:hidden;box-sizing:border-box}.pfp-clogo img{width:100%;height:100%;object-fit:cover;display:block;max-width:none}'+
  '@media(max-width:860px){.pfp-namerow{gap:12px}.pfp-clogo{width:52px;height:52px;border-radius:14px}}'+
  '.pfp-logoset{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.pfp-logoset .pfp-clogo{background:#f4f4f4}.pfp-logoset .pfp-nologo{font-size:13px;color:#888}'+
  '.pfp-upl{display:inline-flex;align-items:center;border:1.5px solid #111;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;background:#fff}.pfp-upl input{display:none}'+
