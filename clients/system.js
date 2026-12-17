@@ -705,7 +705,7 @@ root.addEventListener('click', function(e){ var t=e.target.closest && e.target.c
   var a=pk(t.getAttribute('data-pdel')), g=S.data.plan[a[0]], it=g&&g.items[a[1]]; if(!it) return;
   if(!sure('"'+it.t+'"')) return;
   g.items.splice(a[1],1); drawPlan(); savePlan(); toast('Deleted'); }, true);
-function planRename(t){ var a=pk(t.getAttribute('data-ren')), it=S.data.plan[a[0]].items[a[1]];
+function planRename(t){ var a=pk(t.getAttribute('data-ren')), it=S.data.plan[a[0]].items[a[1]]; var dw=t.closest('[data-dk]'); if(dw) dw.setAttribute('draggable','false');
   t.outerHTML='<input class="smp-in pfp-ren" value="'+esc(it.t)+'">'; var inp=root.querySelector('.pfp-ren'); inp.focus(); inp.select(); var done=false;
   var fin=function(save){ if(done) return; done=true; if(save && inp.value.trim()) { it.t=inp.value.trim(); savePlan(); } drawPlan(); };
   inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); fin(true); } if(ev.key==='Escape') fin(false); });
