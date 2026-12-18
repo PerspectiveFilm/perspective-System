@@ -128,6 +128,7 @@ function handle(b) {
   if (a === 'login') {
     var lr = login(String(b.username || '').trim().toLowerCase(), String(b.password || ''), users, b.remember !== false);
     if (lr.ok && b.page) lr.page = pageFor(lr.me, String(b.page));
+    if (lr.ok && lr.me && lr.me.role === 'client') { logAct(lr.me.clientId, lr.me.username, 'Logged in'); putJ('seen:' + lr.me.username, Date.now()); }
     return lr;
   }
 
@@ -135,7 +136,10 @@ function handle(b) {
   if (!me) return { ok: false, error: 'auth' };
 
   if (a === 'logout') { delJ('session:' + b.token); return { ok: true }; }
-  if (a === 'me') return { ok: true, me: me, bundle: bundle(me) };
+  if (a === 'me') {
+    if (me.role === 'client') { var ls = getJ('seen:' + me.username) || 0; if (Date.now() - ls > 30 * 60 * 1000) { logAct(me.clientId, me.username, 'Opened the portal'); putJ('seen:' + me.username, Date.now()); } }
+    return { ok: true, me: me, bundle: bundle(me) };
+  }
   if (a === 'page') return pageFor(me, String(b.page || ''));
 
   if (a === 'changePassword') {
@@ -144,12 +148,21 @@ function handle(b) {
     if (String(b.password || '').length < 4) return { ok: false, error: 'New password needs 4+ characters' };
     var nu = makeUser(String(b.password), u.role, u.clientId); nu.display = u.display;
     users[me.username] = nu; putJ('users', users);
+    if (me.role === 'client') logAct(me.clientId, me.username, 'Changed their password');
     return { ok: true };
   }
 
   var isAdmin = me.role === 'admin';
   var cid = String(b.clientId || '');
   var canSee = isAdmin || (cid && cid === me.clientId);
+  var mine = !isAdmin && canSee;
+
+  if (a === 'activity') {
+    if (!isAdmin) return { ok: false, error: 'forbidden' };
+    var al = getJ('activity') || [];
+    if (b.clientId) al = al.filter(function (x) { return x.c === b.clientId; });
+    return { ok: true, items: al.slice(0, 300) };
+  }
 
   if (a === 'getClient') {
     if (!canSee) return { ok: false, error: 'forbidden' };
@@ -168,6 +181,7 @@ function handle(b) {
     else if (b.kind === 'inspo') { d.inspo = d.inspo || base; d.inspo.push({ t: String(item.t || '').slice(0, 120), url: String(item.url || '').slice(0, 500), note: String(item.note || '').slice(0, 300), by: me.username }); }
     else return { ok: false, error: 'Unknown item' };
     putJ('data:' + cid, d);
+    if (mine) logAct(cid, me.username, b.kind === 'note' ? 'Added a note: "' + String(item.t || item.body || '').slice(0, 60) + '"' : b.kind === 'plan' ? 'Added a task: "' + String(item.t || '').slice(0, 60) + '"' : 'Added inspiration: "' + String(item.t || '').slice(0, 60) + '"');
     return { ok: true, data: d };
   }
 
@@ -175,8 +189,10 @@ function handle(b) {
     if (!canSee) return { ok: false, error: 'forbidden' };
     if (!Array.isArray(b.plan) || JSON.stringify(b.plan).length > 200000) return { ok: false, error: 'Could not save' };
     var sd = getJ('data:' + cid) || {};
+    var oldPlan = sd.plan || [];
     sd.plan = b.plan;
     putJ('data:' + cid, sd);
+    if (mine) planDiff(oldPlan, b.plan).forEach(function (m) { logAct(cid, me.username, m); });
     return { ok: true };
   }
 
@@ -188,6 +204,7 @@ function handle(b) {
     if (!ti) return { ok: false, error: 'Item not found - refresh the page' };
     ti.done = !!b.done; if (ti.done && !ti.date) ti.date = String(b.date || '').slice(0, 30);
     putJ('data:' + cid, td);
+    if (mine) logAct(cid, me.username, (ti.done ? 'Ticked "' : 'Unticked "') + String(ti.t).slice(0, 60) + '"');
     return { ok: true, data: td };
   }
 
@@ -201,6 +218,7 @@ function handle(b) {
     else if (b.op === 'note') { var tx = String(b.text || '').trim().slice(0, 2000); if (!tx) return { ok: false, error: 'Empty note' }; (po.notes = po.notes || []).push({ text: tx, by: me.username, d: String(b.d || '').slice(0, 30) }); }
     else return { ok: false, error: 'Unknown' };
     putJ('data:' + cid, pd);
+    if (mine) { var pdn = (mo.name || '') + (po.day ? ' · day ' + po.day : ''); logAct(cid, me.username, b.op === 'edit' ? 'Edited a post caption (' + pdn + ')' : 'Added a note on a post (' + pdn + '): "' + String(b.text || '').slice(0, 60) + '"'); }
     return { ok: true, data: pd };
   }
 
@@ -333,3 +351,28 @@ function uploadFolder(cid) {
   return f;
 }
 function authorizeUploads() { DriveApp.getRootFolder(); UrlFetchApp.fetch('https://www.google.com', { muteHttpExceptions: true }); return 'ok'; }
+
+/* ---------- client activity log ---------- */
+function logAct(cid, user, text) {
+  try {
+    var al = getJ('activity') || [];
+    al.unshift({ t: new Date().toISOString(), c: String(cid || ''), u: String(user || ''), x: String(text || '').slice(0, 200) });
+    if (al.length > 500) al.length = 500;
+    putJ('activity', al);
+  } catch (e) {}
+}
+function planDiff(oldP, newP) {
+  var flat = function (p) { var o = []; (p || []).forEach(function (g) { (g.items || []).forEach(function (i) { o.push(i); }); }); return o; };
+  var A = flat(oldP), B = flat(newP), out = [];
+  var key = function (i) { return String(i.t || ''); };
+  var am = {}, bm = {}; A.forEach(function (i) { am[key(i)] = i; }); B.forEach(function (i) { bm[key(i)] = i; });
+  var added = B.filter(function (i) { return !am[key(i)]; }), removed = A.filter(function (i) { return !bm[key(i)]; });
+  if (added.length === 1 && removed.length === 1 && A.length === B.length) out.push('Renamed a task: "' + key(removed[0]).slice(0, 50) + '" → "' + key(added[0]).slice(0, 50) + '"');
+  else {
+    added.forEach(function (i) { out.push('Added a task: "' + key(i).slice(0, 60) + '"'); });
+    removed.forEach(function (i) { out.push('Deleted a task: "' + key(i).slice(0, 60) + '"'); });
+  }
+  B.forEach(function (i) { var o = am[key(i)]; if (o && !!o.done !== !!i.done) out.push((i.done ? 'Ticked "' : 'Unticked "') + key(i).slice(0, 60) + '"'); });
+  if (!out.length) { var ao = A.map(key).filter(function (k) { return bm[k]; }).join('|'), bo = B.map(key).filter(function (k) { return am[k]; }).join('|'); if (ao !== bo) out.push('Moved tasks in Our Plan'); }
+  return out.slice(0, 5);
+}

@@ -43,6 +43,7 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.pfp-media{margin-top:12px;display:grid;gap:6px}.pfp-media.multi{grid-template-columns:1fr 1fr}.pfp-media a{position:relative;display:block;border-radius:12px;overflow:hidden;background:#f0f0f0;aspect-ratio:4/5}.pfp-media img{width:100%;height:100%;object-fit:cover;display:block}'+
  '.pfp-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.pfp-ext{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}'+
  '.pfp-links{min-height:44px !important;font-size:12px}'+
+ '.pfp-actsel{width:auto !important;max-width:220px}.pfp-actday{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#888;margin:16px 0 6px}.pfp-actday:first-child{margin-top:0}.pfp-actrow{display:flex;gap:12px;align-items:baseline;padding:9px 14px;background:#f4f4f4;border-radius:12px;margin-bottom:6px;font-size:14px}.pfp-acttime{color:#888;font-size:12px;min-width:62px}.pfp-actrow b{font-weight:600;white-space:nowrap}.pfp-actx{color:#333}@media(max-width:760px){.pfp-actrow{flex-wrap:wrap;gap:4px 10px}}'+
  '#pfp-root p.pfp-statnote,.smp p.pfp-statnote{margin:8px 0 0 !important;font-size:11px !important;line-height:1.45 !important;color:rgba(255,255,255,.55) !important;font-style:italic !important;max-width:640px}'+
  '.smp-soc.s-gdrive{background:#fff !important;display:flex;align-items:center;justify-content:center}'+
  '.pfp-grip{cursor:grab;color:#bbb;font-size:14px;letter-spacing:-3px;margin-right:-4px;user-select:none}[data-dk]{cursor:grab}.pfp-dragging{opacity:.4}.pfp-dropb{box-shadow:0 -3px 0 #2e9e5b;border-radius:16px}.pfp-dropa{box-shadow:0 3px 0 #2e9e5b;border-radius:16px}'+
@@ -174,9 +175,23 @@ function showDashboard(pre){
         '<input class="smp-in" name="password" placeholder="Their password (4+ characters)" required>'+
         '<button class="smp-open" type="submit">Create client</button></form>'+
         '<p class="smp-muted" style="margin-top:12px">Pick Content or Content &amp; Marketing. After creating, use Settings to add their links and turn sections on or off.</p></section>'+
+      '<section class="smp-sec" id="pfp-activity"><div class="smp-planhead"><h2>Client Activity</h2><select class="smp-in pfp-actsel" data-actfilter="1"><option value="">All clients</option>'+S.clients.map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'; }).join('')+'</select></div><div id="pfp-actlist"><span class="smp-muted">Loading…</span></div></section>'+
       '<footer class="smp-foot">© Perspective Film · perspectivefilm.ca</footer>';
-    shell(h);
+    shell(h); loadActivity('');
   }).catch(function(e){ if(e.message!=='auth') shell(topbar()+'<div class="pfp-loading">Could not load. Check your connection.</div>'); });
+}
+function loadActivity(cid){
+  api('activity', cid?{clientId:cid}:{}).then(function(r){
+    var box=$('pfp-actlist'); if(!box) return;
+    if(!r.ok){ box.innerHTML='<span class="smp-muted">Activity will show here.</span>'; return; }
+    var names={}; (S.clients||[]).forEach(function(c){ names[c.id]=c.name; });
+    var it=r.items||[]; if(!it.length){ box.innerHTML='<span class="smp-muted">No client activity yet. It shows here when a client logs in or changes something.</span>'; return; }
+    var day='', h='';
+    it.slice(0,150).forEach(function(x){ var d=new Date(x.t), dl=d.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric',timeZone:'America/Toronto'});
+      if(dl!==day){ day=dl; h+='<div class="pfp-actday">'+dl+'</div>'; }
+      h+='<div class="pfp-actrow"><span class="pfp-acttime">'+d.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit',timeZone:'America/Toronto'})+'</span><b>'+esc(names[x.c]||x.c)+'</b><span class="pfp-actx">'+esc(x.x)+'</span></div>'; });
+    box.innerHTML=h;
+  }).catch(function(){ var box=$('pfp-actlist'); if(box) box.innerHTML='<span class="smp-muted">Could not load activity.</span>'; });
 }
 
 /* ---------- open a client portal ---------- */
@@ -775,6 +790,7 @@ function openCrop(src){
 }
 root.addEventListener('change', function(e){
   var t=e.target, f, P;
+  if(t.hasAttribute && t.hasAttribute('data-actfilter')){ var bx=$('pfp-actlist'); if(bx) bx.innerHTML='<span class="smp-muted">Loading…</span>'; loadActivity(t.value); return; }
   if(t.hasAttribute && t.hasAttribute('data-logo') && t.files && t.files[0]){ readSrc(t.files[0], openCrop); t.value=''; return; }
   if(t.hasAttribute && t.hasAttribute('data-calup') && t.files && t.files.length){ calUpload(t.files); t.value=''; return; }
   if(t.hasAttribute && t.hasAttribute('data-calmnote') && isAdmin()){ var cm=(S.data.cal||[]).filter(function(x){ return x.id===S.calOpen; })[0]; if(cm){ cm.note=t.value; S.dirty=true; save(); } return; }
