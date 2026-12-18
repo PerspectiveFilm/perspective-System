@@ -43,6 +43,7 @@ if (!root) { root = document.createElement('div'); root.id = 'pfp-root'; var _p=
  '.pfp-media{margin-top:12px;display:grid;gap:6px}.pfp-media.multi{grid-template-columns:1fr 1fr}.pfp-media a{position:relative;display:block;border-radius:12px;overflow:hidden;background:#f0f0f0;aspect-ratio:4/5}.pfp-media img{width:100%;height:100%;object-fit:cover;display:block}'+
  '.pfp-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.pfp-ext{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}'+
  '.pfp-links{min-height:44px !important;font-size:12px}'+
+ '.pfp-statnote{margin:10px 0 0;font-size:12px;line-height:1.5;color:rgba(255,255,255,.55);font-style:italic}'+
  '.smp-soc.s-gdrive{background:#fff !important;display:flex;align-items:center;justify-content:center}'+
  '.pfp-grip{cursor:grab;color:#bbb;font-size:14px;letter-spacing:-3px;margin-right:-4px;user-select:none}[data-dk]{cursor:grab}.pfp-dragging{opacity:.4}.pfp-dropb{box-shadow:0 -3px 0 #2e9e5b;border-radius:16px}.pfp-dropa{box-shadow:0 3px 0 #2e9e5b;border-radius:16px}'+
  '.pfp-pdel{margin-left:auto;border:0;background:none;color:#b0b0b0;width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;flex-shrink:0}.pfp-pdel:hover{color:#c0392b;background:#fbe7e5}.pfp-pedit{margin-left:auto}.pfp-pedit:hover{color:#111 !important;background:#eee !important}.pfp-pedit+.pfp-pdel{margin-left:2px}.pfp-pdel svg{display:block;pointer-events:none}.smp-idate+.pfp-pdel{margin-left:10px}.pfp-ren{flex:1}'+
@@ -294,7 +295,7 @@ function renderPortal(){
   var h = topbar()+
     '<header class="smp-hero"><div class="smp-logorow"><img class="smp-logo" src="'+LOGO+'" alt="Perspective Film"><span class="smp-owner">Perspective Film</span></div>'+
     '<div class="smp-eyebrow">Client Portal'+(c.type?' · '+esc(typeLabel(c.type)):'')+'</div><div class="pfp-namerow">'+(c.logo?'<span class="pfp-clogo"><img src="'+esc(c.logo)+'" alt=""></span>':'')+'<h1>'+esc(c.name)+'</h1></div><p>'+esc(c.subtitle||'')+'</p>'+
-    ((c.stats||[]).filter(function(s){return s && s.v;}).length?'<div class="smp-stats" style="grid-template-columns:repeat('+Math.min(3,(c.stats||[]).filter(function(s){return s&&s.v;}).length)+',1fr)">'+(c.stats||[]).filter(function(s){return s && s.v;}).map(function(s){return '<div class="smp-stat"><b>'+esc(s.v)+'</b><span>'+esc(s.l)+'</span></div>';}).join('')+'</div>':'')+
+    ((c.stats||[]).filter(function(s){return s && s.v;}).length?'<div class="smp-stats" style="grid-template-columns:repeat('+Math.min(3,(c.stats||[]).filter(function(s){return s&&s.v;}).length)+',1fr)">'+(c.stats||[]).filter(function(s){return s && s.v;}).map(function(s){return '<div class="smp-stat"><b>'+esc(s.v)+'</b><span>'+esc(s.l)+'</span></div>';}).join('')+'</div>':'')+(c.statsNote?'<p class="pfp-statnote">'+esc(c.statsNote)+'</p>':'')+
     '<div class="smp-socials" id="smp-socials"></div></header>'+
     (sec('process')?'<section id="smp-process" class="smp-sec smp-compact"><h2>How Each Month Works</h2><div class="smp-flow">'+proc().map(function(s,i){return (i?'<span class="smp-farr">→</span>':'')+'<div class="smp-fstep" title="'+esc(s.d)+'"><i>'+(i+1)+'</i><div>'+esc(s.t)+'<small>'+esc(s.w)+'</small></div></div>';}).join('')+'</div></section>':'')+
     (sec('plan')?'<section id="smp-todo" class="smp-sec smp-main-plan"><div class="smp-planhead"><h2>Our Plan</h2><div class="smp-prog"><div class="smp-bar"><i id="smp-barfill"></i></div><span id="smp-progtxt"></span>'+'</div></div><div id="smp-todolist"></div></section>':'')+
@@ -632,6 +633,7 @@ function drawSettings(){
       (c.logo?'<button type="button" class="pfp-upl" data-act="logoedit">Crop / edit</button><button type="button" class="pfp-link red" data-act="logodel">Remove</button>':'')+'</div>'+
       '<p class="smp-muted">Shows next to the client name at the top. After choosing an image you can crop it, then press Save logo.</p>'+
     '<h3 class="pfp-sh">Package numbers (top boxes)</h3>'+stats.slice(0,3).map(function(s,i){ return '<div class="pfp-g2s">'+f('Number','sv'+i,s.v,'e.g. 40+')+f('Label','sl'+i,s.l,'e.g. Social pieces / month')+'</div>'; }).join('')+
+    '<div class="smp-efield"><label>Note under the numbers (optional)</label><textarea class="smp-in" name="statsNote" rows="2" placeholder="e.g. Numbers may change depending on the monthly plan.">'+esc(c.statsNote||'')+'</textarea></div>'+
     '<h3 class="pfp-sh">Socials & website</h3><div class="pfp-g2">'+Object.keys(SOCNAMES).map(function(k){ return f(SOCNAMES[k],'so_'+k,ok(so[k])?so[k]:'','Paste link'); }).join('')+f('Google Drive','gdrive',((c.drives||[])[0]||{}).url||'','Paste main folder link')+'</div>'+
     '<h3 class="pfp-sh">Agreement</h3><div class="pfp-g3n">'+f('Title','ct',(c.contract||{}).title)+f('Signed line','cs',(c.contract||{}).signed,'e.g. Signed January 5, 2027')+f('PDF link','cu',(c.contract||{}).url,'Paste link')+'</div>'+
     '<h3 class="pfp-sh">Sections to show</h3><div class="pfp-checks">'+Object.keys(SECTION_LABELS).map(function(k){ return '<label class="pfp-check"><input type="checkbox" name="sec_'+k+'"'+(secOn(sx,k)?' checked':'')+'> '+SECTION_LABELS[k]+'</label>'; }).join('')+'</div>'+
@@ -882,6 +884,7 @@ function collectSettings(){
   var v=function(n){ var el=f.elements[n]; return el ? String(el.value).trim() : ''; };
   var c=S.cfg;
   c.name=v('name')||c.name; c.subtitle=v('subtitle'); c.year=v('year')?+v('year'):undefined;
+  c.statsNote=v('statsNote');
   c.stats=[0,1,2].map(function(i){ return {v:v('sv'+i), l:v('sl'+i)}; }).filter(function(s){ return s.v||s.l; });
   c.socials={}; Object.keys(SOCNAMES).forEach(function(k){ c.socials[k]=v('so_'+k); });
   var rest=(c.drives||[]).slice(1); c.drives=[{t:((c.drives||[])[0]||{}).t||'Main Folder', d:((c.drives||[])[0]||{}).d||'', url:v('gdrive')}].concat(rest);
