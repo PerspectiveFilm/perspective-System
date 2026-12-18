@@ -314,7 +314,7 @@ function renderPortal(){
     '<div class="smp-socials" id="smp-socials"></div></header>'+
     (sec('process')?'<section id="smp-process" class="smp-sec smp-compact"><h2>How Each Month Works</h2><div class="smp-flow">'+proc().map(function(s,i){return (i?'<span class="smp-farr">→</span>':'')+'<div class="smp-fstep" title="'+esc(s.d)+'"><i>'+(i+1)+'</i><div>'+esc(s.t)+'<small>'+esc(s.w)+'</small></div></div>';}).join('')+'</div></section>':'')+
     (sec('plan')?'<section id="smp-todo" class="smp-sec smp-main-plan"><div class="smp-planhead"><h2>Our Plan</h2><div class="smp-prog"><div class="smp-bar"><i id="smp-barfill"></i></div><span id="smp-progtxt"></span>'+'</div></div><div id="smp-todolist"></div></section>':'')+
-    (sec('roadmap')?'<section id="smp-plan" class="smp-sec"><div class="smp-planhead"><h2>'+roadYear()+' Roadmap</h2>'+edit('smp-editm')+'</div><div class="smp-tabs" id="smp-tabs"></div><div class="smp-month" id="smp-month"></div></section>':'')+
+    (sec('roadmap')?'<section id="smp-plan" class="smp-sec"><div class="smp-planhead"><h2>'+roadYear()+' Roadmap</h2><button class="smp-editbtn" id="smp-editm">✎ Edit</button></div><div class="smp-tabs" id="smp-tabs"></div><div class="smp-month" id="smp-month"></div></section>':'')+
     (sec('calendar')?'<section id="pfp-xs-calendar" class="smp-sec"><div class="smp-planhead"><h2>Posting Calendar</h2>'+(A?'<button class="smp-editbtn" data-act="calmonth">+ Month</button>':'')+'</div><div id="pfp-cal"></div></section>':'')+
     ['ads','results'].map(function(k){ return sec(k)?'<section id="pfp-xs-'+k+'" class="smp-sec"><div class="smp-planhead"><h2>'+XT[k].title+'</h2>'+edit('pfp-xe-'+k)+'</div><div id="pfp-x-'+k+'"></div></section>':''; }).join('')+
     (sec('library')?'<section id="smp-library" class="smp-sec"><div class="smp-planhead"><h2>'+esc(c.libraryTitle||'Library')+'</h2>'+edit('smp-editl')+'</div><div id="smp-lib"></div></section>':'')+
@@ -798,7 +798,7 @@ root.addEventListener('change', function(e){
 });
 root.addEventListener('input', function(e){
   var t=e.target, a, d=S.data; if(!d) return;
-  if(!isAdmin() && !(t.hasAttribute('data-g')||t.hasAttribute('data-t')||t.hasAttribute('data-d')||t.hasAttribute('data-det'))) return;
+  if(!isAdmin() && !(t.hasAttribute('data-g')||t.hasAttribute('data-t')||t.hasAttribute('data-d')||t.hasAttribute('data-det')||(S.edit.months && (t.hasAttribute('data-mf')||t.hasAttribute('data-ff'))))) return;
   var g=function(n){ return t.getAttribute(n); };
   if(g('data-g')!==null) d.plan[+g('data-g')].group=t.value;
   else if(g('data-t')!==null){ a=ix(g('data-t')); d.plan[a[0]].items[a[1]].t=t.value; }
@@ -852,7 +852,7 @@ root.addEventListener('click', function(e){
   if(t.hasAttribute('data-mi')){ S.cur=+t.getAttribute('data-mi'); drawMonth(); return; }
   /* edit toggles */
   if(t.id==='smp-editbtn'){ S.edit.plan=!S.edit.plan; drawPlan(); if(!S.edit.plan) savePlan(); return; }
-  if(t.id==='smp-editm'){ S.edit.months=!S.edit.months; drawMonth(); if(!S.edit.months){ S.dirty=true; save(); } return; }
+  if(t.id==='smp-editm'){ S.edit.months=!S.edit.months; drawMonth(); if(!S.edit.months){ if(A){ S.dirty=true; save(); } else { saveCache(); flashSaved(); S.saving=(S.saving||0)+1; api('clientSaveMonths',{clientId:S.cid, months:S.data.months}).then(function(r){ S.saving--; if(!r.ok) msg('Not saved — '+(r.error||'try again')); }).catch(function(){ S.saving--; msg('Not saved — check connection'); }); } } return; }
   if(t.id==='smp-editi'){ S.edit.inspo=!S.edit.inspo; drawInspo(); if(!S.edit.inspo){ S.dirty=true; save(); } return; }
   if(t.id==='smp-editn'){ S.edit.notes=!S.edit.notes; drawNotes(); if(!S.edit.notes){ S.dirty=true; save(); } return; }
   if(t.id==='smp-editl'){ S.edit.library=!S.edit.library; drawLibrary(); if(!S.edit.library){ S.dirty=true; save(); } return; }
@@ -868,7 +868,7 @@ root.addEventListener('click', function(e){
     drawPlan(); savePlan(); return;
   }
   if(t.hasAttribute('data-open') && !S.edit.plan){ k=t.getAttribute('data-open'); S.open[k]=!S.open[k]; drawPlan(); return; }
-  if(!A && !S.edit.plan) return;
+  if(!A && !S.edit.plan && !S.edit.months) return;
   var g=function(n){ return t.getAttribute(n); }, redraw=null;
   if(g('data-del')){ a=ix(g('data-del')); d.plan[a[0]].items.splice(a[1],1); redraw=drawPlan; }
   else if(g('data-up')){ a=ix(g('data-up')); swap(d.plan[a[0]].items,a[1],a[1]-1); redraw=drawPlan; }

@@ -196,6 +196,16 @@ function handle(b) {
     return { ok: true };
   }
 
+  if (a === 'clientSaveMonths') {
+    if (!canSee) return { ok: false, error: 'forbidden' };
+    if (!Array.isArray(b.months) || JSON.stringify(b.months).length > 200000) return { ok: false, error: 'Could not save' };
+    var md = getJ('data:' + cid) || {};
+    md.months = b.months;
+    putJ('data:' + cid, md);
+    if (mine) logAct(cid, me.username, 'Edited the Roadmap');
+    return { ok: true };
+  }
+
   if (a === 'clientTick') {
     if (!canSee) return { ok: false, error: 'forbidden' };
     var td = getJ('data:' + cid) || {};
