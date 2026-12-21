@@ -994,9 +994,7 @@ function boot(){
     showLogin(false); checkSetup();
   }
 }
-boot();
-})();
-
-
 document.addEventListener('change',function(e){var t=e.target; if(!t||!t.hasAttribute||!t.hasAttribute('data-fmove')||!isAdmin()) return; e.stopPropagation(); var to=t.value; if(to==='') return; var M=S.data.months, fi=+t.getAttribute('data-fmove'), it=M[S.cur].focus.splice(fi,1)[0]; var dst=M[+to]; if(!dst.focus) dst.focus=[]; dst.focus.push(it); S.dirty=true; drawMonth(); save(); msg('Moved to '+dst.name);},true);
 (function(){var st=document.createElement('style'); st.textContent='#pfp-root select.smp-fmove{width:auto !important;flex:0 0 auto !important;max-width:120px !important;font-size:12px !important;padding:6px !important;margin-left:6px !important}'; document.head.appendChild(st);})();
+boot();
+})();
