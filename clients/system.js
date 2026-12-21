@@ -553,7 +553,7 @@ function drawMonth(){
     $('smp-month').innerHTML = '<div class="smp-mhead"><h3>'+esc(m.name)+'</h3>'+chip(m.status)+'</div><div class="smp-ekv">'+
       '<div class="smp-efield"><label>Status</label><select class="smp-in" data-mf="status">'+STATUS_OPTS.map(function(o){return '<option value="'+o+'"'+(m.status===o?' selected':'')+'>'+LABEL[o]+'</option>';}).join('')+'</select></div></div>'+
       '<div class="smp-efield" style="margin-bottom:6px"><label>Plan for the month</label></div>'+
-      m.focus.map(function(f,fi){return '<div class="smp-erow"><input class="smp-in" data-ff="'+fi+'" value="'+esc(f)+'"><button class="smp-mv" data-fup="'+fi+'">▲</button><button class="smp-mv" data-fdn="'+fi+'">▼</button><button class="smp-x" data-fdel="'+fi+'">✕</button></div>';}).join('')+
+      m.focus.map(function(f,fi){return '<div class="smp-erow"><input class="smp-in" data-ff="'+fi+'" value="'+esc(f)+'"><button class="smp-mv" data-fup="'+fi+'">▲</button><button class="smp-mv" data-fdn="'+fi+'">▼</button>'+(isAdmin()&&M.length>1?'<select class="smp-in smp-fmove" data-fmove="'+fi+'" title="Move to month"><option value="">Move to…</option>'+M.map(function(mm,mi){return mi===S.cur?'':'<option value="'+mi+'">'+esc(mm.name)+'</option>';}).join('')+'</select>':'')+'<button class="smp-x" data-fdel="'+fi+'">✕</button></div>';}).join('')+
       '<button class="smp-add" data-fadd="1">+ Add item</button>'+
       '<div class="smp-efield" style="margin-top:14px"><label>Google Drive folder link for this month</label><input class="smp-in" data-mf="drive" value="'+esc(ok(m.drive)?m.drive:'')+'" placeholder="Paste link"></div>';
   } else {
@@ -997,3 +997,6 @@ function boot(){
 boot();
 })();
 
+
+document.addEventListener('change',function(e){var t=e.target; if(!t||!t.hasAttribute||!t.hasAttribute('data-fmove')||!isAdmin()) return; e.stopPropagation(); var to=t.value; if(to==='') return; var M=S.data.months, fi=+t.getAttribute('data-fmove'), it=M[S.cur].focus.splice(fi,1)[0]; var dst=M[+to]; if(!dst.focus) dst.focus=[]; dst.focus.push(it); S.dirty=true; drawMonth(); save(); msg('Moved to '+dst.name);},true);
+(function(){var st=document.createElement('style'); st.textContent='#pfp-root select.smp-fmove{width:auto !important;flex:0 0 auto !important;max-width:120px !important;font-size:12px !important;padding:6px !important;margin-left:6px !important}'; document.head.appendChild(st);})();
