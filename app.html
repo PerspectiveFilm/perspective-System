@@ -979,7 +979,7 @@ html.p-lock,html.p-lock body{overflow:hidden}
     <div class="navdd" data-views="leads,questions,pipe"><button data-go="leads" aria-haspopup="true">Leads ▾</button><div class="ddmenu"><div><button data-go="leads">Templates</button><button data-go="questions">Discovery call</button><button data-go="pipe">Pipeline</button></div></div></div>
     <button data-go="system">System</button>
     <button data-go="learn">Learning</button>
-    <button data-go="priv">Private</button>
+    <button data-go="priv" hidden>Private</button>
   </div>
 </div></nav>
 
@@ -1273,7 +1273,7 @@ function stats(i,y=state.year){
 }
 
 /* ---------- views ---------- */
-function go(v){if(v==="agr")setTimeout(()=>{try{renderAgr()}catch(e){console.warn(e)}},0);
+function go(v){if(v==="priv")v="home";if(v==="agr")setTimeout(()=>{try{renderAgr()}catch(e){console.warn(e)}},0);
   if(v==="road")v="system";state.view=v;
   if(v!=="priv")privLock();for(const id of ["home","fin","tax","clients","agr","inv","road","learn","system","leads","questions","pipe","priv"]) $("#v-"+id).hidden=id!==v;if(v==="priv")renderPriv();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===v));
@@ -2431,7 +2431,7 @@ function renderBizCards(){const H=$("#biz-cards");if(!H)return;let S=[];try{S=(s
   const tot=L=>L.reduce((s,x)=>s+(+x.amount||0),0),M=A.filter(x=>String(x.d).startsWith(mk));
   H.innerHTML=`<div class="sec-h" style="margin-top:28px"><h2 style="font-size:20px">Credit Card Expenses · ${FULL[state.sel]}</h2><span class="ro-note">${isP?`projected from ${YEAR} · `:""}${money2(tot(M))} this month · ${money2(tot(A))} in ${y} · counted in expenses</span></div>
   <div class="pv-catg">${BIZ_G.map((g,i)=>{const L=M.filter(x=>bizGrp(x)===i).sort((a,b)=>String(b.d).localeCompare(String(a.d))),Y=A.filter(x=>bizGrp(x)===i),sh=bizMore[i]?L:L.slice(0,5);
-    return `<div class="card pv-cat" data-pvcat="${esc(c)}"><div class="pv-cch"><h3>${g[0]}</h3><div class="pv-ccs"><span>${MONTHS[state.sel]} <b>${money2(tot(L))}</b></span><span>${y} <b>${money2(tot(Y))}</b></span></div></div>
+    return `<div class="card pv-cat"><div class="pv-cch"><h3>${g[0]}</h3><div class="pv-ccs"><span>${MONTHS[state.sel]} <b>${money2(tot(L))}</b></span><span>${y} <b>${money2(tot(Y))}</b></span></div></div>
     ${sh.map(x=>bizRow(x,S)).join("")||`<p class="ro-note" style="margin:6px 0">Nothing in ${FULL[state.sel]}</p>`}
     ${L.length>5?`<button class="btn ghost pv-more" data-bmore="${i}" type="button">${bizMore[i]?"Show less":`Show all ${L.length}`}</button>`:""}</div>`}).join("")}</div>`+subsHtml(S)}
 const SUB_DOM={"Amazon Prime":"amazon.ca","Squarespace":"squarespace.com","Acuity":"acuityscheduling.com","Domain":"squarespace.com","Apple":"apple.com","YouTube":"youtube.com","Google One":"one.google.com","ChatGPT":"openai.com","Claude":"claude.ai","Adobe":"adobe.com","Metricool":"metricool.com","Uppbeat":"uppbeat.io","Zapier":"zapier.com","Notion":"notion.so","WeTransfer":"wetransfer.com","Free To Use":"freetouse.com","Canva":"canva.com","Netflix":"netflix.com"};
