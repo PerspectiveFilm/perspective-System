@@ -979,7 +979,7 @@ html.p-lock,html.p-lock body{overflow:hidden}
     <div class="navdd" data-views="leads,questions,pipe"><button data-go="leads" aria-haspopup="true">Leads ▾</button><div class="ddmenu"><div><button data-go="leads">Templates</button><button data-go="questions">Discovery call</button><button data-go="pipe">Pipeline</button></div></div></div>
     <button data-go="system">System</button>
     <button data-go="learn">Learning</button>
-    <button data-go="priv" hidden>Private</button>
+    <button data-go="priv">Private</button>
   </div>
 </div></nav>
 
@@ -1273,7 +1273,7 @@ function stats(i,y=state.year){
 }
 
 /* ---------- views ---------- */
-function go(v){if(v==="priv")v="home";if(v==="agr")setTimeout(()=>{try{renderAgr()}catch(e){console.warn(e)}},0);
+function go(v){if(v==="agr")setTimeout(()=>{try{renderAgr()}catch(e){console.warn(e)}},0);
   if(v==="road")v="system";state.view=v;
   if(v!=="priv")privLock();for(const id of ["home","fin","tax","clients","agr","inv","road","learn","system","leads","questions","pipe","priv"]) $("#v-"+id).hidden=id!==v;if(v==="priv")renderPriv();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===v));
