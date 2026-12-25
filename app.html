@@ -1310,7 +1310,7 @@ function drawChart(svg,yr=state.year){
     g+=`<text x="${L+i*bw+bw/2}" y="${H-10}" text-anchor="middle" style="${sel?"fill:var(--ink);font-weight:600":""}">${MONTHS[i]}</text></g>`;
   });
   svg.innerHTML=g;
-  svg.querySelectorAll(".bar").forEach(b=>b.addEventListener("click",()=>{state.sel=+b.dataset.bar;state.year=yr;go("fin");render()}));
+  svg.querySelectorAll(".bar").forEach(b=>b.addEventListener("click",()=>{const y0=window.scrollY,on=state.view==="fin";state.sel=+b.dataset.bar;state.year=yr;if(!on)go("fin");render();if(on)requestAnimationFrame(()=>window.scrollTo(0,y0))}));
 }
 
 function yearStats(y){const a=MONTHS.map((_,i)=>stats(i,y));const t=f=>a.reduce((s,x)=>s+x[f],0);return{rev:t("rev"),got:t("got"),out:t("out"),profit:t("profit")}}
@@ -3203,7 +3203,7 @@ function render(){
     document.querySelectorAll(`.tadd[data-list="${l}"]`).forEach(h=>{if(!h.innerHTML)h.innerHTML=todoAdd(l)});
   }
 }
-document.addEventListener("click",e=>{const p=e.target.closest("[data-pick]");if(p){state.sel=+p.dataset.pick;render()}const yb=e.target.closest("[data-year]");if(yb){state.year=+yb.dataset.year;state.sel=state.year===YEAR?curIdx:11;render()}});
+document.addEventListener("click",e=>{const p=e.target.closest("[data-pick]");if(p){const y0=window.scrollY;state.sel=+p.dataset.pick;render();requestAnimationFrame(()=>window.scrollTo(0,y0))}const yb=e.target.closest("[data-year]");if(yb){state.year=+yb.dataset.year;state.sel=state.year===YEAR?curIdx:11;render()}});
 function flagErr(err){console.warn(err);if(err&&err.code==="invalid_argument"){state.canEdit=false;$("#ro-note").hidden=false;render()}}
 
 /* ---------- presence ---------- */
