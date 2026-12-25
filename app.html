@@ -1249,6 +1249,10 @@ function nov26Fix(){try{if(!state.priv)return;const S=pvS();if(S.nov26)return;co
 function seed2027(){try{if(!state.canEdit||Object.keys(state.months||{}).some(k=>k.startsWith("2027-")))return;const D=state.months["2026-12"];if(!D)return;
   const C=(D.clients||[]).filter(x=>x.grp!=="one"&&x.status!=="tax").map(x=>{const o={...x,status:"unpaid"};delete o.paidOn;delete o.inv;return o}),Tm=(D.team||[]).map(x=>({...x}));
   for(let i=0;i<12;i++)state.months[key(i,2027)]={clients:C.map(x=>({...x})),team:Tm.map(x=>({...x})),expenses:[]};saveLocal()}catch(e){console.warn(e)}}
+function mirror27(){try{if(!state.canEdit||metaOf("__mig").mir27)return;const D=state.months["2027-03"];if(!D)return;
+  const cp=L=>(L||[]).map(x=>{const o={...x};delete o.paidOn;delete o.inv;if(o.status&&o.status!=="tax")o.status="unpaid";return o});
+  for(let i=3;i<12;i++)state.months[key(i,2027)]={...(state.months[key(i,2027)]||{}),clients:cp(D.clients),team:cp(D.team),expenses:cp(D.expenses)};
+  saveLocal();saveMeta("__mig",{mir27:true})}catch(e){console.warn(e)}}
 function loadLocal(){let m=null,t=null;try{m=JSON.parse(localStorage.getItem("pf-months-v2"));t=JSON.parse(localStorage.getItem("pf-todos-v2"))}catch(e){}state.months={...SEED_MONTHS,...(m||{})};state.todos=t||SEED_TODOS;
   try{if(m&&localStorage.getItem("pf-exp26b")!=="1"){const R=/^(acuity|music|calendar|metricool|google|adope|verifed|apple)$/i;for(const k of Object.keys(state.months)){if(!k.startsWith("2026-")||!state.months[k])continue;state.months[k]={...state.months[k],expenses:(state.months[k].expenses||[]).filter(x=>!R.test((x.name||"").trim()))}}localStorage.setItem("pf-months-v2",JSON.stringify(state.months))}localStorage.setItem("pf-exp26b","1")}catch(e){}}
 const $=s=>document.querySelector(s);
@@ -3251,7 +3255,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&driveT){cl
     for(const f of [render,renderPipe,renderQs,renderLeads,renderSys,renderLearn,lrShow,renderCheck,renderPModal,renderYearly,renderHomeKpis])try{f()}catch(e){}
   }
   document.addEventListener("focusout",()=>setTimeout(()=>{if(pend){const d=pend;pend=null;apply(d)}},50));
-  const start=()=>{mark(S.offline?"Offline":"Synced",!S.offline);let first=true;S.listen(d=>{apply(d);mark("Synced",true);if(first){first=false;try{seed2027();nov26Fix();nov26b();nov26c();render()}catch(e){console.warn(e)}try{pfImport()}catch(e){console.warn(e)}try{pfInvMove()}catch(e){console.warn(e)}setTimeout(()=>driveCopy(true),3000)}},()=>mark("Offline",false))};
+  const start=()=>{mark(S.offline?"Offline":"Synced",!S.offline);let first=true;S.listen(d=>{apply(d);mark("Synced",true);if(first){first=false;try{seed2027();mirror27();nov26Fix();nov26b();nov26c();render()}catch(e){console.warn(e)}try{pfImport()}catch(e){console.warn(e)}try{pfInvMove()}catch(e){console.warn(e)}setTimeout(()=>driveCopy(true),3000)}},()=>mark("Offline",false))};
   (function wait(){state.loaded?start():setTimeout(wait,300)})();
 })();
 
@@ -3266,7 +3270,7 @@ render();
   if(!db){try{const pv=JSON.parse(localStorage.getItem("pf-pipe"));if(Array.isArray(pv)){state.pipe=pv;renderPipe()}}catch(e){}try{const qv=JSON.parse(localStorage.getItem("pf-qs"));if(qv&&Array.isArray(qv.groups)){state.qs=qv;renderQs()}}catch(e){}try{const zv=JSON.parse(localStorage.getItem("pf-leads"));if(Array.isArray(zv)){state.leads=zv;renderLeads()}}catch(e){}try{const sv=JSON.parse(localStorage.getItem("pf-sys"));if(Array.isArray(sv)){state.sys=sv;renderSys()}}catch(e){}try{const v=JSON.parse(localStorage.getItem("pf-learn"));if(Array.isArray(v))state.learn=v;const lk=JSON.parse(localStorage.getItem("pf-links"));if(Array.isArray(lk))state.links=lk}catch(e){}if(!state.learn.length)state.learn=learnDefaults();renderLearn();lrShow()}
   if(!db){try{state.priv=JSON.parse(localStorage.getItem("pf-priv"))||null}catch(e){}try{state.inv=JSON.parse(localStorage.getItem("pf-inv"))||null}catch(e){}try{state.check=JSON.parse(localStorage.getItem("pf-check"))||{}}catch(e){}try{const SEEDV="2026-10-16c",seed=state.yearly,yv=JSON.parse(localStorage.getItem("pf-yearly"));if(yv)state.yearly=yv;if(localStorage.getItem("pf-yearly-v")!==SEEDV){state.yearly={...(yv||{}),...seed};localStorage.setItem("pf-yearly",JSON.stringify(state.yearly));localStorage.setItem("pf-yearly-v",SEEDV)}}catch(e){}}
   if(!db){state.cmeta={};try{state.cmeta=JSON.parse(localStorage.getItem("pf-cmeta"))||state.cmeta}catch(e){}}
-  if(!db){loadLocal();if(!window.__pfSync){seed2027();nov26Fix();nov26b();nov26c()}state.loaded=true;render();return}
+  if(!db){loadLocal();if(!window.__pfSync){seed2027();mirror27();nov26Fix();nov26b();nov26c()}state.loaded=true;render();return}
   let gotM=false,gotT=false;
   db.collection("months").onSnapshot(snap=>{
     const m={};snap.docs.forEach(d=>{m[d.id]=d.data()});state.months=m;gotM=true;state.loaded=gotM&&gotT;render();
