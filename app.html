@@ -2394,11 +2394,11 @@ document.addEventListener("click",async e=>{
 /* ---------- debtors ---------- */
 function debtors(){
   const nk=nowKey(),g={},td=new Date(),pk=key(td.getMonth()===0?11:td.getMonth()-1,td.getMonth()===0?td.getFullYear()-1:td.getFullYear());let later=0;
-  const notDue=(k,mk)=>{const du=(metaOf(k)||{}).due;return du==="eom"?mk===nk:false};
+  const notDue=()=>false;
   for(const mk of Object.keys(state.months).sort()){
     if(mk>nk)continue;const[y,mo]=mk.split("-").map(Number),i=mo-1,rate=hasGst(i,y)?GST_RATE:0;
     (state.months[mk].clients||[]).forEach((x,j)=>{
-      if(!x.name||(x.status!=="unpaid"&&x.status!=="deposit"))return;
+      if(!x.name||(x.status!=="unpaid"&&x.status!=="deposit"&&x.status!=="notdue"))return;
       const gOk=rowTaxable(x);
       const owed=(+x.amount||0)*(x.status==="deposit"?.5:1)*(1+(gOk?rate:0));if(owed<=0)return;
       const k=clientKey(x.name),nd=notDue(k,mk);const d=g[k]||(g[k]={k,name:metaOf(k).name||cleanName(x.name),total:0,later:0,items:[]});if(nd){later+=owed;d.later+=owed;d.items.push({nm:x.name.trim(),mk,i,y,j,owed,dep:x.status==="deposit",nd:true});return}
