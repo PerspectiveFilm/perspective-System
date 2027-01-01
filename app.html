@@ -991,7 +991,7 @@ html.p-lock,html.p-lock body{overflow:hidden}
   <div id="v-home">
     <header class="hero">
       <h1 class="welcome">Dashboard</h1>
-      <div class="meta"><span>Creative &amp; Marketing Agency</span><span>Toronto</span><span id="hq-today"></span><b id="fy" hidden>2026</b></div>
+      <div class="meta"><span>Creative &amp; Marketing Agency</span><span>Toronto</span><span id="hq-today"></span><b id="fy" hidden></b></div>
     </header>
 
     <div class="presence" id="presence" aria-label="Presence" style="display:none"><b>Presence</b><p id="pr-text" aria-live="polite"></p><div class="pr-dots" id="pr-dots"></div></div>
@@ -1036,7 +1036,7 @@ html.p-lock,html.p-lock body{overflow:hidden}
     <section>
       <div class="sec-h"><h2>Finances</h2><div class="months" id="year-picker"></div></div>
       <div class="kpis" id="year-kpis"></div>
-      <div class="card"><svg class="chart" id="chart-fin" viewBox="0 0 720 170" role="img" aria-label="Monthly revenue 2026"></svg>
+      <div class="card"><svg class="chart" id="chart-fin" viewBox="0 0 720 170" role="img" aria-label="Monthly revenue"></svg>
         <div class="legend"><span><i style="background:var(--paid)"></i>Received</span><span><i style="background:var(--unpaid)"></i>Outstanding</span></div>
       </div>
     </section>
@@ -1203,7 +1203,7 @@ html.p-lock,html.p-lock body{overflow:hidden}
 <script type="text/plain" id="pf-app">
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const FULL=["January","February","March","April","May","June","July","August","September","October","November","December"];
-const YEAR=2026;
+const YEAR=Math.max(2026,new Date().getFullYear());
 const GST_RATE=0.13;
 const noTaxC=n=>false;
 const forceTaxC=n=>false;
@@ -1217,7 +1217,7 @@ const CASH_CLIENT=/^core\b/i; // Core always pays cash: no GST
 const now=new Date();
 const curIdx=now.getFullYear()===YEAR?now.getMonth():(now.getFullYear()>YEAR?11:0);
 const state={months:{},todos:[],loaded:false,canEdit:true,sel:curIdx,view:"home",year:YEAR,cmeta:{},openClient:null,cexp:{},cind:null,csrc:null,ccty:null,learn:[],lEdit:false,links:null,sys:null,sEdit:false,leads:null,zEdit:false,zOpen:null,qs:null,qEdit:false,pipe:[],pOpen:null,inv:null,invOpen:null,check:{},yearly:{}};
-const YEARS=[2021,2022,2023,2024,2025,2026,2027];
+const YEARS=Array.from({length:Math.max(2027,YEAR)-2020},(_,i)=>2021+i);
 const lastIdx=y=>y<YEAR?11:y===YEAR?curIdx:-1;
 let db=null;
 const SEED_MONTHS={};
